@@ -1,0 +1,100 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {home,rt,py,digest,check,mkdir,chrome} from './core.mjs';
+const src=path.dirname(fileURLToPath(import.meta.url)),user=os.homedir(),target=path.join(home,'app');
+const skillSrc=fs.existsSync(path.join(src,'lume-video','SKILL.md'))?path.join(src,'lume-video'):path.resolve(src,'../..');
+const shipped=JSON.parse(fs.readFileSync(path.join(src,'release.json'),'utf8'));
+function command(file,args,cwd=rt){
+ const r=spawnSync(file,args,{cwd,stdio:'inherit',windowsHide:true,env:{...process.env,REMOTION_DISABLE_TELEMETRY:'1'}});
+ if(r.error)throw r.error;check(r.status===0,file+' falhou');
+}
+function fetchFile(url,dest,sha){
+ if(!fs.existsSync(dest)){
+  const tmp=dest+'.part';command('curl.exe',['--fail','--location','--retry','2','--proto','=https','--silent','--show-error',url,'-o',tmp]);
+  check(digest(tmp)===sha.toLowerCase(),'SHA-256 inesperado para '+path.basename(dest));fs.renameSync(tmp,dest);
+ }
+ check(digest(dest)===sha.toLowerCase(),'Ficheiro diferente da versão fixada '+dest);
+}
+function safeCopy(from,to){
+ if(path.resolve(from)===path.resolve(to))return;
+ mkdir(path.dirname(to));
+ if(fs.existsSync(to)){
+  check(!fs.lstatSync(to).isSymbolicLink(),'Destino ligado a outra pasta');
+  if(digest(to)===digest(from))return;
+  check(process.argv.includes('--update')&&fs.existsSync(path.join(home,'.lume-install')),'Ficheiro existente preservado. Confirma a atualização '+to);
+  const backup=to+'.'+Date.now()+'.bak';fs.copyFileSync(to,backup,fs.constants.COPYFILE_EXCL);
+ }
+ fs.copyFileSync(from,to);
+}
+function installDir(from,to){
+ mkdir(to);check(!fs.lstatSync(to).isSymbolicLink(),'Pasta ligada a outro destino '+to);
+ for(const d of fs.readdirSync(from,{withFileTypes:true})){
+  const s=path.join(from,d.name),t=path.join(to,d.name);
+  if(d.isDirectory())installDir(s,t);else if(d.isFile()&&!d.name.endsWith('.bak'))safeCopy(s,t);
+ }
+}
+function install(){
+ check(process.platform==='win32'&&process.arch==='x64','Windows x64 necessário para este instalador.');
+ const [major,minor]=process.versions.node.split('.').map(Number);
+ check((major>22||major===22&&minor>=19)&&chrome,'Requer Node 22.19+ e Chrome ou Edge');
+ check(fs.existsSync(path.join(skillSrc,'SKILL.md')),'A pasta original da skill está incompleta. Extrai o pacote inteiro.');
+ check(rt===path.join(home,'runtime'),'Remove a variável de teste LUME_RUNTIME antes de instalar.');
+ mkdir(rt);mkdir(path.join(rt,'bin'));mkdir(path.join(rt,'model'));
+ const npm=path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js');
+ const deps=path.join(rt,'package-lock.json');
+ if(!fs.existsSync(deps)||digest(deps)!==digest(path.join(src,'package-lock.json'))||!fs.existsSync(path.join(rt,'node_modules/.remotion/chrome-headless-shell'))){
+  for(const file of ['package.json','package-lock.json'])fs.copyFileSync(path.join(src,file),path.join(rt,file));
+  command(process.execPath,[npm,'ci','--ignore-scripts','--no-audit','--no-fund']);
+  command(process.execPath,['node_modules/@remotion/cli/remotion-cli.js','browser','ensure']);
+ }
+ if(!fs.existsSync(py)){
+  const bundled=path.join(user,'.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe');
+  if(fs.existsSync(bundled))command(bundled,['-m','venv','venv']);
+  else command('py.exe',['-3.12','-m','venv','venv']);
+ }
+ command(py,['-m','pip','install','--disable-pip-version-check','--quiet','--only-binary=:all:','--require-hashes','-r',path.join(src,'requirements.txt')]);
+ command(py,['-m','pip','check']);
+ const zip=path.join(rt,'ffmpeg.zip');
+ for(const [file,sha] of Object.entries({'ffmpeg.exe':'ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07','ffprobe.exe':'df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08'})){
+  const dest=path.join(rt,'bin',file);
+  if(!fs.existsSync(dest)){
+   fetchFile('https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip',zip,'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd');
+   command(py,['-c','import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);open(sys.argv[2],"xb").write(z.read("ffmpeg-9.1-essentials_build/bin/"+sys.argv[3]))',zip,dest,file]);
+  }
+  check(digest(dest)===sha,'Versão do FFmpeg inesperada');
+ }
+ const model={'config.json':'56A6D8110D311F19C8F0471E562832C7527F146B567275BFCA59FCF7C184DA9A','tokenizer.json':'FB7B63191E9BB045082C79FD742A3106A12C99513AB30DF4A0D47FA6CB6FD0AB','vocabulary.txt':'34CE3FE1C5041027B3F8D42912270993F986DBC4BB34CF27F951E34A1E453913','model.bin':'D01C3014881C9C6F3133C182F3D2887EB6CA1C789A7538C5C007196857A0A6A9'};
+ for(const [n,s] of Object.entries(model))fetchFile('https://huggingface.co/Systran/faster-whisper-base/resolve/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/'+n,path.join(rt,'model',n),s);
+ if(!process.argv.includes('--lite')&&fs.existsSync(path.join(src,'turbo.json'))){
+  mkdir(path.join(rt,'turbo'));
+  const turbo=JSON.parse(fs.readFileSync(path.join(src,'turbo.json'),'utf8').replace(/^\uFEFF/,''));
+  for(const [name,s] of Object.entries(turbo))fetchFile('https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/'+name,path.join(rt,'turbo',name),s);
+ }
+ safeCopy(path.join(src,'lume-scene.jsx'),path.join(rt,'lume-scene.jsx'));
+ for(const name of shipped.files){
+  if(['ui','tests'].includes(name))installDir(path.join(src,name),path.join(target,name));
+  else safeCopy(path.join(src,name),path.join(target,name));
+ }
+ function register(dest){
+  safeCopy(path.join(skillSrc,'SKILL.md'),path.join(dest,'SKILL.md'));
+  for(const sub of ['agents','references'])installDir(path.join(skillSrc,sub),path.join(dest,sub));
+ }
+ register(path.join(target,'lume-video'));
+ // Gemini CLI also reads .agents/skills. A second copy in .gemini/skills shadows the same name.
+ const roots=['.agents/skills','.codex/skills','.claude/skills','.cursor/skills','.gemini/antigravity/skills'];
+ for(const other of ['.config/opencode/skills','.config/kilo/skills'])if(fs.existsSync(path.join(user,other)))roots.push(other);
+ for(const folder of roots){
+  const dest=path.join(user,folder,'lume-video');register(dest);
+  console.log('Skill · '+dest);
+ }
+ safeCopy(path.join(src,'lume.cmd'),path.join(user,'.local/bin/lume.cmd'));
+ const marker=path.join(home,'.lume-install');
+ const prev=fs.existsSync(marker)?JSON.parse(fs.readFileSync(marker,'utf8')):{};
+ const source=fs.existsSync(path.join(src,'.git'))?src:prev.source||src;
+ fs.writeFileSync(marker,JSON.stringify({date:new Date(),roots,version:shipped.version,source}));
+ command(process.execPath,[path.join(target,'lume.mjs'),'doctor'],target);
+}
+try{install()}catch(e){console.error(e.message);process.exitCode=1}

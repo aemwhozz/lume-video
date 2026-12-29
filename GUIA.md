@@ -1,0 +1,117 @@
+# Lume Video · Guia de montagem
+
+O motor está instalado nesta conta Windows. Podes começar em qualquer projeto. O agente faz a interpretação do pedido e a direção criativa. O Lume transcreve, calcula uma primeira montagem reversível e executa o plano. Não há um modelo de conversa dentro do leitor.
+
+## Experimentar
+
+Abre **Abrir.cmd** e escolhe uma gravação ou o ficheiro project.json de uma montagem. Também podes arrastar um vídeo para cima do atalho. O Lume cria uma pasta videos junto da gravação, preserva o ficheiro original, cria uma cópia de trabalho e abre o navegador. Mantém a janela de terminal aberta. Fecha-a para parar o leitor. Para os exemplos, usa Abrir Eclipse.cmd ou Abrir Intervalo.cmd na pasta de entregas.
+
+Em sessões novas, usa **$lume-video** no Codex, **/lume-video** no Claude Code ou menciona **lume-video** no Gemini CLI. Com um agente local sem descoberta automática, pede-lhe que leia o ficheiro lume-video/SKILL.md e corra lume.cmd doctor. Um serviço remoto sem acesso a este computador precisa da sua própria instalação ou de uma ponte autorizada.
+
+### Pedido de exemplo
+
+> Usa o Lume Video para editar entrevista.mp4. Conserva o início e a última toma completa. Segue o manual na pasta Marca e o ritmo de exemplo.mp4. Quando mencionar a câmara, mostra a demonstração em macro.mp4. Dá uma aproximação discreta à conclusão. Usa legendas curtas em português. Quero rever os cortes duvidosos e o storyboard antes da animação. Na entrega quero MP4 e master ProRes.
+
+Especifica a pasta de destino, se preferires. Se tiveres vários vídeos, usa uma pasta para cada montagem. Cada projeto aceita uma gravação principal com som e vários planos de apoio. Para uma edição multicâmara, prepara primeiro uma faixa principal sincronizada.
+
+## Rever com o rato e o teclado
+
+1. Em **Corte**, usa espaço para ouvir, clica numa palavra para retirar ou restaurar e no tempo para abrir o original. Arrasta as extremidades dos planos ou usa Dividir. Ctrl+Z desfaz e Ctrl+S guarda. A régua e a onda seguem o original. O relógio da montagem desconta o material removido. Confere o som de todas as junções no MP4. A pré-visualização interativa pode saltar entre excertos com alguma latência.
+2. Em **Storyboard**, ajusta cada título, rótulo, cor, movimento, efeito e plano de apoio. Guarda para atualizar as imagens. As miniaturas são propostas estáticas. Os ficheiros em falta bloqueiam a aprovação do storyboard. Um pedido escrito na descrição comunica a intenção ao agente. Os parâmetros escolhidos determinam a renderização.
+3. Em **Revisão**, escolhe HyperFrames ou Remotion e decide se precisas do master. Uma alteração de corte invalida as aprovações dependentes. As notas ficam ligadas ao tempo da gravação. Revê o resultado, aprova a versão final e exporta. O botão Exportar escreve ficheiros locais e nunca publica.
+
+## Linha de comandos
+
+Os exemplos usam PowerShell e a pasta do vídeo em $P. Se lume.cmd não estiver no PATH, substitui-o por `node "$HOME\AppData\Local\LumeVideo\app\lume.mjs"`. Cada comando status devolve a revisão para o passo seguinte. N deve ser substituído pelo número atual. Evita edições simultâneas da mesma montagem.
+
+```powershell
+$P = 'D:\Cliente\videos\episodio-01'
+lume.cmd doctor
+lume.cmd init $P 'D:\Cliente\take.mp4' --lang pt --fps 30 --size 1920x1080 --brief 'Uma entrevista com planos de demonstração'
+lume.cmd status $P
+lume.cmd rough $P
+lume.cmd serve $P --open
+```
+
+A opção --model turbo privilegia precisão e --model base privilegia tempo. O Turbo é predefinido quando instalado. Sem --lang, o modelo tenta identificar a língua. Usa --hook "texto", --reference caminho, --silent ou --words ficheiro.json com uma lista de objetos text/start/end em segundos. Para orientação vertical usa --size 1080x1920. Tamanhos pares de 240 a 4096 por eixo e 24, 25, 30, 50 ou 60 fps. O enquadramento principal mantém a proporção com margens. O B-roll ocupa o quadro por recorte centrado e mantém o áudio da fala. Para planos falados, confirma que o rosto fica bem enquadrado.
+
+### Plano editorial
+
+Guarda um ficheiro plano.json com a revisão obtida em status. Copia o ID do storyboard ou uma âncora textual única. Não uses os IDs do exemplo sem os confirmar.
+
+```json
+{
+  "revision": 1,
+  "brief": "Mostrar o ajuste da lente no momento da explicação",
+  "beats": [
+    {"id":"b00001","title":"Ótica","label":"01","motion":"subir"},
+    {"anchor":"lente","asset":"macro.mp4","offset":1.2,"effect":"aproximar","visual":"Mostrar a roda de foco","captions":true}
+  ]
+}
+```
+
+```powershell
+lume.cmd plan $P .\plano.json
+lume.cmd status $P
+lume.cmd approve $P cut --revision N
+lume.cmd approve $P board --revision N
+lume.cmd render $P --engine hyperframes --master
+lume.cmd approve $P final --revision N
+lume.cmd export $P
+```
+
+Cada aprovação corresponde a uma decisão humana explícita. Se mudares um título, só o plano afetado precisa de nova renderização. A junção final e a verificação percorrem sempre o filme inteiro. Para outra versão usa plan, ou edit com um JSON que contenha revision e a lista clips completa. Para recuperar uma versão, usa `lume.cmd restore $P 2 --revision N`. Não alteres a transcrição original para corrigir palavras. Inclui corrections no plano, por exemplo `{"w00001":"Olá"}`.
+
+### Identidade, referências e estilos
+
+```powershell
+lume.cmd brand $P 'D:\Cliente\Marca' --logo 'logos/principal.png' --font 'fontes/Titulo.woff2'
+lume.cmd brand-preview $P
+lume.cmd apply-brand $P --revision N
+lume.cmd save-style $P 'Documental'
+lume.cmd use-style $P 'Documental' --revision N
+```
+
+Logo e fonte são opcionais. Escolhe uma variante raster autorizada e uma fonte com permissão de incorporação. A prova usa uma fonte incorporada para títulos e legendas ou famílias do sistema distintas. A análise local lê PDF com texto, JSON, CSS, Markdown, SVG como texto, imagens, fontes e amostras dos primeiros 90 s de vídeos de referência. O agente também pode ler um site público indicado com Firecrawl e guardar o resultado em branding.json.
+
+Cria brand.json no kit para declarar ink, paper, accent em #RRGGBB e, opcionalmente, titleFont e captionFont. Consulta edit/brand-evidence.json. As paletas de imagens são estimativas. Ajusta edit/brand-candidate.json e atualiza a prova edit/brand-preview.html com brand-preview. Confirma-a antes de aplicar. Valida separadamente a área livre do logo, dimensões, licenças, cores no formato de destino e fontes personalizadas. Um estilo partilhado guarda as definições comuns e exclui o logo, ficheiros de fontes, frases, imagens e notas.
+
+### Música e ritmo
+
+```powershell
+lume.cmd music $P 'D:\Cliente\musica.wav' --gain=-16 --offset 0 --revision N
+lume.cmd align $P --revision N
+```
+
+Usa ficheiros teus ou autorizados. Para criar música original, pede ao agente a integração Sound quando disponível. O analisador local mede BPM e batidas. A opção --bpm fixa uma grelha manual. Confirma o tempo forte e escuta o resultado. O editor marca as batidas, o alinhamento ajusta margens próximas sem cortar palavras conhecidas. O misturador reduz a música durante a fala, aplica entradas e saídas suaves e limita o pico. Uma faixa curta termina sem repetição automática. Para retirar música, usa edit com score igual a null e a revisão atual.
+
+### Avatar opcional
+
+Pede ao agente que prepare um avatar pessoal com imagem e voz autorizadas. A primeira instrução é uma prévia local. A alternativa de importação aceita o resultado de Higgsfield, MuseTalk, SadTalker ou outro gerador.
+
+```powershell
+lume.cmd avatar $P retrato.png voz.wav
+lume.cmd avatar $P --import apresentador.mp4
+```
+
+A ligação externa implementada usa fal e Kling Avatar v2 Pro. Requer FAL_KEY no ambiente, ficheiros até 10 MB cada e a autorização explícita para a pessoa, envio e custo. Após aprovação, o agente pode repetir o comando de prévia acrescentando --submit ID --paid --consent, depois consultar com `lume.cmd avatar $P --job ID`. A prévia não envia nada. Se a resposta se perder, consulta o fornecedor antes de qualquer nova tentativa. A receção guarda o MP4 em B-roll. Para conservar a voz própria do avatar, inicia uma montagem com ele como gravação principal. Não incluí credenciais nem modelos faciais no instalador.
+
+## Pastas e cópias
+
+```text
+Projeto/videos/episodio-01/
+  project.json
+  raw/          cópia verificada da gravação
+  references/   exemplos, música e elementos de identidade
+  B-roll/       planos e imagens de apoio
+  edit/         transcrição, onda, sugestões, cortes, storyboard e notas
+  history/      revisões anteriores da montagem
+  cache/        cópia leve, miniaturas e planos reutilizáveis
+  exports/      rough, review e final com SRT e relatório técnico
+```
+
+O instalador para Windows x64 usa Node 22.19 ou superior, npm, Python 3.12, Chrome ou Edge. Instalar.cmd prepara o motor, modelos e skills por utilizador. É necessária rede para a instalação. A pasta do motor é %USERPROFILE%\AppData\Local\LumeVideo. Os agentes partilham um único motor. O modo `node install.mjs --lite` omite a transferência do Turbo. As versões npm e Python estão fixadas. O pacote de código não inclui binários nem pesos. Revê as condições do Remotion para o teu uso antes de o escolher.
+
+## Limites da primeira versão
+
+A transcrição pode errar nomes ou palavras. Os cortes são sugestões, especialmente em gravações com ruído, música ou várias vozes. Os efeitos integrados são aproximação, afastamento, contraste, monocromia e grafismos paramétricos. Para efeitos à medida, usa composições próprias e importa o plano resultante. A verificação de sincronização compara fotogramas, amostras, duração e descodificação. Não substitui escuta nem verificação de sincronismo labial. O modelo de entrega é SDR. Um master ProRes ocupa muito espaço e não recupera detalhe ausente na fonte.

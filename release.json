@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "files": [
+    "release.json",
+    "app-info.md",
+    "GUIA.md",
+    "DESIGN.md",
+    "Abrir.cmd",
+    "abrir.mjs",
+    "Instalar.cmd",
+    "lume.cmd",
+    "lume.mjs",
+    "core.mjs",
+    "extras.mjs",
+    "motion.mjs",
+    "render.mjs",
+    "server.mjs",
+    "install.mjs",
+    "transcribe.py",
+    "analyse.py",
+    "lume-scene.jsx",
+    "ui",
+    "tests",
+    "turbo.json",
+    "package-lock.json",
+    "package.json",
+    "requirements.txt"
+  ]
+}

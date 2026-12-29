@@ -1,0 +1,16 @@
+node_modules/
+__pycache__/
+*.bak
+*.tmp
+.env*
+*.tgz
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.zip
+*.bin
+.venv/
+work/
+videos/
+*.log
