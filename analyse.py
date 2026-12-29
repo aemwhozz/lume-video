@@ -1,7 +1,7 @@
 """No external URLs. Inspect user-provided identity assets or measure an audio file."""
 import json, re, subprocess, sys, hashlib, io, os
 from pathlib import Path
-ff=Path(sys.executable).parents[2]/"bin"/"ffmpeg.exe"
+ff=Path(sys.executable).parents[2]/"bin"/"ffmpeg.exe" if sys.platform=="win32" else "ffmpeg"
 
 def decode(f, *ops):
     return subprocess.check_output([str(ff),"-nostdin","-v","error","-protocol_whitelist","file,pipe","-i",str(f),*ops,"pipe:1"])

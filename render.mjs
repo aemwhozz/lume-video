@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {app,ff,run,video,media,hash,write,read,sec,digest,check,board,gates,commit,asset,mkdir,input,fingerprints,validate} from './core.mjs';
 import {phrases,overlay} from './motion.mjs';
+import {layoutGraph,primaryLayout} from './layouts.mjs';
 
 const stamp=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',');
 function shot(p,b,dir,engine,master=false){
@@ -15,7 +16,8 @@ function shot(p,b,dir,engine,master=false){
  const effect=engine==='rough'?'natural':b.effect;
  const zoom=effect==='aproximar'||effect==='afastar';
  const ratio=effect==='aproximar'?'1+0.082*on/'+b.frames:'1.082-0.082*on/'+b.frames;
- const fit=file?'scale='+w+':'+h+':force_original_aspect_ratio=increase,crop='+w+':'+h:
+ const fit=p.cfg.layout?layoutGraph(w,h,b.focal):
+ file?'scale='+w+':'+h+':force_original_aspect_ratio=increase,crop='+w+':'+h:
  'scale='+w+':'+h+':force_original_aspect_ratio=decrease:force_divisible_by=2,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2:color=0x121212';
  const fx=zoom?",scale=iw*2:ih*2,zoompan=z='"+ratio+"':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s="+w+'x'+h+':fps='+fps:
  effect==='mono'?',hue=s=0':effect==='contraste'?',eq=contrast=1.09:saturation=1.06':'';
@@ -35,13 +37,25 @@ function shot(p,b,dir,engine,master=false){
 function cached(dir,master){
  try{const r=read(path.join(dir,'proof.json'));return r.videoSHA===digest(path.join(dir,master?'image.mov':'image.mp4'))&&r.audioSHA===digest(path.join(dir,'sound.wav'))?r:null}catch{return null}
 }
-export function render(p,engine='hyperframes',master=false){
+export function render(p,engine='hyperframes',master=false,layout=null){
  validate(p.edit,p); const rough=engine==='rough';
  check(['hyperframes','remotion','rough'].includes(engine),'Motor inválido');
  check(rough||gates(p).board,'É preciso aprovar o corte e o storyboard desta versão.');
  check(digest(p.raw)===p.cfg.sha,'A cópia do original mudou');
- const boardHash=fingerprints(p).board,beats=board(p),fps=p.cfg.fps;
- const version=hash([master,...['core.mjs','render.mjs','motion.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
+ const boardHash=fingerprints(p).board;
+ const main=layout?null:primaryLayout(p);
+ if(main){
+  check(rough||!main.skip,main.skip);
+  const {shots,...canvas}=main.layout;
+  p={...p,cfg:{...p.cfg,layout:canvas}};
+ }
+ if(layout){
+  check(!rough&&!master&&gates(p).final,'Aprova a montagem antes das variantes sociais.');
+  p={...p,cfg:{...p.cfg,width:layout.width,height:layout.height,layout}};
+ }
+ const beats=board(p).map(b=>layout||main?{...b,...(layout||main.layout).shots[b.id]}:b),fps=p.cfg.fps;
+ if(layout){const {shots,...common}=layout;p.cfg.layout=common}
+ const version=hash([master,...['core.mjs','render.mjs','motion.mjs','layouts.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
  const keys=[],report=[],subs=[];
  for(const b of beats){
   const {at,frame,...independent}=b;
@@ -55,7 +69,7 @@ export function render(p,engine='hyperframes',master=false){
   for(const c of phrases(b,fps))subs.push((subs.length+1)+'\n'+stamp(at+c.startMs/1000)+' --> '+stamp(at+c.endMs/1000)+'\n'+c.text+'\n');
  }
  const score=p.edit.score;
- const key=hash([keys,score]).slice(0,16),out=(rough?'rough':'review-'+key),dest=p.f('exports',out+'.mp4'),tmp=p.f('cache',out+'.partial.mp4');
+ const key=hash([keys,score]).slice(0,16),out=(rough?'rough':layout?'variant-'+key:'review-'+key),area=layout?'cache':'exports',dest=p.f(area,out+'.mp4'),tmp=p.f('cache',out+'.partial.mp4');
  const list=(name)=>{const f=p.f('cache',key+'-'+name+'.txt');write(f,keys.map(k=>"file '"+k+'/'+name+"'").join('\n')+'\n');return ['-f','concat','-safe','1','-i',f]};
  const total=beats.reduce((s,b)=>s+b.frames,0),duration=total/fps;
  const join=[...list(master?'image.mov':'image.mp4'),...list('sound.wav')];
@@ -80,8 +94,8 @@ export function render(p,engine='hyperframes',master=false){
  fs.renameSync(tmp,dest);
  const qa={engine,file:dest,sha:digest(dest),fps,duration:sec(duration),frames:total,driftMs,joins:report,rendered:report.filter(x=>!x.cache).length,reused:report.filter(x=>x.cache).length};
  if(master)qa.master={file:masterFile,sha:digest(masterFile)};
- write(p.f('exports',out+'.qa.json'),qa);write(p.f('exports',out+'.srt'),subs.join('\n'));
- if(!rough){
+ write(p.f(area,out+'.qa.json'),qa);write(p.f(area,out+'.srt'),subs.join('\n'));
+ if(!rough&&!layout){
   const e=structuredClone(p.edit);e.render={key,sha:qa.sha,engine,board:boardHash,master:qa.master?.sha};delete e.approvals.final;commit(p,e);
  }
  return qa;

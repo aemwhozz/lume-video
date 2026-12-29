@@ -1,10 +1,10 @@
 # Lume Video · Guia de montagem
 
-O motor está instalado nesta conta Windows. Podes começar em qualquer projeto. O agente faz a interpretação do pedido e a direção criativa. O Lume transcreve, calcula uma primeira montagem reversível e executa o plano. Não há um modelo de conversa dentro do leitor.
+Instala o motor uma vez por utilizador. Podes começar em qualquer projeto. O agente faz a interpretação do pedido e a direção criativa. O Lume transcreve, calcula uma primeira montagem reversível e executa o plano. Não há um modelo de conversa dentro do leitor.
 
 ## Experimentar
 
-Abre **Abrir.cmd** e escolhe uma gravação ou o ficheiro project.json de uma montagem. Também podes arrastar um vídeo para cima do atalho. O Lume cria uma pasta videos junto da gravação, preserva o ficheiro original, cria uma cópia de trabalho e abre o navegador. Mantém a janela de terminal aberta. Fecha-a para parar o leitor. Para os exemplos, usa Abrir Eclipse.cmd ou Abrir Intervalo.cmd na pasta de entregas.
+No Windows com o pacote ZIP, abre **Abrir.cmd** e escolhe uma gravação ou o ficheiro project.json de uma montagem. Também podes arrastar um vídeo para cima do atalho. O Lume cria uma pasta videos junto da gravação, preserva o ficheiro original, cria uma cópia de trabalho e abre o navegador. Mantém a janela de terminal aberta. Fecha-a para parar o leitor.
 
 Em sessões novas, usa **$lume-video** no Codex, **/lume-video** no Claude Code ou menciona **lume-video** no Gemini CLI. Com um agente local sem descoberta automática, pede-lhe que leia o ficheiro lume-video/SKILL.md e corra lume.cmd doctor. Um serviço remoto sem acesso a este computador precisa da sua própria instalação ou de uma ponte autorizada.
 
@@ -96,6 +96,29 @@ lume.cmd avatar $P --import apresentador.mp4
 
 A ligação externa implementada usa fal e Kling Avatar v2 Pro. Requer FAL_KEY no ambiente, ficheiros até 10 MB cada e a autorização explícita para a pessoa, envio e custo. Após aprovação, o agente pode repetir o comando de prévia acrescentando --submit ID --paid --consent, depois consultar com `lume.cmd avatar $P --job ID`. A prévia não envia nada. Se a resposta se perder, consulta o fornecedor antes de qualquer nova tentativa. A receção guarda o MP4 em B-roll. Para conservar a voz própria do avatar, inicia uma montagem com ele como gravação principal. Não incluí credenciais nem modelos faciais no instalador.
 
+## Redes sociais
+
+Inicia a composição principal com `lume init PASTA take.mp4 --target instagram-reels`. Consulta `lume formats` para escolher outro destino. No storyboard, posiciona o título e escolhe o ponto de foco no original em coordenadas de 0 a 1. Se a imagem perder o assunto, coloca um plano adequado em B-roll e seleciona-o. Preserva a faixa de voz. Um plano com o texto já embutido precisa de ser reconstruído para reposicionar as palavras.
+
+Em **Revisão → Compor para redes**, depois da aprovação final, escolhe o destino e o plano. Usa **Ver guias**, edita, guarda e inspeciona a imagem estática. O motor conserva a montagem e regista decisões por destino em edit/social.json. Os ficheiros de uma nova exportação ficam numa pasta própria. A verificação de margens usa uma composição estática com espaço para o movimento. Revê em separado o movimento real, o conteúdo da filmagem e as diferenças entre motores.
+
+```sh
+lume social-plan PASTA
+lume social-plan PASTA ficheiro.json
+lume social PASTA --targets instagram-reels,instagram-stories --dry-run
+lume social PASTA --targets instagram-reels,instagram-stories
+lume check-update
+lume update
+```
+
+O plano pode ter regras comuns em layouts e exceções em targets. O comando com ficheiro substitui o plano social completo. Conserva as entradas anteriores que queiras manter. Exemplo para um plano de abertura em Reels e uma variação nos Stories.
+
+```json
+{"layouts":{"reels":{"b00001":{"asset":"retrato.mp4","placement":"top","focus":[0.55,0.45]}}},"targets":{"instagram-stories":{"b00001":{"asset":"story.mp4","title":"A primeira toma"}}}}
+```
+
+Cada versão inclui MP4, capa e guia de margens. Os projetos incluem SRT e o lote traz manifest.json com dimensões, sincronismo e motivos de exclusão. O perfil Stories usa 60 segundos por peça, Shorts 180 segundos e X 140 segundos e 512 MB. Para vídeos maiores prepara um corte próprio. Confirma a prévia final no destino, especialmente em anúncios. A publicação fica a teu cargo.
+
 ## Pastas e cópias
 
 ```text
@@ -112,6 +135,6 @@ Projeto/videos/episodio-01/
 
 O instalador para Windows x64 usa Node 22.19 ou superior, npm, Python 3.12, Chrome ou Edge. Instalar.cmd prepara o motor, modelos e skills por utilizador. É necessária rede para a instalação. A pasta do motor é %USERPROFILE%\AppData\Local\LumeVideo. Os agentes partilham um único motor. O modo `node install.mjs --lite` omite a transferência do Turbo. As versões npm e Python estão fixadas. O pacote de código não inclui binários nem pesos. Revê as condições do Remotion para o teu uso antes de o escolher.
 
-## Limites da primeira versão
+## Limites
 
 A transcrição pode errar nomes ou palavras. Os cortes são sugestões, especialmente em gravações com ruído, música ou várias vozes. Os efeitos integrados são aproximação, afastamento, contraste, monocromia e grafismos paramétricos. Para efeitos à medida, usa composições próprias e importa o plano resultante. A verificação de sincronização compara fotogramas, amostras, duração e descodificação. Não substitui escuta nem verificação de sincronismo labial. O modelo de entrega é SDR. Um master ProRes ocupa muito espaço e não recupera detalhe ausente na fonte.

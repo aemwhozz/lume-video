@@ -8,7 +8,7 @@ fs.cpSync(path.join(src,'lume-video'),dest,{recursive:true,errorOnExist:true});
 const scripts=path.join(dest,'scripts'),dir=path.join(scripts,'engine');
 fs.mkdirSync(dir,{recursive:true});
 for(const f of spec.files)fs.cpSync(path.join(src,f),path.join(dir,f),{recursive:true,filter:f=>!f.endsWith('.bak')});
-const pkg={name:'lume-video-local',version:spec.version,description:'Lume Video · editor, agent skill and local CLI',private:true,bin:{lume:'scripts/cli.mjs'},engines:{node:'>=22.19.0'},os:['win32'],cpu:['x64']};
+const pkg={name:'lume-video',version:spec.version,description:'Lume Video · editor, agent skill and local CLI',private:true,bin:{lume:'scripts/cli.mjs'},engines:{node:'>=22.19.0'},repository:'github:aemwhozz/lume-video'};
 fs.writeFileSync(path.join(dest,'package.json'),JSON.stringify(pkg,null,2)+'\n');
 fs.copyFileSync(path.join(src,'tools','cli.mjs'),path.join(scripts,'cli.mjs'));
 const bat=(f,lines)=>fs.writeFileSync(path.join(dest,f),['@echo off','setlocal','where.exe node >nul 2>&1','if errorlevel 1 (','  echo Instala o Node.js LTS 22.19 ou superior com npm.','  pause','  exit /b 1',')',...lines,''].join('\r\n'));
@@ -16,4 +16,6 @@ bat('Instalar.cmd',['node "%~dp0scripts\\engine\\install.mjs" %*','if errorlevel
 bat('Abrir.cmd',['node "%~dp0scripts\\engine\\abrir.mjs" "%~1"','if errorlevel 1 pause']);
 bat('lume.cmd',['node "%~dp0scripts\\cli.mjs" %*','exit /b %errorlevel%']);
 fs.copyFileSync(path.join(src,'tools','COMECA-AQUI.md'),path.join(dest,'COMECA-AQUI.md'));
+fs.copyFileSync(path.join(src,'README.md'),path.join(dest,'README.md'));
+fs.chmodSync(path.join(scripts,'cli.mjs'),0o755);
 console.log(dest);

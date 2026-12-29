@@ -6,13 +6,14 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 export const app=path.dirname(fileURLToPath(import.meta.url));
-export const home=path.join(os.homedir(),'AppData','Local','LumeVideo');
+export const windows=process.platform==='win32';
+export const home=windows?path.join(os.homedir(),'AppData','Local','LumeVideo'):path.join(os.homedir(),'.local','share','lume-video');
 export const rt=process.env.LUME_RUNTIME || path.join(home,'runtime');
-export const ff=path.join(rt,'bin','ffmpeg.exe'), probe=path.join(rt,'bin','ffprobe.exe');
-export const py=path.join(rt,'venv','Scripts','python.exe');
+export const ff=windows?path.join(rt,'bin','ffmpeg.exe'):'ffmpeg', probe=windows?path.join(rt,'bin','ffprobe.exe'):'ffprobe';
+export const py=path.join(rt,'venv',windows?'Scripts/python.exe':'bin/python');
 export const hf=path.join(rt,'node_modules','hyperframes','bin','hyperframes.mjs');
 export const gsap=path.join(rt,'node_modules','gsap','dist','gsap.min.js');
-export const chrome=process.env.LUME_CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',path.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe')].find(p=>fs.existsSync(p));
+export const chrome=process.env.LUME_CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',path.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'),'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p));
 export const playwright=()=>createRequire(path.join(rt,'package.json'))('playwright').chromium;
 export const read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
 export function check(condition,message){if(!condition)throw Error(message)}
@@ -31,7 +32,7 @@ export function write(f,x){
 export function run(bin,args,cwd,raw=false){
  const env={...process.env,PATH:path.join(rt,'bin')+path.delimiter+process.env.PATH,
     HF_HUB_OFFLINE:'1',DO_NOT_TRACK:'1',HYPERFRAMES_NO_TELEMETRY:'1',HYPERFRAMES_NO_UPDATE_CHECK:'1',
-    HYPERFRAMES_BROWSER_PATH:chrome,HYPERFRAMES_FFMPEG_PATH:ff,NO_COLOR:'1'};
+    HYPERFRAMES_BROWSER_PATH:chrome,...(windows?{HYPERFRAMES_FFMPEG_PATH:ff}:{}),NO_COLOR:'1'};
  const res=spawnSync(bin,args.map(String),{cwd,env,windowsHide:true,maxBuffer:512*1024*1024,encoding:raw?null:'utf8'});
  if(res.error)throw res.error;
  check(res.status===0,path.basename(bin)+' '+String(res.stderr||'').slice(-1900)+' '+(raw?'':String(res.stdout).slice(-1200)));
@@ -138,7 +139,8 @@ export function init(root,file,opt){
  check(!fs.existsSync(p.root)||!fs.readdirSync(p.root).length,'Escolhe uma pasta nova ou vazia. Projeto existente preservado.');
  const info=media(src),v=info.streams.find(s=>s.codec_type==='video'),sound=info.streams.some(s=>s.codec_type==='audio');
  const duration=sec(+(v?.duration||info.format.duration)),fps=Number(opt.fps||30);
- const [width,height]=(opt.size||v.width+'x'+v.height).split('x').map(Number);
+ const rotated=Math.abs(Number(v.side_data_list?.find(x=>x.rotation!==undefined)?.rotation||v.tags?.rotate||0))%180===90;
+ const [width,height]=(opt.size||(rotated?v.height+'x'+v.width:v.width+'x'+v.height)).split('x').map(Number);
  check(v&&duration>.1&&[24,25,30,50,60].includes(fps)&&[width,height].every(n=>Number.isInteger(n)&&n>=240&&n<=4096&&n%2===0),'Dimensões pares 240–4096 e fps 24/25/30/50/60');
  const style=opt.style?validStyle(read(styleFile(opt.style))):defaults;
  for(const dir of ['raw','references','B-roll','edit','cache','exports','history'])mkdir(p.f(dir));
@@ -153,7 +155,7 @@ export function init(root,file,opt){
  }
  const model=opt.model||(fs.existsSync(path.join(rt,'turbo','model.bin'))&&fs.statSync(path.join(rt,'turbo','model.bin')).size===1617884929?'turbo':'base');
  check(['base','turbo'].includes(model),'Escolhe base ou turbo');
- const cfg={lume:1,name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:opt.lang||'auto',model};
+ const cfg={lume:1,...(opt.target?{target:opt.target}:{}),name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:opt.lang||'auto',model};
  write(p.cfg,cfg);write(p.f('.gitignore'),'/raw/\n/references/\n/B-roll/\n/cache/\n/history/\n/exports/\n/edit/\n/project.json\n');
  const wave=[];
  if(sound){
@@ -178,6 +180,7 @@ export function board(p,e=p.edit){
   const filePath=file?asset(p.root,'B-roll',file):null,missing=!!file&&!fs.existsSync(filePath);
   const frames=Math.max(1,Math.round((c.end-c.start)*fps));
   const b={...c,anchor:words[0]?.id||null,line,at:frame/fps,frames,words,
+    ...(d.focus?{focus:d.focus}:{}),...(d.placement?{placement:d.placement}:{}),
     title:d.title??'',label:d.label??'',asset:file,missing,motion:d.motion||e.style.motion,
     visual:d.visual||(file?'B-roll · '+file:'Plano original'),tint:d.tint||e.style.accent,effect:d.effect||'natural',offset:d.offset||0,
     captions:d.captions??e.style.captions,frame};
@@ -221,6 +224,8 @@ export function validate(e,p){
  for(const [id,d] of Object.entries(e.designs)){
   check(/^[\w-]{1,48}$/.test(id)&&d&&typeof d==='object','Identificador inválido');
   for(const [k,v] of Object.entries(d)){
+   if(k==='focus'){check(Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>=0&&n<=1),'Ponto de foco inválido');continue}
+   if(k==='placement'){check(['top','left','center','right'].includes(v),'Posição de título inválida');continue}
    check(['title','label','asset','motion','visual','tint','captions','effect','offset'].includes(k),'Opção desconhecida '+k);
    if(k==='offset'){check(Number.isFinite(v)&&v>=0&&v<86400,'Posição inválida');continue}
    if(k==='effect')check(['natural','aproximar','afastar','contraste','mono'].includes(v),'Efeito inválido');

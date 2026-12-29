@@ -10,7 +10,8 @@ def main():
     model_path, video, lang = sys.argv[1:]
     model=WhisperModel(str(Path(model_path).resolve(strict=True)),device="cpu",compute_type="int8",
                        local_files_only=True,cpu_threads=4)
-    pcm=subprocess.check_output([str(Path(model_path).parent/"bin"/"ffmpeg.exe"),"-nostdin","-v","error",
+    ff=str(Path(model_path).parent/"bin"/"ffmpeg.exe") if sys.platform=="win32" else "ffmpeg"
+    pcm=subprocess.check_output([ff,"-nostdin","-v","error",
         "-protocol_whitelist","file,pipe","-i",video,"-map","0:a:0","-af","aresample=async=1:first_pts=0",
         "-ar","16000","-ac","1","-f","f32le","pipe:1"])
     segments,info=model.transcribe(np.frombuffer(pcm,dtype="<f4"),language=None if lang=="auto" else lang,beam_size=5,

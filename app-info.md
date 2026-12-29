@@ -1,6 +1,6 @@
-# Lume Video 1.0.0
+# Lume Video 1.1.0
 
-O Lume junta uma aplicação local de montagem, uma CLI e uma skill para agentes. Esta versão destina-se a Windows x64. O instalador cria o motor em AppData/Local/LumeVideo. O diretório .agents/skills serve também o Gemini CLI. Não instala um serviço permanente nem abre uma conta.
+O Lume junta uma aplicação local de montagem, uma CLI e uma skill para agentes. A plataforma testada é Windows x64. Linux x64 e macOS ARM64 são experimentais. O instalador cria o motor em AppData/Local/LumeVideo. O diretório .agents/skills serve também o Gemini CLI. Não instala um serviço permanente nem abre uma conta.
 
 ## Evoluir o produto
 
@@ -21,5 +21,7 @@ node tests/player.mjs PASTA_DE_ENSAIO PASTA_DE_CAPTURAS
 O teste do leitor requer a montagem sintética Eclipse. O ensaio de integração usa Windows, ambiente preparado, uma gravação que contenha duas frases separadas por uma pausa deliberada sobre silêncio, kit sintético com plano.jpg, exemplo.mp4 e brand.json, um WAV com impulsos a 120 BPM e uma frase WAV curta. A partir de uma pasta temporária, executa o script tests/workflow.mjs com os quatro argumentos na mesma ordem. Define LUME_TEST=1 para a renderização de ensaio com Remotion. O envio do avatar é simulado. Os testes não precisam de credenciais.
 
 ## Histórico
+
+**1.1.0** adiciona composição nativa por destino, guias de margens, planos alternativos, exportação em lote, distribuição pelo GitHub e atualização da skill e da CLI. Corre `node --test "tests/*.test.mjs"` e `node tests/social-player.mjs PROJETO_DE_TESTE` com uma montagem de ensaio aprovada e adaptada para os 14 destinos.
 
 **1.0.0** inclui cortes não destrutivos por palavra, pausas e repetições, storyboard, revisão com notas, cache por plano, identidade a partir de exemplos, grelha musical, renderização por dois motores, master opcional, fluxo de avatar e distribuição por pasta de skill ou CLI. Os tópicos para avaliar nas versões seguintes são edição com várias câmaras, formatos HDR e controlos de reenquadramento por rosto.

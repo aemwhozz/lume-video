@@ -1,0 +1,65 @@
+# Lume Video
+
+Monta uma gravação a partir da fala e de um pedido criativo. Revê os cortes, dirige o storyboard e exporta versões próprias para cada rede. O editor funciona no navegador local. A CLI e a skill partilham o mesmo motor em todos os projetos.
+
+## Instalar a skill, a CLI e o editor
+
+Windows x64 com Node.js 22.19+ e npm, Python 3.12 x64 com o lançador `py` e Chrome ou Edge. Abre um terminal e executa uma vez por computador e utilizador.
+
+```sh
+npx --yes --allow-remote=root --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup
+```
+
+O pacote vem de [GitHub Releases](https://github.com/aemwhozz/lume-video/releases/latest). Não precisas de conta npm, de sessão no GitHub ou de copiar código para cada projeto. No PowerShell, se os scripts estiverem bloqueados, usa `npx.cmd`. Podes também [descarregar o ZIP](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extrair e abrir **Instalar.cmd**. Os ficheiros SHA256SUMS.txt permitem conferir os downloads.
+
+A instalação inclui HyperFrames, Remotion, FFmpeg no Windows, Playwright, análise musical e faster-whisper. Conta com vários GB livres. Acrescenta `--lite` para omitir o modelo Turbo de 1,62 GB. Confirma as [condições do Remotion](https://www.remotion.dev/license) antes de o usar. Os serviços opcionais de avatar podem cobrar. A instalação não ativa nenhum serviço pago.
+
+Linux x64 e macOS Apple Silicon têm instalação experimental. Requerem `python3.12` com venv, FFmpeg com libx264, ffprobe, curl, Chrome ou Chromium, Node e npm. O comando é o mesmo. Se necessário, acrescenta `~/.local/bin` ao PATH. O instalador apresenta o caminho completo para a CLI.
+
+## Primeiro vídeo
+
+Reabre o agente e pede-lhe que use **lume-video** no Codex, Claude Code, Gemini CLI ou noutro agente com acesso à pasta e ao terminal. A [skill](lume-video/SKILL.md) orienta o trabalho criativo. O [guia](GUIA.md) descreve a edição manual e os comandos.
+
+> Edita a entrevista para Reels. Preserva a primeira frase e as pausas intencionais. Usa o kit da marca e mostra o produto em grande plano quando a pessoa o apresentar. Quero ver o corte e o storyboard antes de animar. Faz também uma versão para Stories.
+
+```sh
+lume doctor
+lume init videos/piloto take.mp4 --target instagram-reels --lang pt
+lume rough videos/piloto
+lume serve videos/piloto --open
+```
+
+O original mantém-se intacto. Cada vídeo tem as suas próprias pastas para gravações, referências, planos de apoio, revisões, cache e exportações. Revê e aprova o corte e o storyboard no leitor. Renderiza e aprova a versão final. A exportação é local.
+
+## Compor para cada ecrã
+
+Escolhe o destino desde o início com `--target`. Para adaptar a montagem aprovada usa **Revisão → Compor para redes**. Podes mudar a imagem, o título, o ponto de foco e a posição por plano. O Lume recompõe o grafismo sobre os originais e aceita planos alternativos. Se o recorte retirar demasiada imagem, revê o plano e escolhe o foco ou fornece outra imagem. Um MP4 com o texto já gravado exige o projeto editável para mudar de proporção.
+
+```sh
+lume formats
+lume social videos/piloto --targets instagram-reels,instagram-stories,tiktok,youtube-shorts --dry-run
+lume social videos/piloto --targets instagram-reels,instagram-stories,tiktok,youtube-shorts
+```
+
+| Destino | Ecrã | Margens reservadas em % (topo, base, esquerda, direita) |
+|---|---|---|
+| Instagram e Facebook Reels | 1080 × 1920 | 15, 36, 8, 14 |
+| Instagram e Facebook Stories | 1080 × 1920 | 15, 22, 8, 10 |
+| TikTok e YouTube Shorts | 1080 × 1920 | 13, 27, 8, 17 |
+| Instagram, Facebook e LinkedIn Feed | 1080 × 1350 | 8, 13, 7, 7 |
+| Instagram quadrado | 1080 × 1080 | 8, 12, 7, 7 |
+| YouTube, LinkedIn horizontal e X | 1920 × 1080 | 7, 10, 7, 7 |
+| Pinterest | 1000 × 1500 | 10, 16, 8, 8 |
+
+Abre **comparar.html** na pasta de exportação para ver duas versões lado a lado, com reprodução sincronizada e guias opcionais.
+
+Os valores são escolhas editoriais conservadoras. Os controlos, a descrição e as chamadas à ação podem variar. Confirma a prévia da plataforma. As referências incluem [Reels](https://business-auth.facebook.com/business/ads-guide/update/video/instagram-reels/outcome-leads?locale=en_GB), [Stories](https://business-auth.facebook.com/business/ads-guide/update/video/instagram-story/outcome-leads?locale=en_GB), [TikTok](https://ads.tiktok.com/business/en/guides/video-advertising-guide), [Shorts](https://support.google.com/youtube/answer/15424877), [YouTube](https://support.google.com/youtube/answer/1722171), [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a424737), [X](https://help.x.com/en/using-x/x-videos) e [Pinterest](https://help.pinterest.com/en/business/article/pinterest-product-specs). Alguns guias referem-se a anúncios. Os perfis não garantem aceitação de qualquer publicação.
+
+## Atualizar
+
+```sh
+lume check-update
+lume update
+```
+
+O editor consulta a versão pública no GitHub até uma vez por dia. Define `LUME_NO_UPDATE_CHECK=1` para desativar a consulta. O comando de atualização verifica o SHA-256 do ZIP contra os metadados da release e atualiza a CLI, o editor e as skills. Os projetos ficam nas respetivas pastas. Para consultar o histórico e os testes, lê [app-info.md](app-info.md).

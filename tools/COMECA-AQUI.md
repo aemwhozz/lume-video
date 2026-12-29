@@ -1,6 +1,14 @@
-# Lume Video 1.0 · Começa aqui
+# Lume Video 1.1 · Começa aqui
 
 Uma pasta contém a skill, a aplicação e a CLI. Não é necessário instalar um servidor MCP. Os pesos de transcrição e os binários grandes são transferidos na primeira instalação.
+
+## Instalação direta
+
+```sh
+npx --yes --allow-remote=root --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup
+```
+
+Para atualizar a aplicação e as skills, usa `lume update`. Consulta README.md para os requisitos e sistemas experimentais.
 
 ## Windows x64
 
@@ -28,7 +36,7 @@ Numa janela PowerShell aberta na pasta extraída, usa estes comandos.
 .\lume.cmd serve .\videos\piloto --open
 ```
 
-Para poupar espaço na instalação inicial, usa `.\lume.cmd setup --lite`. A instalação completa pode ser feita mais tarde. Se tens o pacote npm local, usa `npm.cmd install -g .\lume-video-local-1.0.0.tgz` e depois `lume.cmd setup`. O pacote não está publicado no registo npm.
+Para poupar espaço na instalação inicial, usa `.\lume.cmd setup --lite`. A instalação completa pode ser feita mais tarde. A distribuição pública é feita através do GitHub.
 
 ## Continuar a melhorar
 

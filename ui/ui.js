@@ -138,6 +138,100 @@ function field(key,value,type,change){
  if(type==='checkbox')f.checked=value;else f.value=value;
  f.onchange=()=>{remember();change(type==='checkbox'?f.checked:f.value);mark()};label.append(f);return label;
 }
+let lastDelivery=null,network='instagram-reels',shotIndex=0;
+function socialPanel(side){
+ const box=el('div',null,'social');
+ box.append(el('h3','Compor para redes'),el('p','Adapta cada plano ao ecrã de destino. A linha dourada delimita a área para o texto e o logótipo.','guide'));
+ const select=(name,list,value)=>{
+  const s=el('select');s.setAttribute('aria-label',name);
+  for(const [id,label] of list)s.append(new Option(label,id));
+  s.value=value;return s;
+ };
+ const dest=select('Destino',data.profiles.map(p=>[p.id,p.name]),network);
+ shotIndex=Math.min(shotIndex,data.beats.length-1);
+ const num=select('Plano',data.beats.map((b,i)=>[i,'Plano '+(i+1)]),shotIndex);
+ const selectors=el('div',null,'social-choice');selectors.append(dest,num);
+ const form=el('div',null,'creative');box.append(selectors,form);
+ let modified=false;
+ function compose(){
+  modified=false;form.replaceChildren();
+  const p=data.profiles.find(p=>p.id===network),b=data.beats[shotIndex];
+  const d={focus:b.focus,placement:b.placement,...data.plan.layouts[p.shape]?.[b.id],...data.plan.targets[p.id]?.[b.id]};
+  const asset=select('Imagem ou vídeo',[['','Gravação original'],...data.assets.map(n=>[n,n])],d.asset??b.asset);
+  const pos=select('Título no ecrã',[['top','No topo'],['left','À esquerda'],['center','Ao centro'],['right','À direita']],d.placement||(p.height>p.width?'top':'left'));
+  const title=el('input');title.value=d.title??b.title;title.placeholder='Título';title.maxLength=68;
+  const label=el('input');label.value=d.label??b.label;label.placeholder='Rótulo';label.maxLength=40;
+  const control=(name,node)=>{const t=el('label',name);t.append(node);return t};
+  const slider=(n,value)=>{
+   const f=el('input');f.type='range';f.min=0;f.max=100;f.value=Math.round(value*100);
+   const l=control(n+' · '+f.value+'%',f);f.oninput=()=>l.firstChild.nodeValue=n+' · '+f.value+'%';return l;
+  };
+  const focus=String(d.focus??'0.5,0.5').split(',');
+  const x=slider('Foco X',+focus[0]),y=slider('Foco Y',+focus[1]);
+  const img=el('img',null,'native');img.alt='Composição de '+p.name+' com margens';img.hidden=true;
+  const status=el('p','','guide'),preview=async()=>{
+   if(locked)return;
+   status.textContent='A preparar o enquadramento…';form.inert=true;
+   try{
+    const r=await api('frame',{revision:e.revision,target:p.id,beat:b.id});
+    img.src=r.filename+'?v='+Date.now();img.hidden=false;
+    status.className=r.review||r.issues.length?'warn':'guide';
+    status.textContent=r.issues.length?'Revê a área de '+r.issues.join(', '):r.review?'O recorte retira muita imagem. Escolhe outro plano ou confirma o foco.':'Enquadramento estático com a primeira legenda. Confirma o movimento no vídeo.';
+   }catch(err){status.textContent=err.message}finally{form.inert=false}
+  };
+  const persist=async reset=>{
+   if(locked)return;
+   const plan=clone(data.plan);
+   const map=plan.targets[p.id]??={};
+   if(reset)delete map[b.id];
+   else{
+    const patch={...map[b.id],asset:asset.value,title:title.value,label:label.value,placement:pos.value,focus:[x.lastChild.value/100,y.lastChild.value/100]};
+    if(asset.value!==(d.asset??b.asset)){patch.offset=0;patch.effect='natural'}
+    map[b.id]=patch;
+   }
+   form.inert=true;
+   try{
+    const r=await api('design',{plan,base:data.base,revision:e.revision});
+    data.plan=r.plan;data.base=r.base;modified=false;
+    if(reset){compose();return}
+    await preview();
+   }catch(err){show(err.message)}finally{form.inert=false}
+  };
+  form.oninput=()=>{modified=true;img.hidden=true;status.textContent='Guarda o plano para atualizar a prévia.'};
+  form.append(el('p',p.width+' × '+p.height+'  ·  '+p.top+'% acima e '+p.bottom+'% abaixo','guide'),el('p',b.line||b.id,'spoken'),
+   row(control('Imagem ou vídeo',asset),control('Posição',pos)),row(control('Título',title),control('Rótulo',label)),row(x,y),
+   row(button('Ver guias',()=>modified?show('Guarda primeiro o plano.'):preview()),button('Repor',()=>persist(true),'time')),
+   button('Guardar plano e pré-visualizar',()=>persist(false),'white'),status,img);
+ }
+ function choose(){
+  if(modified&&!confirm('Descartar as alterações a este plano?')){dest.value=network;num.value=shotIndex;return}
+  network=dest.value;shotIndex=Number(num.value);compose();
+ }
+ dest.onchange=num.onchange=choose;compose();
+ box.append(el('h3','Exportar versões'),el('p','Cada versão inclui o vídeo, as legendas, uma capa e uma imagem com guias.','guide'));
+ const checks=[];
+ const all=button('Selecionar todos',()=>{const yes=checks.some(c=>!c.checked);checks.forEach(c=>c.checked=yes);all.textContent=yes?'Limpar seleção':'Selecionar todos'},'time');
+ box.append(all);
+ for(const target of data.profiles){
+  const item=el('label',null,'social-target'),field=el('input');field.type='checkbox';field.value=target.id;
+  field.checked=['instagram-reels','instagram-stories'].includes(target.id);
+  const blocked=target.limit&&edited()>target.limit+.001;
+  if(blocked){field.disabled=true;field.checked=false;item.title='Este perfil pede uma montagem mais curta.'}else checks.push(field);
+  item.append(field,el('span',target.name),el('small',blocked?'Limite '+target.limit+' s':target.width+' × '+target.height));
+  box.append(item);
+ }
+ const go=button('Exportar para redes',()=>{
+  const targets=checks.filter(c=>c.checked).map(c=>c.value).join(',');
+  if(!targets)return show('Seleciona pelo menos um destino.');
+  if(modified)return show('Guarda o plano antes de exportar.');
+  operate('social',{targets,base:data.base},'A adaptar os planos aos formatos selecionados…');
+ },'white');box.append(go);
+ if(lastDelivery){
+  const p=el('p',lastDelivery.ready+' versões em '+lastDelivery.dir,'guide');box.append(p);
+  for(const result of lastDelivery.results)if(result.status!=='ready')box.append(el('p',result.name+' · '+result.reason,'warn'));
+ }
+ side.append(box);
+}
 function panel(){
  const side=$('side'),actions=$('actions'),scroll=side.scrollTop;
  side.replaceChildren();actions.replaceChildren();
@@ -179,6 +273,13 @@ function panel(){
     row(field('Visual',d.visual||saved?.visual||'','text',x=>set('visual',x))),
     row(field('B-roll',d.asset||'',['',...new Set([...data.assets,...(d.asset?[d.asset]:[])])],x=>set('asset',x)),field('Efeito',d.effect||'natural',['natural','aproximar','afastar','mono','contraste'],x=>set('effect',x))),
     row(field('Movimento',d.motion||st.motion,data.motions,x=>set('motion',x)),field('Destaque',d.tint||st.accent,'color',x=>set('tint',x)),field('Legendar',d.captions??st.captions,'checkbox',x=>set('captions',x))));
+   if(data.cfg.target){
+    let focus=d.focus||[.5,.5];
+    const axis=(at,key)=>field(key,focus[at],'number',v=>{focus=[...focus];focus[at]=Number(v);set('focus',focus)});
+    const points=row(axis(0,'Foco X'),axis(1,'Foco Y'),field('Posição',d.placement||(data.cfg.width<data.cfg.height?'top':'left'),['top','left','center','right'],v=>set('placement',v)));
+    for(const input of points.querySelectorAll('input')){input.min=0;input.max=1;input.step=.05}
+    wrap.append(points,button('Confirmar foco neste plano',()=>{remember();set('focus',focus);mark();show('Foco escolhido. Guarda o storyboard.')},'time'));
+   }
    side.append(wrap);
   }
   const btn=button(data.gates.board&&!dirty?'Abrir revisão':'Aprovar storyboard',()=>data.gates.board&&!dirty?go('review'):approveStage('board'),'white');
@@ -198,7 +299,7 @@ function panel(){
    const master=el('input');master.type='checkbox';const toggleMaster=el('label','Incluir master ProRes 422 HQ (ficheiro grande) ');toggleMaster.append(master);side.append(row(toggleMaster));
    const btn=button('Renderizar',()=>operate('render',{engine:choice.value,master:master.checked},'A renderizar os planos…'),'white');btn.disabled=!data.gates.board;actions.append(choice,btn);
   }else if(!data.gates.final||dirty)actions.append(button('Aprovar versão final',()=>approveStage('final'),'white'));
-  else actions.append(button(e.render?.master?'Exportar MP4 + MOV + SRT':'Exportar MP4 + SRT',()=>operate('export',{}),'white'));
+  else {socialPanel(side);actions.append(button(e.render?.master?'Exportar MP4 + MOV + SRT':'Exportar MP4 + SRT',()=>operate('export',{}),'white'))}
  }
  side.scrollTop=scroll;
 }
@@ -225,9 +326,11 @@ async function operate(op,opts,text){
   if(op==='save')return show('Alterações guardadas.');
   if(text)show(text,true);
   const r=await api(op,{...opts,revision:e.revision});
+  if(op==='social')lastDelivery=r;
   await load();
   if(op==='approve')go(opts.stage==='cut'?'board':'review');
-  show(op==='export'?'Exportado · '+r.file:op==='approve'?'Aprovação registada.':'Renderização concluída.');
+  if(op==='social')$('side').scrollTop=$('side').scrollHeight;
+  show(op==='social'?r.ready+' formatos exportados.':op==='export'?'Exportado · '+r.file:op==='approve'?'Aprovação registada.':'Renderização concluída.');
  }catch(err){show(err.message)}finally{locked=false;document.querySelector('main').inert=false;document.querySelector('header').inert=false}
 }
 function approveStage(stage){if(confirm('Confirmas a aprovação '+({cut:'do corte',board:'do storyboard',final:'da versão final'})[stage]+'?'))operate('approve',{stage})}

@@ -5,6 +5,9 @@ import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,nameOK,refresh} from './core.mjs';
 import {publish} from './render.mjs';
+import {preview} from './preview.mjs';
+import {hash} from './core.mjs';
+import {profiles,resolveTargets,framing,design,saveDesign} from './layouts.mjs';
 
 function stream(req,res,f){
  const size=fs.statSync(f).size,ext=path.extname(f);
@@ -44,6 +47,27 @@ export function serve(project,opt={}){
      p=update(p,{revision,clips,notes,designs,style,corrections});
     }else if(route==='approve')p=approve(p,body.stage,body.revision);
     else if(route==='export')return json(publish(p));
+    else if(route==='design'){
+     check(body.base===hash(design(p)),'Os formatos mudaram. Recarrega a página.');
+     saveDesign(p,body.plan);
+     return json({plan:design(p),base:hash(design(p))});
+    }else if(route==='frame'){
+     busy=true;
+     try{return json(await preview(p,body.target,body.beat))}finally{busy=false}
+    }else if(route==='social'){
+     check(gates(p).final,'Aguarda a aprovação da montagem.');
+     const ids=resolveTargets(body.targets);framing(body.focus);check(body.base===hash(design(p)),'O plano mudou. Reabre o editor.');
+     busy=true;
+     try{
+      const result=await new Promise((resolve,reject)=>{
+       const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'social',p.root,'--targets',ids.join(','),...(body.focus?['--focus',body.focus]:[])],{windowsHide:true,stdio:['ignore','pipe','pipe']});
+       let out='',err='';
+       sub.stdout.on('data',d=>out+=d);sub.stderr.on('data',d=>err=(err+d).slice(-1300));
+       sub.on('error',reject);sub.on('close',n=>{try{if(n)throw Error(err||'Exportação incompleta');resolve(JSON.parse(out))}catch(e){reject(e)}});
+      });
+      return json(result);
+     }finally{busy=false}
+    }
     else if(route==='render'){
      check(['hyperframes','remotion'].includes(body.engine)&&gates(p).board,'Aguarda aprovação do storyboard');
      busy=true;
@@ -65,8 +89,9 @@ export function serve(project,opt={}){
    if(route==='state'){
     refresh(p);
     return json({cfg:p.cfg,words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:board(p).map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
-     assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpg|webp|jpeg|png|mp4|mov|mkv|webm|m4v)$/i.test(n))});
+     profiles:profiles(),plan:design(p),base:hash(design(p)),assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpg|webp|jpeg|png|mp4|mov|mkv|webm|m4v)$/i.test(n))});
    }
+   if(/^social-[0-9a-f]{20}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));
    if(/^still-[0-9a-f]{18}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));
    return json({error:'Não encontrado'},404);
   }catch(err){if(!res.headersSent)json({error:err.message},409);else res.destroy()}
@@ -74,7 +99,7 @@ export function serve(project,opt={}){
  server.listen(Number(opt.port||0),'127.0.0.1',()=>{
   origin='http://127.0.0.1:'+server.address().port;
   console.log(origin+prefix);
-  if(opt.open)spawn('explorer.exe',[origin+prefix],{windowsHide:true,stdio:'ignore'}).unref();
+  if(opt.open)spawn(process.platform==='win32'?'explorer.exe':process.platform==='darwin'?'open':'xdg-open',[origin+prefix],{windowsHide:true,stdio:'ignore'}).on('error',()=>console.error('Abre o endereço acima no navegador.')).unref();
  });
  return server;
 }

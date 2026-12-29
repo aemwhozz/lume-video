@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {home,rt,py,digest,check,mkdir,chrome} from './core.mjs';
+import {home,rt,py,windows,digest,check,mkdir,chrome} from './core.mjs';
 const src=path.dirname(fileURLToPath(import.meta.url)),user=os.homedir(),target=path.join(home,'app');
 const skillSrc=fs.existsSync(path.join(src,'lume-video','SKILL.md'))?path.join(src,'lume-video'):path.resolve(src,'../..');
 const shipped=JSON.parse(fs.readFileSync(path.join(src,'release.json'),'utf8'));
@@ -13,7 +13,7 @@ function command(file,args,cwd=rt){
 }
 function fetchFile(url,dest,sha){
  if(!fs.existsSync(dest)){
-  const tmp=dest+'.part';command('curl.exe',['--fail','--location','--retry','2','--proto','=https','--silent','--show-error',url,'-o',tmp]);
+  const tmp=dest+'.part';command(windows?'curl.exe':'curl',['--fail','--location','--retry','2','--proto','=https','--silent','--show-error',url,'-o',tmp]);
   check(digest(tmp)===sha.toLowerCase(),'SHA-256 inesperado para '+path.basename(dest));fs.renameSync(tmp,dest);
  }
  check(digest(dest)===sha.toLowerCase(),'Ficheiro diferente da versão fixada '+dest);
@@ -37,7 +37,11 @@ function installDir(from,to){
  }
 }
 function install(){
- check(process.platform==='win32'&&process.arch==='x64','Windows x64 necessário para este instalador.');
+ check((windows&&process.arch==='x64')||(process.platform==='darwin'&&process.arch==='arm64')||(process.platform==='linux'&&process.arch==='x64'),'Instalador disponível para Windows x64, Linux x64 e macOS ARM64.');
+ if(!windows){
+  const encoders=spawnSync('ffmpeg',['-hide_banner','-encoders'],{encoding:'utf8'});
+  check(encoders.stdout?.includes('libx264')&&spawnSync('ffprobe',['-version']).status===0,'Instala FFmpeg com libx264 e ffprobe.');
+ }
  const [major,minor]=process.versions.node.split('.').map(Number);
  check((major>22||major===22&&minor>=19)&&chrome,'Requer Node 22.19+ e Chrome ou Edge');
  check(fs.existsSync(path.join(skillSrc,'SKILL.md')),'A pasta original da skill está incompleta. Extrai o pacote inteiro.');
@@ -47,18 +51,20 @@ function install(){
  const deps=path.join(rt,'package-lock.json');
  if(!fs.existsSync(deps)||digest(deps)!==digest(path.join(src,'package-lock.json'))||!fs.existsSync(path.join(rt,'node_modules/.remotion/chrome-headless-shell'))){
   for(const file of ['package.json','package-lock.json'])fs.copyFileSync(path.join(src,file),path.join(rt,file));
-  command(process.execPath,[npm,'ci','--ignore-scripts','--no-audit','--no-fund']);
+  const flags=['ci','--ignore-scripts','--no-audit','--no-fund'];
+  if(windows)command(process.execPath,[npm,...flags]);else command('npm',flags);
   command(process.execPath,['node_modules/@remotion/cli/remotion-cli.js','browser','ensure']);
  }
  if(!fs.existsSync(py)){
   const bundled=path.join(user,'.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe');
-  if(fs.existsSync(bundled))command(bundled,['-m','venv','venv']);
+  if(!windows)command('python3.12',['-m','venv','venv']);
+  else if(fs.existsSync(bundled))command(bundled,['-m','venv','venv']);
   else command('py.exe',['-3.12','-m','venv','venv']);
  }
- command(py,['-m','pip','install','--disable-pip-version-check','--quiet','--only-binary=:all:','--require-hashes','-r',path.join(src,'requirements.txt')]);
+ command(py,['-m','pip','install','--disable-pip-version-check','--quiet','--only-binary=:all:','--require-hashes','-r',path.join(src,windows?'requirements.txt':'posix.txt')]);
  command(py,['-m','pip','check']);
  const zip=path.join(rt,'ffmpeg.zip');
- for(const [file,sha] of Object.entries({'ffmpeg.exe':'ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07','ffprobe.exe':'df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08'})){
+ if(windows)for(const [file,sha] of Object.entries({'ffmpeg.exe':'ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07','ffprobe.exe':'df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08'})){
   const dest=path.join(rt,'bin',file);
   if(!fs.existsSync(dest)){
    fetchFile('https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip',zip,'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd');
@@ -90,10 +96,22 @@ function install(){
   const dest=path.join(user,folder,'lume-video');register(dest);
   console.log('Skill · '+dest);
  }
- safeCopy(path.join(src,'lume.cmd'),path.join(user,'.local/bin/lume.cmd'));
+ const shim=windows?'lume.cmd':'lume';
+ const launcher=path.join(user,'.local','bin',shim);
+ safeCopy(path.join(src,shim),launcher);
+ if(!windows)fs.chmodSync(launcher,0o755);
+ const inPath=dir=>process.env.PATH.split(path.delimiter).some(d=>path.relative(d,dir)==='');
+ let preferred=launcher;
+ const npmDir=path.join(user,'AppData','Roaming','npm');
+ if(windows&&!inPath(path.dirname(launcher))&&inPath(npmDir)){
+  const cli=path.join(npmDir,shim);
+  if(!fs.existsSync(cli)||digest(cli)===digest(launcher)){safeCopy(launcher,cli);preferred=cli}
+ }
+ console.log('CLI · '+preferred);
+ if(!inPath(path.dirname(preferred)))console.log('Acrescenta ao PATH a pasta '+path.dirname(preferred)+' ou usa o caminho completo.');
  const marker=path.join(home,'.lume-install');
  const prev=fs.existsSync(marker)?JSON.parse(fs.readFileSync(marker,'utf8')):{};
- const source=fs.existsSync(path.join(src,'.git'))?src:prev.source||src;
+ const source=fs.existsSync(path.join(src,'.git'))?src:prev.source||'https://github.com/aemwhozz/lume-video';
  fs.writeFileSync(marker,JSON.stringify({date:new Date(),roots,version:shipped.version,source}));
  command(process.execPath,[path.join(target,'lume.mjs'),'doctor'],target);
 }

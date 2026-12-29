@@ -1,11 +1,11 @@
 ---
 name: lume-video
-description: Edit raw video from a spoken transcript and creative brief with Lume. Use for montagem de vídeo, reels, talking heads, brand kits for film, B-roll, timed captions, motion graphics, beat sync, optional avatars, storyboard and final review. Works across projects on Windows.
+description: Edit raw video from a spoken transcript and creative brief with Lume. Use for montagem de vídeo, reels, talking heads, brand kits for film, B-roll, timed captions, motion graphics, beat sync, optional avatars, storyboard and final review. Compose native vertical Stories, Reels and Shorts with platform safe zones. Works across projects.
 ---
 
 # Lume Video
 
-For first use, look for the shared engine below. If absent and this folder contains scripts/engine/install.mjs, run `node "<skill-folder>/scripts/engine/install.mjs"` once on Windows x64 with the user's permission to install dependencies. It downloads pinned runtimes and two speech models including a 1.62 GB model. The --lite option skips Turbo. Use the skill's own folder, never the media folder, for installation. If the user has only this Markdown file, they need the complete skill folder or the CLI. The full skill package works without a separate code checkout. Never download arbitrary lookalike npm packages.
+For first use, look for the shared engine below. If absent and this folder contains scripts/engine/install.mjs, run `node "<skill-folder>/scripts/engine/install.mjs"` once on Windows x64 with the user's permission to install dependencies. It downloads pinned runtimes and two speech models including a 1.62 GB model. The --lite option skips Turbo. Use the skill's own folder, never the media folder, for installation. If the user has only this Markdown file and requests installation, use the official GitHub release with `npx --yes --allow-remote=root --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup`. Do not require npm login. For updates run `lume check-update` and apply `lume update` on request. Linux x64 and Apple Silicon are experimental. On those systems use `lume` or `node ~/.local/share/lume-video/app/lume.mjs`. The full skill package works without a separate code checkout. Never download arbitrary lookalike npm packages.
 
 For reusable improvements, `lume.cmd version` reports the installed version and source location. Record only explicitly requested general feedback with `lume.cmd idea "…"`. Review the backlog with `lume.cmd ideas`. Keep client notes inside the current video. Improve the source and its tests before deploying an updated package.
 
@@ -15,7 +15,7 @@ and call `node $L doctor`. If not installed but working from the source bundle, 
 
 ## Start with the brief and the footage
 
-1. Identify the source, desired audience, exact requested changes, opening words to protect, target aspect, channel, language, references and brand kit. Use available context. Ask only for missing choices that change the outcome. Default to the source proportions and a natural rhythm. Work in a new subfolder like PROJECT/videos/SLUG. Reopen with status if already initialized. Never overwrite user media. Keep footage, notes, exports, design evidence and cache inside that video's folder. No publication or remote processing is implied.
+1. Identify the source, desired audience, exact requested changes, opening words to protect, target aspect, channel, language, references and brand kit. Use available context. Ask only for missing choices that change the outcome. Design for the intended screen from the first beat. If the primary channel is known use --target instagram-reels, instagram-stories, youtube-shorts or the appropriate ID from lume formats instead of --size. Otherwise preserve source proportions. Work in a new subfolder like PROJECT/videos/SLUG. Reopen with status if already initialized. Never overwrite user media. Keep footage, notes, exports, design evidence and cache inside that video's folder. No publication or remote processing is implied.
 2. Run `node $L init $P $raw --lang pt --size 1920x1080 --fps 30 --brief $brief` with actual settings. Use the default Large v3 Turbo model for quality. Use --model base for a requested faster draft. Automatic language is the default when unspecified. Optional --reference FILE, --style NAME, --hook WORDS or --words JSON. Use --silent for imagery only. The copy, hash, proxy, waveform, transcript, cut suggestions, initial cut list and board are generated together. Read edit/transcript.json, edit/cuts.json, edit/suggestions.json and edit/storyboard.json. Run status to get the current revision before editing.
 3. Watch representative frames, especially joins, and check speech against the audio. Protect meaningful pauses and the hook. Confirm apparent false starts and repeated lines in context. Prefer the last complete take. Flag uncertain cuts. Do not invent lines. Correct text using corrections keyed by word ID. For time edits copy the complete clips array into a revisioned JSON patch and run `node $L edit $P $patch`. Each clip needs a unique id and start/end in source seconds. Keep the existing id when trimming. Use split at the start and end of a phrase to limit an insert or effect to precisely that phrase.
 
@@ -28,6 +28,18 @@ and call `node $L doctor`. If not installed but working from the source bundle, 
 {"revision":1,"brief":"Explain the lens","beats":[{"id":"b00001","title":"Ótica","label":"01","visual":"Plano original. Revelar o título durante a abertura.","motion":"subir"},{"anchor":"lente","asset":"macro.mp4","offset":1.2,"effect":"aproximar","captions":true,"visual":"Mostrar o foco ao dizer lente."}]}
 ```
 Use motion subir, deslizar, dissolver or fixo. Effect natural, aproximar, afastar, mono or contraste. Optional tint is a hex color for this beat only. Apply via `node $L plan $P $plan`. Read back the board and inspect thumbnails. The plan is a creative task for the agent, not an automatic text effect. Naming an effect in visual alone does not render it.
+
+## Design for the screen
+
+Before the storyboard, plan a composition for each requested aspect. Inspect the subject, hands, product, text, CTA and negative space in every shot. For a vertical campaign, start in 9:16. Stage a vertical action, place type deliberately, reflow graphics and use alternate vertical B-roll if needed. Never fill missing space with a blurred duplicate, stretched background or letterbox. Rebuild a graphic from layers where possible. Avoid enlarging a finished landscape edit. If an insert lacks detail or the speaker moves out of frame, split and direct the shot again, replace it, or flag the missing source. Keep reaction time and the voice intact.
+
+Use placement top, center, left or right and focus [x,y] as normalized source coordinates with 0 at the top left. Add these to a beat in the primary plan if appropriate. A focus confirms a deliberate crop. Only set one after checking the framing. Check the face, logo, title, captions and CTA against the exact profile margins from `lume formats`. Keep key content inside the safe area even when it is part of the image. Review overlays throughout their motion.
+
+For multiple networks read `lume social-plan PROJECT`. Preserve existing decisions. Save a complete JSON file via `lume social-plan PROJECT FILE`. Each layouts key applies to a family, each targets key overrides one destination. Keep stable shot IDs.
+```json
+{"layouts":{"reels":{"b00001":{"asset":"portrait.mp4","placement":"top","title":"Ótica","focus":[0.46,0.4]}}},"targets":{"instagram-stories":{"b00001":{"asset":"story.mp4","placement":"top","title":"A lente"}}}}
+```
+Include each concept in the storyboard. Inspect the guide in the editor. After approval run `lume social PROJECT --targets instagram-reels,instagram-stories --dry-run`. Address any skipped shots before running it again without --dry-run. Present the clean clips and separate guide images for human review. Recheck all cuts on each screen. Never upload automatically. Text in the underlying footage and moving faces require visual inspection.
 
 ## Review and delivery
 
