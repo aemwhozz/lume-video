@@ -9,6 +9,10 @@ import {profiles} from './layouts.mjs';
 import {capture,rectangle,source,validateStep} from './capture.mjs';
 import {reviewPage} from './review.mjs';
 import {directionPlan,envelope,layerData} from './direction.mjs';
+import {registerPrint} from './print.mjs';
+import {look} from './audiences.mjs';
+import {checkCopy,requireCopy} from './copy.mjs';
+import {mountType} from './type.mjs';
 import {stage} from './stage.mjs';
 import {filmCheck} from './film-check.mjs';
 import {compose} from './showcase-scene.mjs';
@@ -21,7 +25,7 @@ export function storyboard(plan,target='youtube'){
  check(plan.brand!=='[Marca]','Substitui a marca provisória no guião.');
  const profile=profiles().find(x=>x.id===target);
  check(profile&&plain(plan.brand,55)&&Array.isArray(plan.scenes)&&plan.scenes.length>0&&plan.scenes.length<=90,'Indica um destino, a marca e entre 1 e 90 cenas.');
- const style=validStyle({...defaults,...plan.style});
+ const style=validStyle({...defaults,...(plan.profile?look(plan.profile,plan.variation):{}),...plan.style});
  check((!plan.viewport||Array.isArray(plan.viewport)&&plan.viewport.length===2&&plan.viewport.every(n=>Number.isInteger(n)&&n>=320&&n<=2560))&&[1,1.5,1.65,2].includes(plan.scale??1.5),'Viewport ou escala inválida.');
  const ids=new Set(),cues=[],timeline=[];let frames=0;
  for(const scene of plan.scenes){
@@ -75,7 +79,8 @@ export async function showcase(root,filename,opt={}){
  check(root&&filename,'Usa lume showcase PASTA plano.json --dry-run');
  check(['capture','render','preview','dry-run'].filter(k=>opt[k]).length<=1,'Escolhe uma etapa de cada vez.');
  const plan=read(filename),dir=path.dirname(path.resolve(filename));
- const {timeline,profile,duration,frames,style,cues,tracks,issues}=storyboard(plan,opt.target),info={target:profile.id,frames,duration,timeline,issues};
+ const {timeline,profile,duration,frames,style,cues,tracks,issues}=storyboard(plan,opt.target||plan.target),copy=checkCopy(plan),info={target:profile.id,frames,duration,timeline,issues,copy};
+ if(opt.render)requireCopy(copy);
  const signatures={};
  for(const name of new Set([plan.voice,plan.music,plan.logo,...plan.scenes.map(s=>s.media),...tracks.flat().filter(l=>l.kind==='film').map(l=>l.file)].filter(Boolean))){
   const file=source(dir,name);signatures[name]=digest(file);
@@ -105,7 +110,7 @@ export async function showcase(root,filename,opt={}){
   for(const f of s.frames)check(/^[a-z0-9_-]+\.jpg$/.test(f.file)&&digest(path.join(rush,f.file))===f.sha,'As capturas mudaram. Repete --capture.');
   if(s.focus)check(rectangle(s.focus),'O foco não cabe no ecrã. Centra o elemento antes de capturar.');
  }
- const renderer=hash(['showcase-scene.mjs','stage.mjs','direction.mjs'].map(n=>digest(path.join(app,n))));
+ const renderer=hash(['showcase-scene.mjs','stage.mjs','direction.mjs','audiences.mjs','type.mjs','typefaces/manifest.json','print.mjs'].map(n=>digest(path.join(app,n))));
  const vol=tracks.flat().some(l=>l.kind==='wave'||l.pulse)?envelope(plan,dir,duration):[];
  const revision=hash([renderer,plan,profile,signatures,shots]).slice(0,16);
  const out=path.join(base,profile.id,revision),cache=path.join(base,'cache');
@@ -118,6 +123,7 @@ export async function showcase(root,filename,opt={}){
  const browser=await playwright().launch({executablePath:chrome});
  try{
   const page=await browser.newPage({offline:true});
+  await mountType(page,style);await page.evaluate(registerPrint);
   await page.evaluate(compose,{...settings,logo});
   if(tracks.some(x=>x.length))await page.evaluate(stage,{...settings,logo,volume:vol});
   for(const [i,scene] of plan.scenes.entries()){
@@ -166,7 +172,7 @@ export async function showcase(root,filename,opt={}){
  }finally{await browser.close()}
  const meta={...info,revision,board};
  if(!opt.render){
-  write(board,'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+html(plan.brand)+'</title><style>body{background:#111214;color:#eee;font:17px/1.4 system-ui;margin:4vw}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:24px}img{width:100%;max-height:63vh;object-fit:contain}figure{margin:0}div{display:flex;gap:8px;overflow:auto}a{flex:0 0 27%;color:#e2caa0;text-decoration:none;font-size:14px}figcaption{margin:12px 0}p{color:#b8b8b8}</style><h1>'+html(plan.brand)+' · '+profile.name+'</h1><p>'+duration+' s · '+revision+' · O contorno mostra a área segura. Confirma as ações, as afirmações e a privacidade antes de animar.</p>'+issues.map(q=>'<p>'+html(q.id)+' · '+html(q.kind)+' '+html(q.text||'')+'</p>').join('')+'<main>'+tiles.join('')+'</main>');
+  write(board,'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+html(plan.brand)+'</title><style>body{background:#111214;color:#eee;font:17px/1.4 system-ui;margin:4vw}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:24px}img{width:100%;max-height:63vh;object-fit:contain}figure{margin:0}div{display:flex;gap:8px;overflow:auto}a{flex:0 0 27%;color:#e2caa0;text-decoration:none;font-size:14px}figcaption{margin:12px 0}p{color:#b8b8b8}</style><h1>'+html(plan.brand)+' · '+profile.name+'</h1><p>'+duration+' s · '+revision+' · O contorno mostra a área segura. Confirma as ações, as afirmações e a privacidade antes de animar.</p>'+copy.findings.map(f=>'<p>'+html(f.where)+' · '+html(f.excerpt||'')+' '+html(f.advice)+'</p>').join('')+issues.map(q=>'<p>'+html(q.id)+' · '+html(q.kind)+' '+html(q.text||'')+'</p>').join('')+'<main>'+tiles.join('')+'</main>');
   write(path.join(out,'captions.srt'),cues);
   write(path.join(out,'share.md'),'# '+plan.brand+'\n\n'+(plan.share||plan.scenes[0].title)+'\n\n'+(plan.cta||'')+'\n');
   return {...meta,next:'Review storyboard before --render --approved '+revision};

@@ -5,7 +5,8 @@ import {rectangle,source} from './capture.mjs';
 import {grades} from './finish.mjs';
 
 export const tones=['cinema','editorial','impact'];
-const kinds=['film','capture','text','mark','rule','guides','wave','shade','fill'];
+import {audiences} from './audiences.mjs';
+const kinds=['artwork','film','capture','text','mark','rule','guides','wave','shade','fill'];
 const validColor=v=>['ink','paper','accent'].includes(v)||/^#[0-9a-f]{6}$/i.test(v);
 const full=[0,0,1,1];
 function auto(plan,s,i,p){
@@ -49,6 +50,7 @@ export function resolveLayers(plan,scene,index,profile){
    if(l[key]!==undefined)check(Number.isFinite(l[key])&&l[key]>=min&&l[key]<=max,fail);
   }
   if(l.kind==='text')check(typeof l.text==='string'&&l.text.trim()&&l.text.length<=240&&['body','title','mono',undefined].includes(l.face)&&['left','right','center',undefined].includes(l.align),fail);
+  if(l.kind==='artwork')check(audiences.some(a=>a.id===l.art)&&/^#[0-9a-f]{6}$/i.test(l.secondary),fail);
   if(l.kind==='film')check(typeof l.file==='string'&&/\.(png|jpe?g|webp|mp4|mov|mkv|webm)$/i.test(l.file)&&Object.hasOwn(grades,l.grade||'original'),fail);
   if(l.kind==='mark')check(plan.logo,'A marca precisa de um ficheiro logo.');
   if(l.kind==='capture'){

@@ -1,3 +1,4 @@
+import {typeCSS} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {app,rt,run,hf,gsap,write,check,sec} from './core.mjs';
@@ -41,7 +42,7 @@ export function props(p,b){
   box.justify=box.placement==='top'?'flex-start':'center';
   box.textAlign=box.placement==='right'?'right':box.placement==='left'?'left':'center';
  }
- return {w,h,fps,frames:b.frames,ratio,title,label,size:titleSize,motion:b.motion,tint:b.tint,s,captions,font,logo,box};
+ return {faceCSS:font?'':typeCSS(s),w,h,fps,frames:b.frames,ratio,title,label,size:titleSize,motion:b.motion,tint:b.tint,s,captions,font,logo,box};
 }
 export function composition(x){
  const {w,h,frames,fps,title,label,s,ratio:r,size,captions,motion,logo,font,tint}=x;
@@ -49,7 +50,7 @@ export function composition(x){
  const box=x.box;
  const layoutCSS=box?'.stage{position:absolute;top:'+box.anchor+'%;height:'+(100-box.anchor-box.bottom-11)+'%;padding:0 '+box.right+'% 0 '+box.left+'%;align-items:'+box.align+';justify-content:'+box.justify+';text-align:'+box.textAlign+'}.title{max-width:100%;text-wrap:balance}.rule{width:11%;margin-bottom:1.7%}.label{font-size:'+box.labelSize+'px;max-width:100%;overflow-wrap:anywhere}.cap{bottom:'+box.bottom+'%;left:'+box.left+'%;width:'+(100-box.left-box.right)+'%}.cap span{max-width:100%;text-wrap:balance}.logo{top:'+box.top+'%;right:'+box.right+'%;max-height:7%}':'';
  const type=font?'Brand':s.titleFont;
- const css=(font?'@font-face{font-family:Brand;src:url('+font+')}':'')+
+ const css=(x.faceCSS||'')+(font?'@font-face{font-family:Brand;src:url('+font+')}':'')+
  '*{box-sizing:border-box}html,body{margin:0;background:transparent;}#scene{width:'+w+'px;height:'+h+'px;overflow:hidden;position:relative}'+
  '.stage{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 7.1% 3%}'+
  '.title{font:normal '+size+'px/1.03 "'+type+'";color:'+s.ink+';letter-spacing:-.042em;max-width:80%;overflow-wrap:anywhere;text-shadow:0 2px 16px #0008}'+

@@ -1,10 +1,16 @@
 import React from 'react';
-import {registerRoot,Composition,AbsoluteFill,useCurrentFrame,interpolate,Easing,Img,Sequence} from 'remotion';
+import {delayRender,continueRender,cancelRender,registerRoot,Composition,AbsoluteFill,useCurrentFrame,interpolate,Easing,Img,Sequence} from 'remotion';
 
-function Shot({w,h,ratio:r,title,label,size,motion,tint,s,captions,logo,font,fps,frames,box}){
+function Shot({faceCSS,w,h,ratio:r,title,label,size,motion,tint,s,captions,logo,font,fps,frames,box}){
  const frame=useCurrentFrame();
+ const [handle]=React.useState(()=>delayRender('Tipografia'));
+ React.useEffect(()=>{
+  const names=font?['Brand']:[s.titleFont,s.captionFont].filter(Boolean);
+  Promise.all(names.map(name=>document.fonts.load('400 42px "'+name+'"'))).then(()=>continueRender(handle)).catch(cancelRender);
+ },[handle]);
  const ease=motion==='fixo'?1:interpolate(frame,[0,Math.max(1,Math.min(fps*.82,frames*.64))],[0,1],{extrapolateRight:'clamp',easing:Easing.bezier(.2,.8,.2,1)});
  return <AbsoluteFill style={{color:s.ink}}>
+  {faceCSS&&<style>{faceCSS}</style>}
   {font&&<style>{'@font-face{font-family:Brand;src:url('+font+')}'}</style>}
   {(title||label)&&<AbsoluteFill style={{padding:box?'0 '+box.right+'% 0 '+box.left+'%':'0 7.1% 3%',top:box?box.anchor+'%':0,height:box?(100-box.anchor-box.bottom-11)+'%':'100%',alignItems:box?.align||'flex-start',justifyContent:box?.justify||'center',textAlign:box?.textAlign||'left',opacity:ease,translate:(motion==='deslizar'?((box?-8:-48*r)*(1-ease)):0)+'px '+(motion==='subir'?(32*r*(1-ease)):0)+'px'}}>
    <div style={{width:76*r*ease,height:2*r,background:tint,marginBottom:20*r}}/>

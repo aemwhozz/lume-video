@@ -50,7 +50,9 @@ export function nameOK(s){return typeof s==='string' && /^[\p{L}\p{N} _.-]{1,100
 export function styleFile(n){check(nameOK(n),'Nome de estilo inválido');return path.join(home,'styles',n+'.json')}
 export const defaults={ink:'#f2f0eb',accent:'#b7b6b2',paper:'#121212',titleFont:'Georgia',captionFont:'Segoe UI',motion:'subir',captions:true};
 export const motions=['subir','deslizar','dissolver','fixo'];
-export const fonts=['Georgia','Segoe UI','Consolas','Arial','Bahnschrift','Constantia','Verdana','Tahoma','Times New Roman','Baskerville Old Face'];
+import {boardCopy,requireCopy} from './copy.mjs';
+import {library} from './type.mjs';
+export const fonts=[...library.map(f=>f.family),'Georgia','Segoe UI','Consolas','Arial','Bahnschrift','Constantia','Verdana','Tahoma','Times New Roman','Baskerville Old Face'];
 export function validStyle(s){
  for(const k of ['ink','accent','paper'])check(/^#[0-9a-f]{6}$/i.test(s[k]),'Cor inválida');
  check(fonts.includes(s.titleFont)&&fonts.includes(s.captionFont)&&motions.includes(s.motion)&&typeof s.captions==='boolean','Tipografia ou movimento inválido');
@@ -143,7 +145,7 @@ export function init(root,file,opt){
  const rotated=Math.abs(Number(v.side_data_list?.find(x=>x.rotation!==undefined)?.rotation||v.tags?.rotate||0))%180===90;
  const [width,height]=(opt.size||(rotated?v.height+'x'+v.width:v.width+'x'+v.height)).split('x').map(Number);
  check(v&&duration>.1&&[24,25,30,50,60].includes(fps)&&[width,height].every(n=>Number.isInteger(n)&&n>=240&&n<=4096&&n%2===0),'Dimensões pares 240–4096 e fps 24/25/30/50/60');
- const style=opt.style?validStyle(read(styleFile(opt.style))):defaults;
+ const style=opt.style?validStyle(read(styleFile(opt.style))):validStyle({...defaults,...(opt.profileStyle||{titleFont:'Andada Pro',captionFont:'Hanken Grotesk'})});
  for(const dir of ['raw','references','B-roll','edit','cache','exports','history'])mkdir(p.f(dir));
  const source='source'+ext,raw=p.f('raw',source);
  fs.copyFileSync(src,raw,fs.constants.COPYFILE_EXCL);const sha=digest(raw);
@@ -156,7 +158,7 @@ export function init(root,file,opt){
  }
  const model=opt.model||(fs.existsSync(path.join(rt,'turbo','model.bin'))&&fs.statSync(path.join(rt,'turbo','model.bin')).size===1617884929?'turbo':'base');
  check(['base','turbo'].includes(model),'Escolhe base ou turbo');
- const cfg={lume:1,...(opt.target?{target:opt.target}:{}),name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:opt.lang||'auto',model};
+ const cfg={lume:1,...(opt.profile?{profile:opt.profile}:{}),...(opt.target?{target:opt.target}:{}),name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:opt.lang||'auto',model};
  write(p.cfg,cfg);write(p.f('.gitignore'),'/raw/\n/references/\n/B-roll/\n/cache/\n/history/\n/exports/\n/edit/\n/project.json\n');
  const wave=[];
  if(sound){
@@ -266,6 +268,7 @@ export function approve(p,stage,revision){
  check(['cut','board','final'].includes(stage),'Etapa inválida');
  const e=structuredClone(p.edit),h=fingerprints(p),g=gates(p);
  check(stage==='cut'||g.cut,'Aprova o corte primeiro');
+ if(stage==='board')requireCopy(boardCopy(board(p),p.cfg.profile));
  if(stage==='board')check(!board(p).some(b=>b.missing),'Falta material de apoio');
  if(stage==='final'){
   check(g.render,'Renderiza esta versão primeiro');

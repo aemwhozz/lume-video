@@ -1,0 +1,162 @@
+[
+  {
+    "family": "Bacasime Antique",
+    "id": "bacasimeantique",
+    "file": "BacasimeAntique-Regular.ttf",
+    "weight": "400",
+    "sha256": "7dac1e5f979df3deb933453ed8584a39099a38889d109c1384db1b8bab5f7d28",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bacasimeantique"
+  },
+  {
+    "family": "Hanken Grotesk",
+    "id": "hankengrotesk",
+    "file": "HankenGrotesk[wght].ttf",
+    "weight": "100 900",
+    "sha256": "813b3f8fa0965405669a89b38e51bbefd95eef6b8e20d1cb2d8c10cce062662f",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/hankengrotesk"
+  },
+  {
+    "family": "Big Shoulders",
+    "id": "bigshoulders",
+    "file": "BigShoulders[opsz,wght].ttf",
+    "weight": "100 900",
+    "sha256": "4b4b24aa6f799aa73cdcd5b6fa840cbcbbb38b81fa9fa82c25126a4530c1ba44",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bigshoulders"
+  },
+  {
+    "family": "Azeret Mono",
+    "id": "azeretmono",
+    "file": "AzeretMono[wght].ttf",
+    "weight": "100 900",
+    "sha256": "f13962c26c1baa864aff7768364001f9bca6e506f41b9a3037c0d6a31e2ca736",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/azeretmono"
+  },
+  {
+    "family": "Fugaz One",
+    "id": "fugazone",
+    "file": "FugazOne-Regular.ttf",
+    "weight": "400",
+    "sha256": "14fd5becce8b0ae987e44b3f9fa9e3e6c87463e9585ac15db6c8271462068a62",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fugazone"
+  },
+  {
+    "family": "Hedvig Letters Sans",
+    "id": "hedvigletterssans",
+    "file": "HedvigLettersSans-Regular.ttf",
+    "weight": "400",
+    "sha256": "d4f20dfa9c65f2ed46af3ec66e055aaa56c30abf1d587ed2dd23f38146647df1",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/hedvigletterssans"
+  },
+  {
+    "family": "Yrsa",
+    "id": "yrsa",
+    "file": "Yrsa[wght].ttf",
+    "weight": "300 700",
+    "sha256": "d853a1fb40e077537a7fd5c447638aa001621fe572d32dd5f633e8e5f58e4e19",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/yrsa"
+  },
+  {
+    "family": "Commissioner",
+    "id": "commissioner",
+    "file": "Commissioner[FLAR,VOLM,slnt,wght].ttf",
+    "weight": "100 900",
+    "sha256": "866b403dd8ab4168858e1e8fca6485eea5c3ea7b99f7342039d083f28d561912",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/commissioner"
+  },
+  {
+    "family": "Familjen Grotesk",
+    "id": "familjengrotesk",
+    "file": "FamiljenGrotesk[wght].ttf",
+    "weight": "400 700",
+    "sha256": "2d25fc41321a04561fab20a90fc8bc9ed4d1c0743fe8ba76cc51cd3632138b80",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/familjengrotesk"
+  },
+  {
+    "family": "Spline Sans",
+    "id": "splinesans",
+    "file": "SplineSans[wght].ttf",
+    "weight": "300 700",
+    "sha256": "65250939de0ab412d2b2349c9cb85304a5919fc3c5d4e74713a2d8a1f45f2947",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/splinesans"
+  },
+  {
+    "family": "Mansalva",
+    "id": "mansalva",
+    "file": "Mansalva-Regular.ttf",
+    "weight": "400",
+    "sha256": "613ca294f0a364fd282a06d5e8a65db5d8f2bb8b834f8b21437a53cf70dafb8a",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mansalva"
+  },
+  {
+    "family": "Gabarito",
+    "id": "gabarito",
+    "file": "Gabarito[wght].ttf",
+    "weight": "400 900",
+    "sha256": "8650e2bd7747f7d74619fd7aecbcb0309e6f37b7964024f3fb15ae4833b67ca5",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gabarito"
+  },
+  {
+    "family": "Andada Pro",
+    "id": "andadapro",
+    "file": "AndadaPro[wght].ttf",
+    "weight": "400 840",
+    "sha256": "4f378349c5e7a6c0e6d93ff3cba92a2ecf2217407a0b633ab6ac807c80ab20a3",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/andadapro"
+  },
+  {
+    "family": "Atkinson Hyperlegible Next",
+    "id": "atkinsonhyperlegiblenext",
+    "file": "AtkinsonHyperlegibleNext[wght].ttf",
+    "weight": "200 800",
+    "sha256": "5a455d1cfa099b601ab70751bb9673e8fe1854dc4500c80e1a220d0d75e31745",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/atkinsonhyperlegiblenext"
+  },
+  {
+    "family": "Unica One",
+    "id": "unicaone",
+    "file": "UnicaOne-Regular.ttf",
+    "weight": "400",
+    "sha256": "5d5861ae199cb69049e77e7cd08a8ffd6c14e90da19c8db8df0f4004ca93bd8f",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unicaone"
+  },
+  {
+    "family": "Calistoga",
+    "id": "calistoga",
+    "file": "Calistoga-Regular.ttf",
+    "weight": "400",
+    "sha256": "85a5accb2453368357d432fd0edf4701545cac7551946711c06085677fd1399f",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/calistoga"
+  },
+  {
+    "family": "Onest",
+    "id": "onest",
+    "file": "Onest[wght].ttf",
+    "weight": "100 900",
+    "sha256": "966c5c29b4755da84b6854d5c21dd4eaa2420225d0e9874de602de176d4a9f31",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/onest"
+  },
+  {
+    "family": "Chivo",
+    "id": "chivo",
+    "file": "Chivo[wght].ttf",
+    "weight": "100 900",
+    "sha256": "801674cbeff749011a0186b2c932dc9158187a8ca4ca6598db2a1f5c7c4342d1",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/chivo"
+  },
+  {
+    "family": "Grandstander",
+    "id": "grandstander",
+    "file": "Grandstander[wght].ttf",
+    "weight": "100 900",
+    "sha256": "fbc7d1d934e6aa7842f7e8420cd833eca9eb123d61880075eec68751369e2f13",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/grandstander"
+  },
+  {
+    "family": "Literata",
+    "id": "literata",
+    "file": "Literata[opsz,wght].ttf",
+    "weight": "200 900",
+    "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
+    "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/literata"
+  }
+]

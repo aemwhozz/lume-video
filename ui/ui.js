@@ -277,6 +277,15 @@ function panel(){
  }else if(tab==='board'){
   if(data.cfg.reference){const ref=el('img',null,'reference');ref.src='reference';side.append(el('p','Referência','guide'),ref)}
   const st=e.style;
+  if(data.audience){
+   const a=data.audience,detail=el('details',null,'studio');
+   detail.append(el('summary','Direção · '+a.name));
+   for(const line of [a.direction,a.sound,a.verify])detail.append(el('p',line,'guide'));
+   side.append(detail);
+  }
+  if(!dirty&&data.copy?.findings.length){
+   for(const f of data.copy.findings)side.append(el('p',f.where+' · '+(f.excerpt||'')+' '+f.advice,'warn'));
+  }
   const mix=el('details',null,'studio');mix.append(el('summary','Voz e volume final'));
   const setMix=(k,v)=>{e.mix={...e.mix,[k]:v}};
   const voice=field('Tratamento',e.mix?.voice||'original',['original','clean','dialogue','speech'],x=>setMix('voice',x));

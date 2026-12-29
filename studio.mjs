@@ -1,0 +1,219 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {write,check} from './core.mjs';
+import {profiles} from './layouts.mjs';
+import {audience,audiences,look} from './audiences.mjs';
+import {library,typeCSS,catalog} from './type.mjs';
+import {checkCopy} from './copy.mjs';
+import {stage} from './stage.mjs';
+import {registerPrint} from './print.mjs';
+
+// Portable opening card. Safe rectangles are fractions of the target's usable area.
+// Art can extend beneath platform controls. Text and evidence stay in the safe zone.
+export function opening(a,style,words=a.sample,target='youtube'){
+ const label=words.label.trim(),title=words.title.trim(),line=words.line.trim();
+ const duration=Math.max(5,Math.ceil(2*(1+[...title.split(/\s+/),...line.split(/\s+/)].length*(a.id==='health'?.41:.32)))/2);
+ const text=(value,box,portrait,params)=>({kind:'text',text:value,box,portrait:{box:portrait},color:'ink',...params});
+ const weight=['music','founder'].includes(a.id)?700:400;
+ const art={kind:'artwork',art:a.id,secondary:a.secondary,bleed:true,box:[.505,.035,.49,.93],portrait:{box:[.04,.515,.92,.48]},targets:{}};
+ for(const name of ['instagram-feed','facebook-feed','linkedin','instagram-square','pinterest']){
+  art.targets[name]={box:[.06,.56,.88,.44]};
+ }
+ const layers=[art,
+  ...(label?[text(label,[.008,.105,.453,.07],[.01,.006,.975,.062],{face:'body',size:26,weight:500,tracking:12})]:[]),
+  {kind:'rule',color:'ink',box:[.008,.21,.065,.01],portrait:{box:[.01,.102,.105,.01]},stroke:3,motion:'wipe'},
+  text(title,[.004,.26,.485,.407],[.008,.139,.977,.308],{face:'title',motion:a.id==='health'?'none':'rise',enter:.5,size:a.id==='music'?200:172,weight,tracking:a.id==='music'?0:-2}),
+  ...(line?[text(line,[.008,.715,.42,.17],[.01,.465,.966,.156],{face:'body',size:a.id==='health'?47:42,motion:'fade',enter:.4,start:.27})]:[])
+ ];
+ // Vary the relationship between type and image for an album, a workshop or a diary.
+ const type=layers.filter(l=>l.kind==='text'),rule=layers.find(l=>l.kind==='rule');
+ const head=type.find(l=>l.face==='title');
+ const centered=['daily','marketing','health'].includes(a.id);
+ if(centered){
+  for(const l of type){
+   l.portrait.align='center';
+   l.align='center';
+   l.box[0]=.24-l.box[2]/2;
+   if(l.box[0]<0)l.box[0]=0;
+  }
+  rule.box[0]=.207;rule.portrait.box[0]=.447;
+ }
+ if(['music','company','expert'].includes(a.id)){
+  art.box[0]=.01;
+  for(const l of [...type,rule])l.box[0]+=.51;
+ }
+ if(['daily','marketing','music','founder'].includes(a.id))layers.splice(layers.indexOf(rule),1);
+ if(a.id==='music'){
+  head.box=[.536,.196,.46,.485];head.size=238;head.motion='slide';
+  head.portrait.box=[.01,.098,.97,.355];
+  art.box=[0,0,.5,1];
+ }
+ if(a.id==='daily'){head.motion='fade';head.enter=.65}
+ if(a.id==='company')head.motion='wipe';
+ if(a.id==='expert'){head.tracking=1;head.motion='fade'}
+ if(a.id==='marketing'){head.portrait.box=[.015,.103,.97,.34];head.motion='fade'}
+ if(a.id==='founder')head.caret=true;
+ for(const l of type){
+  l.targets={'instagram-square':{box:[.014,l.box[1],.97,l.box[3]],align:'center'}};
+  const box=l.targets['instagram-square'].box;
+  if(l.face==='title'){box[1]=.104;box[3]=.276}
+  else if(l===type[0]&&label){box[1]=0;box[3]=.061}
+  else {box[1]=.404;box[3]=.137}
+ }
+ rule.targets={'instagram-square':{box:[.45,.081,.1,.008]}};
+ art.targets['instagram-square'].box=[.05,.531,.9,.46];
+ return {profile:a.id,brand:words.brand?.trim()||a.name,direction:'editorial',style,target,share:[title.replace(/\n/g,' '),line].join(' ').trim(),scenes:[{id:'opening-'+a.id,card:'open',duration,title,label,line,layers}]};
+}
+function live({people,faces,targets,initial,variation,target},stage,checkCopy,opening){
+ const $=id=>document.getElementById(id);
+ const fields=['brand','label','title','line','titleFont','captionFont','paper','ink','accent','secondary'];
+ const drafts={},keys=['paper','ink','accent','titleFont','captionFont'];
+ let a,p,plan,layers,revision=0,ready=false,elapsed=1.3,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,stamp=0;
+ const opt=(parent,label,value)=>parent.add(new Option(label,value));
+ for(const name of faces)for(const f of ['titleFont','captionFont'])opt($(f),name,name);
+ for(const x of targets)opt($('target'),x.name+'  ·  '+x.width+' × '+x.height,x.id);
+ $('target').value=target;
+ function choose(person){
+  if(a)drafts[a.id]=Object.fromEntries([...fields,'pair'].map(id=>[id,$(id).value]));
+  a=person;
+  for(const item of $('people').children)item.setAttribute('aria-pressed',String(item.id===a.id));
+  $('pair').replaceChildren();
+  a.pairs.forEach((pair,i)=>opt($('pair'),pair.join('  +  '),i+1));opt($('pair'),'À minha escolha','custom');
+  const [titleFont,captionFont]=a.pairs[variation-1];
+  const values=drafts[a.id]||{...a,...a.sample,brand:a.name,titleFont,captionFont,pair:variation};
+  for(const id of [...fields,'pair'])$(id).value=values[id];
+  for(const k of ['direction','sound','verify'])$(k).textContent=a[k];
+  elapsed=1.3;refresh();
+ }
+ for(const person of people){
+  const button=document.createElement('button');button.id=person.id;button.textContent=person.name;
+  button.style.setProperty('--tone',person.accent);button.onclick=()=>choose(person);$('people').append(button);
+ }
+ const luminance=hex=>{
+  const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+ };
+ const draw=async(time,guide=$('guides').checked)=>{
+  const data=layers.map(l=>time>=l.start&&time<l.end?{}:null);
+  return window.direct({layers,data,t:time,abs:time,guide});
+ };
+ async function refresh(){
+  const next=++revision;ready=false;
+  $('save').disabled=$('png').disabled=true;
+  const style=Object.fromEntries(keys.map(id=>[id,$(id).value]));
+  const words=Object.fromEntries(['title','line','label','brand'].map(id=>[id,$(id).value]));
+  p=targets.find(x=>x.id===$('target').value);
+  plan=opening({...a,secondary:$('secondary').value},style,words,p.id);
+  const scene=plan.scenes[0];
+  layers=scene.layers.map(l=>({start:0,end:scene.duration,motion:'none',...l,...(p.height>=p.width?l.portrait:l.wide),...l.targets?.[p.id]}));
+  const copy=checkCopy(plan),notes=copy.findings.map(n=>(n.excerpt?'«'+n.excerpt+'» · ':'')+n.advice);
+  const [lo,hi]=[luminance(style.paper),luminance(style.ink)].sort((x,y)=>x-y);
+  const low=(hi+.05)/(lo+.05)<4.5;
+  if(low)notes.push('Aumenta o contraste entre o texto e o fundo.');
+  const invalid=!scene.title||scene.title.split('\n').length>2;
+  if(invalid)notes.push('Escreve um título com uma ou duas linhas.');
+  $('size').textContent=scene.duration.toLocaleString('pt-PT')+' s   /   30 fps';
+  try{
+   await Promise.all([style.titleFont,style.captionFont].map(async f=>{
+    const result=await document.fonts.load('400 36px "'+f+'"','Manhã de verão');
+    if(!result.length)throw Error(f);
+   }));
+   if(next!==revision)return;
+   await stage({style,profile:p,volume:[],live:true});
+   const {issues}=await draw(1.3);
+   if(next!==revision)return;
+   if(issues.length)notes.push('A letra ficou pequena. Encurta o texto ou muda a combinação.');
+   ready=true;
+   $('save').disabled=$('png').disabled=invalid||!copy.pass||low||!!issues.length;
+   $('report').textContent=notes.join(' ')||'Lê em voz alta. Confirma que o texto soa à pessoa e que os factos estão certos.';
+   $('report').classList.toggle('flag',!!notes.length);
+  }catch(e){$('report').textContent='Não foi possível carregar o desenho ou a letra. '+e.message}
+ }
+ function loop(now){
+  if(ready&&!paused&&now-stamp>=32){
+   elapsed=(elapsed+Math.min(.1,(now-stamp)/1000))%plan.scenes[0].duration;
+   stamp=now;draw(elapsed);
+  }
+  requestAnimationFrame(loop);
+ }
+ for(const id of [...fields,'target','guides'])$(id).oninput=()=>{
+  if(id==='titleFont'||id==='captionFont')$('pair').value='custom';refresh();
+ };
+ $('pair').onchange=()=>{
+  if($('pair').value==='custom')return;
+  [$('titleFont').value,$('captionFont').value]=a.pairs[$('pair').value-1];refresh();
+ };
+ function pause(){ $('pause').textContent=paused?'Reproduzir':'Pausa'; }
+ $('pause').onclick=()=>{paused=!paused;pause()};
+ function save(blob,name){
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ }
+ $('save').onclick=()=>save(new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'}),a.id+'-'+p.id+'.json');
+ $('png').onclick=async()=>{
+  const stopped=paused;paused=true;
+  await draw(elapsed,false);
+  $('canvas').toBlob(blob=>save(blob,a.id+'-'+p.id+'.png'));
+  await draw(elapsed);paused=stopped;
+ };
+ pause();choose(people.find(x=>x.id===initial));requestAnimationFrame(loop);
+}
+
+const html=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+export function studio(root,opt={}){
+ check(root,'Usa lume studio PASTA [--profile art].');
+ const initial=audience(opt.profile||'art').id,variation=Number(opt.variation??1),target=opt.target||'youtube',targets=profiles();
+ look(initial,variation);
+ check(targets.some(p=>p.id===target),'Consulta lume formats para escolher o destino.');
+ const file=path.resolve(root,'index.html');
+ if(fs.existsSync(file))check(fs.readFileSync(file,'utf8').startsWith('<!doctype html><!-- Lume Atelier -->'),'Esta pasta já tem outra página index.html. Indica uma pasta nova.');
+ const data=JSON.stringify({people:audiences,faces:library.map(f=>f.family),targets,initial,variation,target}).replaceAll('<','\\u003c');
+ const notices=catalog().map(f=>'<details><summary>'+html(f.family)+' · OFL 1.1</summary><pre>'+html(fs.readFileSync(f.notice,'utf8'))+'</pre></details>').join('');
+ write(file,`<!doctype html><!-- Lume Atelier --><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lume · Atelier</title>
+<style>
+`+library.map(f=>typeCSS({titleFont:f.family})).join('\n')+`
+*{box-sizing:border-box}body{margin:0;background:#17181a;color:#f4f1e8;font:16px/1.38 "Hanken Grotesk",sans-serif}
+header,main,footer,nav{max-width:1630px;margin:auto;padding-inline:3.7vw}
+header,.bar,.tools,.colors,.duo{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding-block:21px 18px}
+b{font-weight:650}h1{font:400 37px/1 "Bacasime Antique";margin:0}h1 i{color:#aaa69c;font-style:normal;font-size:25px}
+header small,.bar small,footer{color:#bab9b4;font-size:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #464749;background:#212225;border-radius:6px;padding:8px 11px;min-width:0}
+button,select,summary,input[type=color]{cursor:pointer}button:hover{border-color:#b2b0ab}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #ffc595}
+button:disabled{opacity:.4;cursor:default}nav button{font-size:15px;display:flex;align-items:center;gap:9px}
+nav button:before{content:"";width:10px;height:10px;background:var(--tone);border-radius:50%}
+[aria-pressed=true],#save{color:#191a1b;background:#f3efe5;border-color:#f3efe5;font-weight:650}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,27vw,392px);gap:2.7vw}
+.view{align-self:start}.screen{display:grid;place-items:center;background:#101113;min-height:min(41vw,66vh);border-radius:5px;overflow:hidden}
+canvas{display:block;max-width:100%;max-height:68vh;width:auto;height:auto;object-fit:contain}
+.bar{justify-content:space-between;flex-wrap:wrap;font-size:14px;margin:12px 0 18px}.bar select{max-width:100%}
+.tools{flex-wrap:wrap}.tools label{display:flex;align-items:center;gap:4px}input[type=checkbox]{accent-color:#e8c69f}
+aside{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:11px}
+aside label{display:grid;gap:4px;font-size:13px;color:#ceccc5;min-width:0}
+aside select,aside input,aside textarea{width:100%;font-size:15px;color:#faf9f6;padding:7px 10px}
+textarea{resize:vertical;line-height:1.26}.duo>*{flex:1}.colors{justify-content:space-between}.colors label{flex:1}
+input[type=color]{height:34px;padding:2px 3px}input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;border-top:1px solid #424344;padding-top:18px}
+article{font-size:15px;color:#c6c5c0;line-height:1.45}article b{display:block;color:#fff;margin-bottom:6px}
+#report{font-size:14px;color:#cbc8bf;margin:0;min-height:40px}#report.flag{color:#ffba96}footer{padding-block:32px 48px}footer details{padding:10px 0;border-top:1px solid #464749}pre{white-space:pre-wrap;word-break:break-word;font:14px/1.5 "Azeret Mono"}summary{color:#e2dfd7}
+@media(max-width:930px){main{grid-template-columns:1fr;gap:20px}.notes{grid-template-columns:1fr;gap:12px}aside{grid-row:2}.bar{margin-bottom:10px}.screen{min-height:0}header small{max-width:39%;text-align:right}h1{font-size:32px}nav{gap:6px}nav button{font-size:13px;padding:6px 9px}aside input,aside textarea,aside select{font-size:16px}.duo{gap:7px}}
+</style><header><h1>Lume <i> / Atelier</i></h1><small>Estudos de abertura · 01–08</small></header>
+<nav id="people" aria-label="Escolher um perfil"></nav>
+<main><section class="view"><div class="screen"><canvas id="canvas" aria-label="Prévia da abertura"></canvas></div>
+<div class="bar"><select id="target" aria-label="Destino"></select><div class="tools"><small id="size"></small><label><input type="checkbox" id="guides">Margens</label><button id="pause">Pausa</button></div></div>
+<div class="notes"><article><b>Montagem</b><span id="direction"></span></article><article><b>Som</b><span id="sound"></span></article><article><b>Antes de publicar</b><span id="verify"></span></article></div>
+</section><aside>
+<div class="duo"><label style="flex:.65">Projeto<input id="brand" maxlength="55"></label><label>Antetítulo<input id="label" maxlength="55"></label></div>
+<label>Título<textarea rows="2" maxlength="80" id="title"></textarea></label>
+<label>Frase de apoio<textarea rows="2" maxlength="180" id="line"></textarea></label>
+<label>Combinação tipográfica<select id="pair"></select></label>
+<div class="duo"><label>Títulos<select id="titleFont"></select></label><label>Texto<select id="captionFont"></select></label></div>
+<div class="colors"><label>Fundo<input type="color" id="paper"></label><label>Texto<input type="color" id="ink"></label><label>Detalhe<input type="color" id="accent"></label><label>Contraste<input type="color" id="secondary"></label></div>
+<p role="status" id="report"></p>
+<div class="duo"><button id="png">Guardar PNG</button><button id="save">Guardar plano</button></div>
+</aside></main>
+<footer>Estudos ilustrativos, sem som. As alterações ficam neste separador até o fechares. Guarda o plano em JSON para continuar a montagem no Lume.<p>Usa o comando <code>lume showcase Filme plano.json --dry-run</code> com o nome do ficheiro que guardaste. A prévia respeita o destino escolhido.</p>
+<details><summary>Créditos e licenças das 20 famílias tipográficas</summary>`+notices+`</details></footer>
+<script>(`+registerPrint.toString()+`)();(`+live.toString()+`)(`+data+','+stage.toString()+','+checkCopy.toString()+','+opening.toString()+`)</script></html>`);
+ return {file,profile:initial,target,fonts:library.length};
+}

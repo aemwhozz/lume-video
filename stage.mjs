@@ -1,8 +1,8 @@
 // Runs in the isolated renderer. Only inert data and local raster frames cross the boundary.
-export async function stage({style,profile:p,logo,volume}){
+export async function stage({style,profile:p,logo,volume,live=false}){
  const W=p.width,H=p.height,U=Math.min(W,H)/1080;
  const safe=[W*p.left/100,H*p.top/100,W*(100-p.left-p.right)/100,H*(100-p.top-p.bottom)/100];
- const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const canvas=live?document.getElementById('canvas'):document.createElement('canvas');canvas.width=W;canvas.height=H;
  const g=canvas.getContext('2d',{alpha:false}),images=new Map(),mark=new Image();
  if(logo){mark.src=logo;await mark.decode()}
  const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>1-(1-clamp(n))**4,soft=n=>(1-Math.cos(Math.PI*clamp(n)))/2;
@@ -132,6 +132,7 @@ export async function stage({style,profile:p,logo,volume}){
     g.translate(x+w/2,y+h/2);g.scale(1+l.pulse*.04*beat,1+l.pulse*.04*beat);g.translate(-x-w/2,-y-h/2);
    }
    if(l.blend==='screen')g.globalCompositeOperation='screen';
+   if(l.kind==='artwork')window.printArtwork(g,l,box,u,style);
    if(l.kind==='text')text(l,box,t,issues);
    if(l.kind==='fill'){
     g.fillStyle=color;g.fill(path(box,l.radius??0));
@@ -163,6 +164,7 @@ export async function stage({style,profile:p,logo,volume}){
    g.restore();
   }
   if(guide){g.strokeStyle='#66dfc6';g.lineWidth=2;g.strokeRect(...safe)}
+  if(live)return {issues};
   return {jpeg:canvas.toDataURL('image/jpeg',.965).split(',')[1],issues};
  };
 }

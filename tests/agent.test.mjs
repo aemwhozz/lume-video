@@ -57,6 +57,15 @@ async function connect(p,write=false){
  await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
  return {list:(await call('tools/list')).result.tools.map(x=>x.name),tool:async(name,args)=>(await call('tools/call',{name,arguments:args})).result};
 }
+test('MCP editorial tools return specific direction and leave the edit untouched',async t=>{
+ const p=fixture(t),client=await connect(p);
+ const ask=async (name,args)=>JSON.parse((await client.tool(name,args)).content[0].text);
+ assert.equal((await ask('lume_profiles',{profile:'music'})).pairs.length,3);
+ assert.equal((await ask('lume_copy',{text:'Cura garantida',profile:'health'})).pass,false);
+ const spec={revision:1,operations:[{op:'set',id:'a',fields:{title:'A solução definitiva'}}]};
+ assert.equal(apply(p,spec,true).copy.pass,false);
+ assert.equal(open(p.root).edit.revision,1);
+});
 test('MCP session restricts writes and requires exact preview, one revision, human approval outside MCP',async t=>{
  const p=fixture(t),readonly=await connect(p);
  assert.ok(!readonly.list.includes('lume_apply'));assert.equal((await readonly.tool('lume_apply',{})).isError,true);

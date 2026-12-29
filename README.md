@@ -16,6 +16,22 @@ A instalação inclui HyperFrames, Remotion, FFmpeg no Windows, Playwright, aná
 
 Linux x64 e macOS Apple Silicon têm instalação experimental. Requerem `python3.12` com venv, FFmpeg com libx264, ffprobe, curl, Chrome ou Chromium, Node e npm. O comando é o mesmo. Se necessário, acrescenta `~/.local/bin` ao PATH. O instalador apresenta o caminho completo para a CLI.
 
+## Escolher a direção e rever o texto
+
+Abre um estudo para artista, músico, marketing, empresa, solo founder, criador de quotidiano, especialista ou profissional de saúde. A página funciona offline. Permite alterar o texto, o destino, a paleta e a tipografia e guardar um PNG ou um plano JSON. Os exemplos são aberturas ilustradas sem som. O filme completo usa as imagens, as provas e o som do projeto.
+
+```sh
+lume profiles
+lume studio Estudos --profile art --target instagram-reels
+lume fonts
+lume copy guiao.json --profile health
+lume guide audiences
+```
+
+Abre `Estudos/index.html`. Para trabalhar sobre uma gravação usa, por exemplo, `lume init Filme toma.mp4 --profile music --variation 2`. O perfil sugere direção, som, verificações e três pares tipográficos. Podes trocar cada fonte no editor. Um estilo explícito tem prioridade. As 20 famílias incluídas vêm do [Google Fonts](https://github.com/google/fonts) e são distribuídas com os avisos individuais da [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). Consulta o manifesto e a origem de cada ficheiro com `lume fonts`.
+
+A revisão reconhece padrões em português e inglês. Para testar uma frase, guarda `{"text":"A fornada sai às quatro."}` em `guiao.json`. Em planos completos revê também as camadas por destino. Os avisos `revise` impedem aprovar o storyboard da gravação ou renderizar o plano. Os avisos `review` pedem confirmação humana. Confere sempre voz, contexto, fontes e factos. O revisor não determina autoria nem muda a transcrição. No MCP consulta `lume_profiles` e `lume_copy`.
+
 ## Demonstrar uma app ou estudar uma referência
 
 Pede ao agente que use a skill com o produto e o resultado que queres mostrar. A CLI cria os ficheiros na pasta desse filme. Basta uma pasta nova para uma demonstração de produto.

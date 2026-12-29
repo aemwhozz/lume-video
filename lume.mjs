@@ -19,7 +19,11 @@ import {watch} from './watch.mjs';
 import {compare} from './compare.mjs';
 import {showcase} from './showcase.mjs';
 import {social} from './social.mjs';
-const options=Object.fromEntries(['lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
+import {audience,audiences,look} from './audiences.mjs';
+import {studio} from './studio.mjs';
+import {catalog} from './type.mjs';
+import {checkCopy} from './copy.mjs';
+const options=Object.fromEntries(['profile','variation','lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
 options.model={type:'string'};options.version={type:'boolean'};
 for(const k of ['target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url'])options[k]={type:'string'};
 for(const k of ['dry-run','include-words','json','write','capture','preview','render','allow-web','allow-writes','scan','speech','gemini'])options[k]={type:'boolean'};
@@ -31,6 +35,18 @@ async function main(){
  if(opt['dry-run'])check(['edit','plan','apply','social','showcase'].includes(cmd),'Este comando não admite --dry-run. Nenhuma alteração aplicada.');
  if(opt.write)check(['mcp','connect'].includes(cmd),'--write só é válido em mcp e connect.');
  if(cmd==='capabilities')return contract;
+ if(cmd==='profiles')return root?audience(root):audiences;
+ if(cmd==='fonts')return catalog();
+ if(cmd==='studio')return studio(root,opt);
+ if(cmd==='copy'){
+  const data=payload(root);
+  const plan=typeof data==='string'?{text:data}:data;
+  check(plan&&typeof plan==='object','Usa um plano ou um ficheiro JSON com o campo text.');
+  const profile=opt.profile||plan.profile;
+  if(profile)audience(profile);
+  const result=checkCopy({...plan,profile});
+  check(result.checked,'Indica o texto a rever.');return result;
+ }
  if(cmd==='guide')return guide(root);
  const release=read(path.join(app,'release.json'));
  const marker=path.join(home,'.lume-install');
@@ -68,6 +84,8 @@ async function main(){
    check(!opt.fps||+opt.fps>=spec.minFPS,'Usa pelo menos '+spec.minFPS+' fps.');
    opt.size=size;
   }
+  if(opt.profile)opt.profileStyle=look(opt.profile,opt.variation);
+  else check(!opt.variation,'Indica o perfil para escolher uma combinação.');
   const p=init(root,a,opt);
   if(opt.brief)write(p.f('edit','request.txt'),opt.brief);
   return summary(p);

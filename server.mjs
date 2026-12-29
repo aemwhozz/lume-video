@@ -1,8 +1,11 @@
 import http from 'node:http';
+import {typeCSS,typeFile} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
+import {audiences} from './audiences.mjs';
+import {boardCopy} from './copy.mjs';
 import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,nameOK,refresh} from './core.mjs';
 import {publish} from './render.mjs';
 import {preview} from './preview.mjs';
@@ -11,7 +14,7 @@ import {profiles,resolveTargets,framing,design,saveDesign} from './layouts.mjs';
 
 function stream(req,res,f){
  const size=fs.statSync(f).size,ext=path.extname(f);
- const type={'.mp4':'video/mp4','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'}[ext];
+ const type={'.mp4':'video/mp4','.jpg':'image/jpeg','.png':'image/png','.ttf':'font/ttf','.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'}[ext];
  check(type,'Formato inválido');
  let start=0,end=size-1,code=200;
  if(req.headers.range){
@@ -82,13 +85,17 @@ export function serve(project,opt={}){
    }
    check(['GET','HEAD'].includes(req.method),'Método inválido');
    if(['','ui.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
+   if(route==='type.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});return res.end(typeCSS());
+   }
+   if(/^type-[a-z]+\.ttf$/.test(route))return stream(req,res,typeFile(route.slice(5,-4)));
    if(route==='preview')return stream(req,res,p.f('cache','preview.mp4'));
    if(route==='review'&&gates(p).render)return stream(req,res,p.f('exports','review-'+p.edit.render.key+'.mp4'));
    if(route==='reference'&&p.cfg.reference)return stream(req,res,p.f('edit','reference.jpg'));
    if(['font','logo'].includes(route)&&p.edit.brand?.[route])return stream(req,res,p.f('references',p.edit.brand[route]));
    if(route==='state'){
     refresh(p);
-    return json({cfg:p.cfg,words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:board(p).map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
+    return json({cfg:p.cfg,audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(board(p),p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:board(p).map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
      profiles:profiles(),plan:design(p),base:hash(design(p)),assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpg|webp|jpeg|png|mp4|mov|mkv|webm|m4v)$/i.test(n))});
    }
    if(/^social-[0-9a-f]{20}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));

@@ -81,7 +81,7 @@ function install(){
  }
  safeCopy(path.join(src,'lume-scene.jsx'),path.join(rt,'lume-scene.jsx'));
  for(const name of shipped.files){
-  if(['ui','tests'].includes(name))installDir(path.join(src,name),path.join(target,name));
+  if(['ui','tests','typefaces'].includes(name))installDir(path.join(src,name),path.join(target,name));
   else safeCopy(path.join(src,name),path.join(target,name));
  }
  function register(dest){

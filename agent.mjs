@@ -4,7 +4,9 @@ import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,nameOK
 import {design,profiles} from './layouts.mjs';
 import {grades,numeric,voices} from './finish.mjs';
 
-export const topics=['editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction-film'];
+import {boardCopy} from './copy.mjs';
+import {audiences} from './audiences.mjs';
+export const topics=['audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction-film'];
 export function guide(topic){
  if(!topic)return {topics,usage:'lume guide hooks'};
  check(topics.includes(topic),'Tema desconhecido. Usa lume guide.');
@@ -24,10 +26,11 @@ export const contract={
  style:{...defaults,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
+  studio:'DIRECTORY [--profile ID --variation 1|2|3 --target DESTINATION]',fonts:'',profiles:'[ID]',copy:'FILE|- [--profile ID]',
   compare:'PROJECT FIRST.mp4 SECOND.mp4 [--brief TEXT]',showcase:'PROJECT --scan --url URL --brief TEXT [--reference STYLE.json] or PROJECT PLAN.json [--dry-run | --capture [--allow-web] [--allow-writes] | --preview | --render --approved REV] [--target PROFILE]',watch:'PROJECT FILE [--speech] [--start SEC --duration SEC] or PROJECT URL --allow-web [--limit 16 | --gemini --model NAME --paid]',
-  init:'PROJECT RAW --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',connect:'PROJECT [--write]',mcp:'PROJECT [--write]',status:'PROJECT',
+  init:'PROJECT RAW [--profile ID --variation 1|2|3] --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',connect:'PROJECT [--write]',mcp:'PROJECT [--write]',status:'PROJECT',
   rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''
- },topics,approvals:['cut','board','final'],network:'Local by default. Explicit web capture, reference analysis, external avatar service, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
+ },topics,audiences:audiences.map(a=>a.id),approvals:['cut','board','final'],network:'Local by default. Explicit web capture, reference analysis, external avatar service, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
 };
 export function requireFields(obj,keys){
  check(obj&&typeof obj==='object'&&!Array.isArray(obj),'Esperado um objeto JSON.');
@@ -114,7 +117,7 @@ export function apply(p,spec,dryRun=true){
  const removed=before.filter(x=>!after.some(y=>x.id===y.id)).map(short);
  const issues=problems(p,after);
  const noop=hash(p.edit)===hash(clean);
- const preview={dryRun,revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,mix:clean.mix||null,style:clean.style,seconds:sec(after.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),...state(p,clean)};
+ const preview={dryRun,copy:boardCopy(after,p.cfg.profile),revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,mix:clean.mix||null,style:clean.style,seconds:sec(after.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),...state(p,clean)};
  if(!dryRun&&!noop){
   check(!issues.some(x=>['MISSING_ASSET','SHORT_ASSET'].includes(x.code)),'Corrige os planos em falta ou curtos indicados por --dry-run.');
   preview.revision=commit(p,clean).edit.revision;
@@ -157,7 +160,7 @@ export function inspect(p,opt={}){
  const portion=results.slice(offset,offset+limit),s=state(p);
  const file=p.f('edit','request.txt');
  const allWords=opt.includeWords?p.words.filter(w=>!query||w.id===query||normal(w.text).includes(normal(query))):[];
- return {version:1,project:p.root,revision:p.edit.revision,...s,brief:fs.existsSync(file)?fs.readFileSync(file,'utf8').slice(0,10000):null,
+ return {version:1,profile:p.cfg.profile||null,copy:boardCopy(all,p.cfg.profile),project:p.root,revision:p.edit.revision,...s,brief:fs.existsSync(file)?fs.readFileSync(file,'utf8').slice(0,10000):null,
   canvas:{width:p.cfg.width,height:p.cfg.height,fps:p.cfg.fps,target:p.cfg.target||null},original:{file:p.raw,seconds:p.cfg.duration,audio:p.cfg.sound},
   seconds:sec(all.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),beats:all.length,matches:results.length,nextOffset:offset+limit<results.length?offset+limit:null,
   shots:portion.map(b=>({...short(b),anchor:b.anchor,frames:b.frames,missing:b.missing,design:p.edit.designs[b.id]||{},still:p.f('cache',still(b)),...(opt.includeWords?{words:b.words}:{})})),

@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "files": [
     "release.json",
     "app-info.md",
@@ -11,6 +11,12 @@
     "lume.cmd",
     "lume.mjs",
     "core.mjs",
+    "type.mjs",
+    "typefaces",
+    "studio.mjs",
+    "audiences.mjs",
+    "copy.mjs",
+    "print.mjs",
     "agent.mjs",
     "showcase.mjs",
     "stage.mjs",

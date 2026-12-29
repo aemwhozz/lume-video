@@ -1,3 +1,4 @@
+import {typeCSS} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {app,py,check,read,write,run,update,hash,digest,validStyle,media,board,asset,sec,still} from './core.mjs';
@@ -6,8 +7,8 @@ export function proofPage(p,candidate=read(p.f('edit','brand-candidate.json'))){
  for(const k of ['logo','font'])if(a[k])check(/^brand-[a-f0-9]{16}\.(png|woff2)$/.test(a[k]),'Ficheiro inválido');
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const b=board(p)[0],colors=[s.paper,s.ink,s.accent],sample=p.cfg.reference?'reference.jpg':'../cache/'+still(b);
- const body='<!doctype html><html lang="pt"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; style-src 'unsafe-inline'; font-src 'self' file:; img-src 'self' file:"+'"><title>Prova de identidade</title><style>'+
- (a.font?'@font-face{font-family:Marca;src:url(../references/'+a.font+')}':'')+
+ const body='<!doctype html><html lang="pt"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; style-src 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file:"+'"><title>Prova de identidade</title><style>'+
+ typeCSS(s)+(a.font?'@font-face{font-family:Marca;src:url(../references/'+a.font+')}':'')+
  'body{background:#191a1b;color:#f2f1ef;max-width:1100px;margin:5vw auto;padding:0 2em;font:16px Segoe UI,sans-serif}article{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:'+s.paper+';color:'+s.ink+'}img{width:100%;height:100%;object-fit:contain}img.logo{position:absolute;top:7%;right:6%;width:13%;height:12%}h2{font:4vw "'+(a.font?'Marca':s.titleFont)+'";margin:14% 6% 2%;letter-spacing:-.04em}p{line-height:1.6}small{display:block;text-transform:uppercase;letter-spacing:.15em;margin:6%;color:'+s.accent+'}span{display:inline-block;width:80px;height:38px;margin:0 8px;vertical-align:middle;border:1px solid #666}footer{color:#bbb;margin:30px 0}@media(max-width:760px){article{grid-template-columns:1fr}h2{font-size:8vw}}</style>'+
  '<h1>'+esc(p.cfg.name)+' · Prova de identidade</h1><p>Comparar '+(p.cfg.reference?'a referência':'o plano original')+' com a composição proposta.</p><article><section><img alt="Referência" src="'+sample+'"></section><section>'+(a.logo?'<img alt="Logo" class="logo" src="../references/'+a.logo+'">':'')+'<small>'+esc(b.label||'01')+'</small><h2>'+esc(b.title||p.cfg.name)+'</h2><div style="margin:0 6%;font-family:'+(a.font?'Marca':s.captionFont)+'">'+esc(b.line.slice(0,54))+'</div></section></article>'+
  '<p>'+colors.map(c=>'<span style="background:'+c+'"></span>'+c).join(' ')+'</p><p>'+esc(a.font?'Fonte incorporada':s.titleFont+' · '+s.captionFont)+' · '+esc(s.motion)+'</p><footer>Fontes consultadas · '+candidate.sources.map(esc).join(' · ')+'</footer></html>';

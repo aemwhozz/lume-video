@@ -58,7 +58,7 @@ export function render(p,engine='hyperframes',master=false,layout=null){
  }
  const beats=board(p).map(b=>layout||main?{...b,...(layout||main.layout).shots[b.id]}:b),fps=p.cfg.fps;
  if(layout){const {shots,...common}=layout;p.cfg.layout=common}
- const version=hash([master,...['core.mjs','finish.mjs','render.mjs','motion.mjs','layouts.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
+ const version=hash([master,...['core.mjs','typefaces/manifest.json','type.mjs','finish.mjs','render.mjs','motion.mjs','layouts.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
  const keys=[],report=[],subs=[];
  for(const b of beats){
   const {at,frame,...independent}=b;
