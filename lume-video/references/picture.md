@@ -1,0 +1,11 @@
+# Picture finishing
+
+Compare source, graded insert and actual export at matching timestamps. Use audit for frame rate, colour space and HDR flags. Audit samples the frame mean luma once per second in an 8-bit proxy. Large differences can be deliberate. Check scopes in a colour-managed editor for important deliveries. Unknown metadata is not proof of SDR. HDR, camera log and mixed colour spaces need a verified transform before this SDR workflow. Never label a filter as a camera transform.
+
+1. Pick a reference frame with the key subject and a neutral area. Compare adjacent shots. Set exposure first, then contrast and midtones, then colour balance and saturation. Hold skin tone and branded objects consistent. A creative look comes after matching.
+2. Try small changes in set.fields. brightness is additive, neutral 0. contrast, saturation and gamma are multipliers with neutral 1. For a slightly flat shot try `{"contrast":1.035,"saturation":1.02,"sharpen":0.12}`. Stop if lettering develops halos, pores look brittle or bright fabric loses texture. Sharpen cannot recreate missing detail. For monochrome use grade silver. The warm and cool grades apply mild colour shifts. Choose grade original and remove the numerical overrides to reset.
+3. Check both endpoints of every camera move. Verify eye-line, horizon, face size and movement direction across cuts. Inspect the mouth during a cutaway return. Never crop a hand demonstrating a detail to make room for a title.
+4. Native mobile layouts require alternate blocking. Place the key action inside the guide and keep space for product and CTA. Use separate inserts per network when the subject cannot survive the crop. Split moving subjects into shorter shots or create a tracked plate elsewhere. A fixed focus is a single point, with no tracking.
+5. Use the approved logo, avoid dark-on-dark text and test legibility against the brightest and darkest frames. A still proof represents layout. Review a moving export for overlaps, animated entry, judder, compression and legal text.
+
+[Blackmagic Design colour training](https://www.blackmagicdesign.com/products/davinciresolve/training) and [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html).

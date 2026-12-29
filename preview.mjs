@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+import {gradeFilter} from './finish.mjs';
 import {playwright,chrome,board,asset,video,input,check,hash} from './core.mjs';
 import {composition,props} from './motion.mjs';
 import {blueprint,layoutGraph,resolveTargets} from './layouts.mjs';
@@ -32,7 +32,7 @@ export async function measure(page,p,beat,layout,still=false){
  if(still){
   const file=shot.asset?asset(p.root,'B-roll',shot.asset):p.raw;
   const seek=/\.(jpe?g|png|webp)$/i.test(file)?[]:['-ss',(shot.asset?shot.offset:shot.start)+Math.max(0,(shot.frames-1)*.35/x.fps)];
-  const jpeg=video([...seek,...input(file),'-frames:v',1,'-vf',layoutGraph(x.w,x.h,shot.focal),'-q:v',2,'-f','image2pipe','-vcodec','mjpeg','pipe:1'],undefined,true);
+  const jpeg=video([...seek,...input(file),'-frames:v',1,'-vf',layoutGraph(x.w,x.h,shot.focal)+gradeFilter(shot),'-q:v',2,'-f','image2pipe','-vcodec','mjpeg','pipe:1'],undefined,true);
   check(jpeg.length,'O plano escolhido não cobre este ponto da montagem.');
   await page.evaluate(async({base,L})=>{
    const pic=new Image();pic.src='data:image/jpeg;base64,'+base;await pic.decode();
@@ -66,10 +66,10 @@ export async function reviewLayouts(p,plans){
   }
  }finally{await browser.close()}
 }
-export async function preview(p,id,beat){
+export async function preview(p,id,beat,primary=false){
  check(resolveTargets(id).length===1,'Seleciona um destino.');
  const b=board(p).find(b=>b.id===beat);check(b,'Plano inválido.');
- const [plan]=blueprint(p,[id]),layout=plan.layout;
+ const [plan]=blueprint(p,[id],undefined,primary),layout=plan.layout;
  const filename='social-'+hash([p.edit.revision,layout,beat]).slice(0,20)+'.jpg';
  const browser=await playwright().launch({executablePath:chrome});
  try{

@@ -1,0 +1,173 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,nameOK,media,still,defaults,fonts,motions} from './core.mjs';
+import {design,profiles} from './layouts.mjs';
+import {grades,numeric,voices} from './finish.mjs';
+
+export const topics=['editing','hooks','styles','picture','sound','trends','delivery','operations'];
+export function guide(topic){
+ if(!topic)return {topics,usage:'lume guide hooks'};
+ check(topics.includes(topic),'Tema desconhecido. Usa lume guide.');
+ const dir=fs.existsSync(path.join(app,'lume-video','SKILL.md'))?path.join(app,'lume-video'):path.resolve(app,'../..');
+ return fs.readFileSync(path.join(dir,'references',topic+'.md'),'utf8');
+}
+const actions={
+ set:['id','anchor','fields'],trim:['id','anchor','start','end'],split:['id','anchor','at','newId'],
+ remove:['id','anchor'],insert:['id','start','end'],correct:['word','text'],note:['id','anchor','at','text'],
+ style:['fields'],mix:['fields']
+};
+export const contract={
+ version:1,transport:'UTF-8 JSON · lume apply PROJECT FILE or stdin (-)',clock:'seconds in source, end exclusive. inspect.at is output time.',
+ revision:'Use the current revision from inspect. Dry-run first. Reload after any edit or approval.',
+ actions,selectors:'Use exactly one of id (stable) or anchor (unique text or word ID). Operations run in order.',
+ shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:['natural','aproximar','afastar','contraste','mono'],placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',focus:'[x,y] in 0..1',grade:Object.keys(grades),...numeric},
+ style:{...defaults,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
+ example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
+ commands:{
+  init:'PROJECT RAW --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',connect:'PROJECT [--write]',mcp:'PROJECT [--write]',status:'PROJECT',
+  rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''
+ },topics,approvals:['cut','board','final'],network:'Local by default. Explicit external avatar service, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
+};
+export function requireFields(obj,keys){
+ check(obj&&typeof obj==='object'&&!Array.isArray(obj),'Esperado um objeto JSON.');
+ for(const key of Object.keys(obj))check(keys.includes(key),'Campo desconhecido '+key);
+}
+const normal=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const match=(b,q)=>b.id===q||b.words.some(w=>w.id===q)||!!normal(q)&&normal(b.line).includes(normal(q));
+function resolve(p,e,o){
+ check(!!o.id!==!!o.anchor,'Usa id ou anchor.');
+ const list=board(p,e).filter(b=>o.id?b.id===o.id:typeof o.anchor==='string'&&match(b,o.anchor));
+ check(list.length===1,'Âncora inexistente ou ambígua. Usa o ID exato do plano.');
+ return [list[0],e.clips.findIndex(b=>b.id===list[0].id)];
+}
+const idOK=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(id)&&!(id in Object.prototype);
+const atOK=t=>Number.isFinite(t)&&t>=0;
+const patch=(original,fields,allowed)=>{
+ requireFields(fields,allowed);
+ check(Object.keys(fields).length,'Indica os campos a alterar.');
+ const out={...original};
+ for(const [k,v] of Object.entries(fields))if(v===null)delete out[k];else out[k]=v;
+ return out;
+};
+function action(p,e,o){
+ check(typeof o?.op==='string'&&Object.hasOwn(actions,o.op),'Operação desconhecida.');
+ requireFields(o,['op',...actions[o.op]]);
+ if(o.op==='mix'){e.mix=patch(e.mix,o.fields,['voice','lufs']);if(!Object.keys(e.mix).length)e.mix=null;return}
+ if(o.op==='style'){e.style=patch(e.style,o.fields,Object.keys(defaults));return}
+ if(o.op==='correct'){check(p.words.some(w=>w.id===o.word),'Palavra inexistente.');e.corrections??={};if(o.text===null)delete e.corrections[o.word];else e.corrections[o.word]=o.text;return}
+ if(o.op==='insert'){
+  check(idOK(o.id)&&!e.clips.some(c=>c.id===o.id),'Novo ID inválido.');
+  e.clips.push({id:o.id,start:o.start,end:o.end});e.clips.sort((a,b)=>a.start-b.start);return;
+ }
+ const [b,i]=resolve(p,e,o),id=b.id,c=e.clips[i],d=e.designs[id]||{};
+ if(o.op==='note'){
+  check(typeof o.text==='string'&&o.text.trim()&&atOK(o.at??b.start)&&(o.at??b.start)>=b.start&&(o.at??b.start)<b.end,'Nota ou tempo inválido.');
+  e.notes.push({source:o.at??b.start,beat:id,text:o.text});return;
+ }
+ if(o.op==='set'){
+  const next=patch(d,o.fields,Object.keys(contract.shotFields));
+  if(next.asset!==d.asset&&!Object.hasOwn(o.fields,'offset'))delete next.offset;
+  e.designs[id]=next;return;
+ }
+ if(o.op==='trim'){
+  check(o.start!==undefined||o.end!==undefined,'Indica o início ou o fim.');
+  if(o.start!==undefined)c.start=o.start;
+  if(o.end!==undefined)c.end=o.end;
+  if(d.asset&&o.start!==undefined&&/\.(mp4|mov|webm|mkv|m4v)$/i.test(d.asset))d.offset=sec(Math.max(0,(d.offset||0)+o.start-b.start));
+  return;
+ }
+ if(o.op==='remove'){e.clips.splice(i,1);delete e.designs[id];return}
+ check(atOK(o.at)&&o.at>b.start&&o.at<b.end&&idOK(o.newId)&&!e.clips.some(c=>c.id===o.newId),'Divisão ou novo ID inválido.');
+ c.end=o.at;e.clips.splice(i+1,0,{id:o.newId,start:o.at,end:b.end});
+ e.designs[o.newId]={...d,title:'',label:'',...(b.asset?{offset:sec(b.offset+o.at-b.start)}:{})};
+ for(const n of e.notes)if(n.beat===id&&n.source>=o.at)n.beat=o.newId;
+}
+const state=(p,e=p.edit)=>{
+ const g=gates(p,e);
+ return {gates:g,next:!g.cut?'review_cut':!g.board?'review_storyboard':!g.render?'render':!g.final?'review_final':'export'};
+};
+const short=b=>({id:b.id,at:sec(b.at),start:b.start,end:b.end,line:b.line});
+function problems(p,shots){
+ const issues=[],files=new Map();
+ for(const b of shots){
+  if(b.missing){issues.push({code:'MISSING_ASSET',id:b.id,asset:b.asset});continue}
+  if(b.asset&&/\.(mp4|mov|mkv|webm|m4v)$/i.test(b.asset)){
+   if(!files.has(b.asset))files.set(b.asset,+media(asset(p.root,'B-roll',b.asset)).format.duration);
+   if(files.get(b.asset)+1/p.cfg.fps<b.offset+b.frames/p.cfg.fps)issues.push({code:'SHORT_ASSET',id:b.id,asset:b.asset});
+  }
+  if(p.words.some(w=>[b.start,b.end].some(t=>t>w.start+.04&&t<w.end-.04)))issues.push({code:'WORD_BOUNDARY',id:b.id});
+ }
+ return issues;
+}
+export function apply(p,spec,dryRun=true){
+ requireFields(spec,['revision','operations']);
+ check(spec.revision===p.edit.revision,'Revisão desatualizada. Executa inspect.');
+ check(Array.isArray(spec.operations)&&spec.operations.length>0&&spec.operations.length<=500,'Envia entre 1 e 500 operações.');
+ const e=structuredClone(p.edit);
+ for(const [i,o] of spec.operations.entries()){
+  try{action(p,e,o)}catch(err){throw Error('Operação '+(i+1)+' · '+err.message)}
+ }
+ const clean=prepare(p,e);
+ const before=board(p),after=board(p,clean),old=new Map(before.map(b=>[b.id,b]));
+ const changed=after.filter(b=>hash(b)!==hash(old.get(b.id)??null)).map(b=>({...short(b),fields:clean.designs[b.id]}));
+ const removed=before.filter(x=>!after.some(y=>x.id===y.id)).map(short);
+ const issues=problems(p,after);
+ const noop=hash(p.edit)===hash(clean);
+ const preview={dryRun,revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,mix:clean.mix||null,style:clean.style,seconds:sec(after.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),...state(p,clean)};
+ if(!dryRun&&!noop){
+  check(!issues.some(x=>['MISSING_ASSET','SHORT_ASSET'].includes(x.code)),'Corrige os planos em falta ou curtos indicados por --dry-run.');
+  preview.revision=commit(p,clean).edit.revision;
+ }
+ return preview;
+}
+// Quote only words retained by the current edit. These cues are editorial
+// candidates for inspection, not predictions of engagement or a re-order.
+export function hooks(p){
+ const candidates=[];
+ for(const b of board(p)){
+  let phrase=[];
+  const send=()=>{
+   if(!phrase.length)return;
+   const text=phrase.map(w=>w.text).join(' '),a=phrase[0],z=phrase.at(-1);
+   const cues=[];
+   if(/\?|^(como|porqu[eê]|sabias|what|why|how|did you)\b/i.test(text))cues.push('question');
+   if(/\d/.test(text))cues.push('number');
+   if(/\b(antes|depois|agora|mas|afinal|before|after|but|instead|until)\b/i.test(text))cues.push('contrast');
+   if(/\b(olha|mostro|repara|vê|veja|watch|look|see|show)\b/i.test(text))cues.push('demonstration');
+   if(!candidates.length)cues.push('original_opening');
+   if(!cues.length)cues.push('statement');
+   candidates.push({id:b.id,fromWord:a.id,toWord:z.id,start:Math.max(b.start,a.start),end:Math.min(b.end,z.end),text,cues,contextRequired:phrase.some(w=>w.confidence!=null&&w.confidence<.7)||!/[.!?…]["”]?$/.test(text)});
+   phrase=[];
+  };
+  for(const w of b.words){
+   if(phrase.length&&w.start-phrase.at(-1).end>.65)send();
+   phrase.push(w);
+   if(/[.!?…]["”]?$/.test(w.text)||phrase.length>=18)send();
+  }
+  send();
+ }
+ const ranked=candidates.map((c,i)=>({c,i,priority:(i===0?10:0)+(c.cues[0]==='statement'?0:2)+(!c.contextRequired?1:0)+(c.end-c.start<=5?1:0)})).sort((a,b)=>b.priority-a.priority||a.i-b.i);
+ return {revision:p.edit.revision,count:candidates.length,candidates:ranked.slice(0,10).map(o=>o.c),note:'Excertos da montagem. Ouve o contexto e confirma o sentido antes de sugerir mudanças. A ordem foi preservada no projeto.'};
+}
+export function inspect(p,opt={}){
+ const {query,beat}=opt,limit=Number(opt.limit??20),offset=Number(opt.offset??0);
+ check(Number.isInteger(limit)&&limit>=1&&limit<=100&&Number.isInteger(offset)&&offset>=0,'Usa limit de 1 a 100 e offset ≥ 0.');
+ const all=board(p),results=all.filter(b=>(!beat||b.id===beat)&&(!query||match(b,query)));
+ const portion=results.slice(offset,offset+limit),s=state(p);
+ const file=p.f('edit','request.txt');
+ const allWords=opt.includeWords?p.words.filter(w=>!query||w.id===query||normal(w.text).includes(normal(query))):[];
+ return {version:1,project:p.root,revision:p.edit.revision,...s,brief:fs.existsSync(file)?fs.readFileSync(file,'utf8').slice(0,10000):null,
+  canvas:{width:p.cfg.width,height:p.cfg.height,fps:p.cfg.fps,target:p.cfg.target||null},original:{file:p.raw,seconds:p.cfg.duration,audio:p.cfg.sound},
+  seconds:sec(all.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),beats:all.length,matches:results.length,nextOffset:offset+limit<results.length?offset+limit:null,
+  shots:portion.map(b=>({...short(b),anchor:b.anchor,frames:b.frames,missing:b.missing,design:p.edit.designs[b.id]||{},still:p.f('cache',still(b)),...(opt.includeWords?{words:b.words}:{})})),
+  ...(opt.includeWords?{sourceWords:allWords.slice(offset,offset+limit).map(w=>({...w,kept:all.some(b=>selected(b,w)),corrected:p.edit.corrections?.[w.id]})),wordCount:allWords.length}:{}),
+  notes:p.edit.notes,assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpe?g|webp|png|mp4|mov|mkv|webm|m4v)$/i.test(n)),references:fs.readdirSync(p.f('references')).filter(nameOK),
+  style:p.edit.style,brand:p.edit.brand||null,mix:p.edit.mix||null,score:p.edit.score?{file:p.edit.score.file,bpm:p.edit.score.bpm,gain:p.edit.score.gain,offset:p.edit.score.offset}:null,
+  social:design(p),issues:problems(p,portion),cutWarnings:read(p.f('edit','suggestions.json')).issues,
+  review:s.gates.render?p.f('exports','review-'+p.edit.render.key+'.mp4'):null};
+}
+export function agentError(err){
+ const message=String(err.message||err);
+ const match=[[/revisão desatualizada|outra sessão|projeto mudou/i,'STALE_REVISION','inspect'],[/aprova|aprovação/i,'APPROVAL_REQUIRED','inspect'],[/âncora|ID exato/i,'AMBIGUOUS_SELECTION','inspect'],[/plano.*(curto|falta)|falta material/i,'MEDIA_REQUIRED','inspect'],[/ENOENT/,'NOT_FOUND','inspect']].find(([r])=>r.test(message));
+ return {code:match?.[1]||'INVALID_REQUEST',message,hint:match?.[2]||'capabilities'};
+}

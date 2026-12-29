@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {gradeFilter,isHDR,mixdown,meter} from './finish.mjs';
 import path from 'node:path';
 import {app,ff,run,video,media,hash,write,read,sec,digest,check,board,gates,commit,asset,mkdir,input,fingerprints,validate} from './core.mjs';
 import {phrases,overlay} from './motion.mjs';
@@ -21,13 +22,15 @@ function shot(p,b,dir,engine,master=false){
  'scale='+w+':'+h+':force_original_aspect_ratio=decrease:force_divisible_by=2,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2:color=0x121212';
  const fx=zoom?",scale=iw*2:ih*2,zoompan=z='"+ratio+"':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s="+w+'x'+h+':fps='+fps:
  effect==='mono'?',hue=s=0':effect==='contraste'?',eq=contrast=1.09:saturation=1.06':'';
- const base='[0:v]fps='+fps+','+fit+',setsar=1'+fx+',tpad=stop_mode=clone:stop_duration='+duration+',trim=end_frame='+b.frames+',setpts=PTS-STARTPTS';
+ const grade=engine==='rough'?'':gradeFilter(b);
+ if(grade)check(!isHDR(media(file||p.raw).streams.find(s=>s.codec_type==='video')),'Converte o plano HDR para SDR antes de aplicar a cor.');
+ const base='[0:v]fps='+fps+','+fit+',setsar=1'+fx+grade+',tpad=stop_mode=clone:stop_duration='+duration+',trim=end_frame='+b.frames+',setpts=PTS-STARTPTS';
  if(graphic)args.push(...input(path.join(dir,'overlay.mov')));
  const pipe=base+(graphic?'[bg];[bg][1:v]overlay=0:0:format='+(master?'yuv422p10':'auto')+':eof_action=pass':'')+',format='+(master?'yuv422p10le':'yuv420p')+'[shot]';
  const codec=master?['-c:v','prores_ks','-profile:v','3','-threads',4]:['-c:v','libx264','-threads',4,'-preset',engine==='rough'?'veryfast':'medium','-crf',engine==='rough'?20:16,'-bf',0];
  video([...args,'-filter_complex',pipe,'-map','[shot]','-frames:v',b.frames,'-an',...codec,'-video_track_timescale',60000,clip]);
  const audio=sound?['-ss',b.start,...input(p.raw),'-map','0:a:0']:['-f','lavfi','-i','anullsrc=r=48000:cl=stereo'];
- video([...audio,'-af','aresample=48000:async=1:first_pts=0,apad=whole_len='+count+',atrim=end_sample='+count+',asetpts=PTS-STARTPTS,afade=t=in:d=0.004,afade=t=out:st='+Math.max(0,duration-.006)+':d=0.006','-ac',2,'-ar',48000,'-c:a',master?'pcm_s24le':'pcm_s16le',wav]);
+ video([...audio,'-af','aresample=48000:async=1:first_pts=0,'+(engine!=='rough'&&b.gainDb?'volume='+b.gainDb+'dB,alimiter=limit=0.96:level=0:latency=1,':'')+'apad=whole_len='+count+',atrim=end_sample='+count+',asetpts=PTS-STARTPTS,afade=t=in:d=0.004,afade=t=out:st='+Math.max(0,duration-.006)+':d=0.006','-ac',2,'-ar',48000,'-c:a',master?'pcm_s24le':'pcm_s16le',wav]);
  if(graphic)fs.unlinkSync(path.join(dir,'overlay.mov'));
  const v=media(clip).streams[0],a=media(wav).streams[0];
  check(+v.nb_frames===b.frames&&+a.duration_ts===count,'Duração inesperada em '+b.id);
@@ -55,7 +58,7 @@ export function render(p,engine='hyperframes',master=false,layout=null){
  }
  const beats=board(p).map(b=>layout||main?{...b,...(layout||main.layout).shots[b.id]}:b),fps=p.cfg.fps;
  if(layout){const {shots,...common}=layout;p.cfg.layout=common}
- const version=hash([master,...['core.mjs','render.mjs','motion.mjs','layouts.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
+ const version=hash([master,...['core.mjs','finish.mjs','render.mjs','motion.mjs','layouts.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
  const keys=[],report=[],subs=[];
  for(const b of beats){
   const {at,frame,...independent}=b;
@@ -69,7 +72,7 @@ export function render(p,engine='hyperframes',master=false,layout=null){
   for(const c of phrases(b,fps))subs.push((subs.length+1)+'\n'+stamp(at+c.startMs/1000)+' --> '+stamp(at+c.endMs/1000)+'\n'+c.text+'\n');
  }
  const score=p.edit.score;
- const key=hash([keys,score]).slice(0,16),out=(rough?'rough':layout?'variant-'+key:'review-'+key),area=layout?'cache':'exports',dest=p.f(area,out+'.mp4'),tmp=p.f('cache',out+'.partial.mp4');
+ const key=hash([keys,score,p.edit.mix]).slice(0,16),out=(rough?'rough':layout?'variant-'+key:'review-'+key),area=layout?'cache':'exports',dest=p.f(area,out+'.mp4'),tmp=p.f('cache',out+'.partial.mp4');
  const list=(name)=>{const f=p.f('cache',key+'-'+name+'.txt');write(f,keys.map(k=>"file '"+k+'/'+name+"'").join('\n')+'\n');return ['-f','concat','-safe','1','-i',f]};
  const total=beats.reduce((s,b)=>s+b.frames,0),duration=total/fps;
  const join=[...list(master?'image.mov':'image.mp4'),...list('sound.wav')];
@@ -77,6 +80,7 @@ export function render(p,engine='hyperframes',master=false,layout=null){
   const music=p.f('references',score.file);check(digest(music)===score.sha,'Faixa de música alterada');
   join.push('-ss',score.offset,...input(music),'-filter_complex','[1:a]asplit=2[voice][side];[2:a]aresample=48000,volume='+score.gain+'dB,apad,atrim=duration='+duration+',afade=t=in:d=0.18,afade=t=out:st='+Math.max(0,duration-.55)+':d=0.55[m];[m][side]sidechaincompress=threshold=0.03:ratio=5:attack=12:release=320[bed];[voice][bed]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.93:latency=1[mix]','-map','0:v:0','-map','[mix]');
  }else join.push('-map','0:v:0','-map','1:a:0');
+ const mix=mixdown(p,join,key,total,fps);
  const masterFile=p.f('exports',out+'.mov');
  if(master){
   const tmpMaster=p.f('cache',out+'.partial.mov');
@@ -93,6 +97,7 @@ export function render(p,engine='hyperframes',master=false,layout=null){
  video(['-xerror',...input(tmp),'-map','0:v','-map','0:a','-f','null','-']);
  fs.renameSync(tmp,dest);
  const qa={engine,file:dest,sha:digest(dest),fps,duration:sec(duration),frames:total,driftMs,joins:report,rendered:report.filter(x=>!x.cache).length,reused:report.filter(x=>x.cache).length};
+ if(mix)qa.audio={...mix,after:meter(dest,mix.targetLUFS??-16)};
  if(master)qa.master={file:masterFile,sha:digest(masterFile)};
  write(p.f(area,out+'.qa.json'),qa);write(p.f(area,out+'.srt'),subs.join('\n'));
  if(!rough&&!layout){

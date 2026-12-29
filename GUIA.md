@@ -96,6 +96,19 @@ lume.cmd avatar $P --import apresentador.mp4
 
 A ligação externa implementada usa fal e Kling Avatar v2 Pro. Requer FAL_KEY no ambiente, ficheiros até 10 MB cada e a autorização explícita para a pessoa, envio e custo. Após aprovação, o agente pode repetir o comando de prévia acrescentando --submit ID --paid --consent, depois consultar com `lume.cmd avatar $P --job ID`. A prévia não envia nada. Se a resposta se perder, consulta o fornecedor antes de qualquer nova tentativa. A receção guarda o MP4 em B-roll. Para conservar a voz própria do avatar, inicia uma montagem com ele como gravação principal. Não incluí credenciais nem modelos faciais no instalador.
 
+## Controlo por texto e MCP
+
+Pede ao agente uma alteração concreta. Por exemplo, «quando digo lente, mostra o detalhe do produto, ilumina ligeiramente esse plano e limpa a voz. Preserva a primeira frase». O agente consulta a gravação e traduz o pedido para comandos. Para explorar, usa `lume capabilities`, `lume guide` e `lume guide operations`. Os guias internos para os agentes estão em inglês. A conversa pode decorrer em português.
+
+- `lume inspect PASTA --query lente --include-words` procura planos e palavras. Usa o identificador exato quando a fala se repete.
+- `lume hooks PASTA` procura excertos reais com perguntas, contrastes, demonstrações ou números. São sugestões a ouvir em contexto.
+- `lume frame PASTA --asset macro.mp4 --at 0.8` examina B-roll. Para a gravação usa `--stage source --at 0.8`. Para uma composição estática usa `--beat ID --target instagram-reels`.
+- `lume apply PASTA pedido.json --dry-run --json` simula cortes, divisões, correções, notas, estilo, cor, títulos e voz. Usa o mesmo comando sem --dry-run para guardar o lote. A revisão atual é obrigatória. Podes fornecer o JSON pela entrada padrão usando um hífen como nome de ficheiro.
+- `lume audit PASTA --stage review` mede LUFS, pico real, diferença de duração e luminância média por amostra. Indica momentos a inspecionar. O resultado não avalia por si só a intenção, o sentido da fala ou o sincronismo labial.
+- `lume connect PASTA` imprime o bloco mcpServers. Para clientes que pedem campos separados, usa o executável e os argumentos indicados. O comando que o cliente lança é `lume mcp PASTA`. Acrescenta --write apenas quando o agente deve guardar mudanças ou renderizar. O cliente tem de chamar lume_preview e devolver o changeToken com o mesmo lote a lume_apply. O servidor não inclui comandos de aprovação, publicação, instalação, execução arbitrária ou envio a fornecedores.
+
+A opção --json para comandos de dados devolve ok e data ou ok e error com code, message e hint. Um erro termina com código diferente de zero. Em caso de STALE_REVISION, volta a consultar o projeto. A interface de linha de comandos funciona sem instalar MCP.
+
 ## Redes sociais
 
 Inicia a composição principal com `lume init PASTA take.mp4 --target instagram-reels`. Consulta `lume formats` para escolher outro destino. No storyboard, posiciona o título e escolhe o ponto de foco no original em coordenadas de 0 a 1. Se a imagem perder o assunto, coloca um plano adequado em B-roll e seleciona-o. Preserva a faixa de voz. Um plano com o texto já embutido precisa de ser reconstruído para reposicionar as palavras.

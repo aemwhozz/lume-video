@@ -31,6 +31,39 @@ lume serve videos/piloto --open
 
 O original mantém-se intacto. Cada vídeo tem as suas próprias pastas para gravações, referências, planos de apoio, revisões, cache e exportações. Revê e aprova o corte e o storyboard no leitor. Renderiza e aprova a versão final. A exportação é local.
 
+## Operar com um agente
+
+O agente interpreta o pedido em texto. O Lume fornece o estado, aplica as decisões e devolve provas para revisão. Podes usar a CLI, a skill ou a ligação MCP local. O editor permite procurar a fala ou o identificador do plano e tem controlos de cor e voz.
+
+```sh
+lume capabilities
+lume inspect videos/piloto --include-words --json
+lume hooks videos/piloto
+lume frame videos/piloto --stage source --at 1.2
+lume audit videos/piloto --stage source
+lume guide sound
+```
+
+Para uma alteração como «aquece a imagem no plano da lente e mantém o resto», o agente identifica o ID e prepara um ficheiro pedido.json. Substitui a revisão e o identificador pelos devolvidos pelo teu projeto.
+
+```json
+{"revision":1,"operations":[{"op":"set","id":"b00001","fields":{"grade":"warm"}}]}
+```
+
+```sh
+lume apply videos/piloto pedido.json --dry-run --json
+lume apply videos/piloto pedido.json --json
+lume connect videos/piloto
+```
+
+O último comando imprime a configuração MCP para o teu cliente. Cada ligação aponta para uma única pasta. O servidor usa stdio e não abre uma porta. Para aceitar revisões por MCP, gera a configuração com `lume connect videos/piloto --write`. Revê as permissões do cliente antes de enviar fotogramas ou transcrições a um agente remoto. A instalação não modifica as definições MCP dos teus agentes. O modo de leitura permite gerar imagens na cache. O modo de escrita exige simular cada lote antes de o aplicar e permite renderizar localmente. As decisões de aprovação ficam no editor ou na CLI.
+
+Consulta o [manual para agentes](lume-video/references/operations.md), [aberturas](lume-video/references/hooks.md), [técnicas de montagem](lume-video/references/editing.md), [estilos](lume-video/references/styles.md), [imagem](lume-video/references/picture.md), [som](lume-video/references/sound.md), [tendências](lume-video/references/trends.md) e [controlo de qualidade](lume-video/references/delivery.md). As tendências atuais requerem pesquisa pelo agente ou exemplos do utilizador.
+
+### Referências de projeto
+
+Estudámos a edição por agentes em [ChatCut](https://github.com/ChatCut-Inc/agent-plugin), [OpenChatCut](https://github.com/0xsline/OpenChatCut), [Timeline Studio](https://github.com/martindelophy/ai-video-editor) e [Clips](https://github.com/BuilderIO/agent-native/tree/main/templates/clips). A ligação local segue o [protocolo de ferramentas MCP](https://modelcontextprotocol.io/specification/2025-06-18/server/tools). O processamento sonoro usa os [filtros do FFmpeg](https://ffmpeg.org/ffmpeg-filters.html#loudnorm).
+
 ## Compor para cada ecrã
 
 Escolhe o destino desde o início com `--target`. Para adaptar a montagem aprovada usa **Revisão → Compor para redes**. Podes mudar a imagem, o título, o ponto de foco e a posição por plano. O Lume recompõe o grafismo sobre os originais e aceita planos alternativos. Se o recorte retirar demasiada imagem, revê o plano e escolhe o foco ou fornece outra imagem. Um MP4 com o texto já gravado exige o projeto editável para mudar de proporção.

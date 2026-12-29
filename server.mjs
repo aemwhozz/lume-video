@@ -43,8 +43,8 @@ export function serve(project,opt={}){
     const body=JSON.parse(data);
     p=open(project.root);check(body.revision===p.edit.revision,'O projeto mudou. Recarrega a página.');
     if(route==='save'){
-     const {revision,clips,notes,designs,style,corrections}=body;
-     p=update(p,{revision,clips,notes,designs,style,corrections});
+     const {revision,clips,notes,designs,style,corrections,mix}=body;
+     p=update(p,{revision,clips,notes,designs,style,corrections,mix});
     }else if(route==='approve')p=approve(p,body.stage,body.revision);
     else if(route==='export')return json(publish(p));
     else if(route==='design'){
@@ -53,7 +53,7 @@ export function serve(project,opt={}){
      return json({plan:design(p),base:hash(design(p))});
     }else if(route==='frame'){
      busy=true;
-     try{return json(await preview(p,body.target,body.beat))}finally{busy=false}
+     try{return json(await preview(p,body.target,body.beat,body.primary===true))}finally{busy=false}
     }else if(route==='social'){
      check(gates(p).final,'Aguarda a aprovação da montagem.');
      const ids=resolveTargets(body.targets);framing(body.focus);check(body.base===hash(design(p)),'O plano mudou. Reabre o editor.');

@@ -9,17 +9,25 @@ import {app,rt,py,ff,probe,hf,gsap,chrome,playwright,read,write,open,init,approv
 import {brand,applyBrand,music,align,plan,avatar,proofPage} from './extras.mjs';
 import {render,publish} from './render.mjs';
 import {serve} from './server.mjs';
-import {reviewLayouts} from './preview.mjs';
-import {profiles,design,saveDesign,primaryLayout} from './layouts.mjs';
+import {checkedRender,stdio} from './bridge.mjs';
+import {inspect,contract,apply,hooks,guide,agentError} from './agent.mjs';
+import {audit,frame} from './audit.mjs';
+import {prepare} from './core.mjs';
+import {profiles,design,saveDesign} from './layouts.mjs';
 import {social} from './social.mjs';
 const options=Object.fromEntries(['lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
 options.model={type:'string'};options.version={type:'boolean'};
-for(const k of ['target','targets','fit','focus'])options[k]={type:'string'};
-options['dry-run']={type:'boolean'};
+for(const k of ['target','targets','fit','focus','query','limit','beat','at','stage','asset'])options[k]={type:'string'};
+for(const k of ['dry-run','include-words','json','write'])options[k]={type:'boolean'};
+const payload=file=>file==='-'?JSON.parse(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,'')):read(file);
 for(const k of ['open','silent','consent','paid','help','master'])options[k]={type:'boolean'};
 async function main(){
  const {positionals:[cmd,root,a,b],values:opt}=parseArgs({options,allowPositionals:true});
  const rev=Number(opt.revision);
+ if(opt['dry-run'])check(['edit','plan','apply','social'].includes(cmd),'Este comando não admite --dry-run. Nenhuma alteração aplicada.');
+ if(opt.write)check(['mcp','connect'].includes(cmd),'--write só é válido em mcp e connect.');
+ if(cmd==='capabilities')return contract;
+ if(cmd==='guide')return guide(root);
  const release=read(path.join(app,'release.json'));
  const marker=path.join(home,'.lume-install');
  if(cmd==='version'||opt.version)return {version:release.version,app,source:fs.existsSync(marker)?read(marker).source:app};
@@ -60,20 +68,23 @@ async function main(){
  switch(cmd){
   case 'social-plan':if(a)saveDesign(p,read(a));return design(p);
   case 'status':return summary(p);
+  case 'inspect':return inspect(p,{...opt,includeWords:opt['include-words']});
+  case 'apply':check(a,'Indica um ficheiro JSON ou -');return apply(p,payload(a),!!opt['dry-run']);
+  case 'audit':return audit(p,opt.stage);
+  case 'frame':return frame(p,opt);
+  case 'hooks':return hooks(p);
+  case 'connect':return {mcpServers:{'lume-video':{command:process.execPath,args:[path.join(app,'lume.mjs'),'mcp',p.root,...opt.write?['--write']:[]]}}};
+  case 'mcp':return stdio(p.root,!!opt.write);
   case 'serve':return serve(p,opt);
   case 'rough':return render(p,'rough');
   case 'approve':next=approve(p,a,rev);break;
-  case 'render':{
-   const main=primaryLayout(p);
-   if(main){
-    if(!main.skip)await reviewLayouts(p,[main]);
-    check(!main.skip,main.skip);
-   }
-   return render(p,opt.engine||'hyperframes',!!opt.master);
-  }
+  case 'render':return checkedRender(p,opt.engine,!!opt.master);
   case 'export':return publish(p);
-  case 'edit':next=update(p,read(a));break;
-  case 'plan':next=plan(p,a);break;
+  case 'edit':{
+   const data=payload(a); if(opt['dry-run'])return {...summary({...p,edit:prepare(p,data)}),dryRun:true};
+   next=update(p,data);break;
+  }
+  case 'plan':next=plan(p,a,opt['dry-run']);if(opt['dry-run'])return {...summary(next),dryRun:true};break;
   case 'brand':return brand(p,a,opt);
   case 'brand-preview':return proofPage(p);
   case 'apply-brand':next=applyBrand(p,rev);break;
@@ -83,7 +94,7 @@ async function main(){
   case 'restore':{
    check(/^\d+$/.test(a),'Indica o número de revisão a recuperar');
    const old=read(p.f('history',a.padStart(5,'0')+'.json'));
-   next=update(p,{...old,brand:old.brand??null,score:old.score??null,corrections:old.corrections??{},revision:rev});break;
+   next=update(p,{...old,mix:old.mix??null,brand:old.brand??null,score:old.score??null,corrections:old.corrections??{},revision:rev});break;
   }
   case 'save-style':{
    const dest=styleFile(a);check(!fs.existsSync(dest),'Nome já utilizado');
@@ -94,4 +105,8 @@ async function main(){
  }
  return summary(next);
 }
-main().then(r=>{if(r)console.log(typeof r==='string'?r:JSON.stringify(r,null,2))}).catch(e=>{console.error('Lume · '+e.message);process.exitCode=1});
+const asJSON=process.argv.includes('--json');
+main().then(r=>{if(r!==undefined)console.log(asJSON?JSON.stringify({ok:true,data:r}):typeof r==='string'?r:JSON.stringify(r,null,2))}).catch(e=>{
+ if(asJSON)console.log(JSON.stringify({ok:false,error:agentError(e)}));else console.error('Lume · '+e.message);
+ process.exitCode=1;
+});

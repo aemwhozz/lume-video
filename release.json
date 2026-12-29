@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "files": [
     "release.json",
     "app-info.md",
@@ -11,6 +11,10 @@
     "lume.cmd",
     "lume.mjs",
     "core.mjs",
+    "agent.mjs",
+    "bridge.mjs",
+    "audit.mjs",
+    "finish.mjs",
     "extras.mjs",
     "motion.mjs",
     "render.mjs",

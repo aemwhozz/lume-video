@@ -79,7 +79,8 @@ export function align(p,revision){
  }
  return {project:changes.length?update(p,{revision,clips}):p,changes};
 }
-export function plan(p,file){
+import {prepare} from './core.mjs';
+export function plan(p,file,dryRun=false){
  const spec=read(file);check(spec.revision===p.edit.revision&&Array.isArray(spec.beats),'Plano ou revisão inválidos');
  const designs=structuredClone(p.edit.designs),beats=board(p);
  for(const {id,anchor,...fields} of spec.beats){
@@ -87,7 +88,9 @@ export function plan(p,file){
   check((id||anchor)&&options.length===1,'Âncora inexistente ou ambígua. Usa o ID exato.');
   const key=options[0].id;designs[key]={...designs[key],...fields};
  }
- const next=update(p,{revision:spec.revision,designs,corrections:{...p.edit.corrections,...spec.corrections},style:{...p.edit.style,...spec.style}});
+ const patch={revision:spec.revision,designs,corrections:{...p.edit.corrections,...spec.corrections},style:{...p.edit.style,...spec.style},mix:spec.mix};
+ if(dryRun)return {...p,edit:prepare(p,patch)};
+ const next=update(p,patch);
  write(p.f('edit','brief.json'),spec);return next;
 }
 const endpoint='https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/pro';

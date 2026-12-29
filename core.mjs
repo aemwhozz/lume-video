@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {validMix,numeric,bounded,grades} from './finish.mjs';
 import path from 'node:path';
 import os from 'node:os';
 import {createHash,randomUUID} from 'node:crypto';
@@ -179,7 +180,7 @@ export function board(p,e=p.edit){
   const d=e.designs[c.id]||{},file=d.asset||'';
   const filePath=file?asset(p.root,'B-roll',file):null,missing=!!file&&!fs.existsSync(filePath);
   const frames=Math.max(1,Math.round((c.end-c.start)*fps));
-  const b={...c,anchor:words[0]?.id||null,line,at:frame/fps,frames,words,
+  const b={...d,...c,anchor:words[0]?.id||null,line,at:frame/fps,frames,words,
     ...(d.focus?{focus:d.focus}:{}),...(d.placement?{placement:d.placement}:{}),
     title:d.title??'',label:d.label??'',asset:file,missing,motion:d.motion||e.style.motion,
     visual:d.visual||(file?'B-roll · '+file:'Plano original'),tint:d.tint||e.style.accent,effect:d.effect||'natural',offset:d.offset||0,
@@ -191,7 +192,7 @@ export function fingerprints(p,e=p.edit){
  const cut=hash([p.cfg,p.words,e.corrections||{},e.clips]);
  const assets=board(p,e).map(b=>b.asset&&!b.missing?digest(asset(p.root,'B-roll',b.asset)):null);
  const files=[e.brand?.logo,e.brand?.font,e.score?.file].filter(Boolean).map(n=>digest(p.f('references',n)));
- const storyboard=hash([cut,e.style,e.designs,assets,e.brand,e.score,files]);
+ const storyboard=hash([cut,e.style,e.designs,assets,e.brand,e.score,files,...(e.mix?[e.mix]:[])]);
  return {cut,board:storyboard};
 }
 export function gates(p,e=p.edit){
@@ -210,6 +211,7 @@ export function refresh(p){
 }
 export function still(b){return 'still-'+hash([b.id,b.start,b.end,b.asset,b.missing]).slice(0,18)+'.jpg'}
 export function validate(e,p){
+ validMix(e.mix);
  if(e.brand){
   for(const k of ['logo','font'])if(e.brand[k])check(/^brand-[a-f0-9]{16}\.(png|woff2)$/.test(e.brand[k]),'Recurso de marca inválido');
  }
@@ -224,6 +226,8 @@ export function validate(e,p){
  for(const [id,d] of Object.entries(e.designs)){
   check(/^[\w-]{1,48}$/.test(id)&&d&&typeof d==='object','Identificador inválido');
   for(const [k,v] of Object.entries(d)){
+   if(Object.hasOwn(numeric,k)){bounded(k,v);continue}
+   if(k==='grade'){check(typeof v==='string'&&Object.hasOwn(grades,v),'Cor inválida.');continue}
    if(k==='focus'){check(Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>=0&&n<=1),'Ponto de foco inválido');continue}
    if(k==='placement'){check(['top','left','center','right'].includes(v),'Posição de título inválida');continue}
    check(['title','label','asset','motion','visual','tint','captions','effect','offset'].includes(k),'Opção desconhecida '+k);
@@ -245,17 +249,18 @@ export function commit(p,e){
  e.revision=p.edit.revision+1;
  const next={...p,edit:e};refresh(next);write(p.editPath,e);return next;
 }
-export function update(p,data){
+export function prepare(p,data){
  check(data.revision===p.edit.revision,'Revisão desatualizada. Recarrega a página.');
  const e=structuredClone(p.edit);
- for(const k of ['clips','style','notes','designs','corrections','brand','score'])if(data[k]!==undefined)e[k]=data[k];
+ for(const k of ['clips','style','notes','designs','corrections','brand','score','mix'])if(data[k]!==undefined)e[k]=data[k];
  validate(e,p);
  const g=gates(p,e);
  if(!g.cut)delete e.approvals.cut;
  if(!g.board){delete e.approvals.board;delete e.render;delete e.approvals.final}
  if(hash(e.notes)!==hash(p.edit.notes))delete e.approvals.final;
- return commit(p,e);
+ return e;
 }
+export function update(p,data){return commit(p,prepare(p,data))}
 export function approve(p,stage,revision){
  check(revision===p.edit.revision,'Revisão desatualizada');
  check(['cut','board','final'].includes(stage),'Etapa inválida');

@@ -2,23 +2,24 @@
 <html lang="pt-PT">
 <head><meta charset="utf-8"><title>Lume · Montagem</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ui.css"><link rel="icon" href="data:,"></head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav><button data-tab="cut">01 &nbsp; Corte</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Revisão</button></nav><span id="saved"></span><button id="save" class="white">Guardar</button></header>
+<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav aria-label="Etapas da montagem"><button data-tab="cut">01 &nbsp; Corte</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Revisão</button></nav><span id="saved"></span><button id="save" class="white">Guardar</button></header>
 <main>
 <section class="workbench">
  <div class="monitor">
   <div class="bar"><div class="tag" id="mode">Montagem</div><div id="format"></div><button id="switch">Ver original</button></div>
-  <div class="screen"><video id="player" playsinline preload="auto"></video></div>
+  <div class="screen"><video aria-label="Leitor da montagem" id="player" playsinline preload="auto"></video></div>
   <div class="transport"><output id="clock"></output><div class="controls"><button id="prev" title="Plano anterior">│◀</button><button id="play" title="Reproduzir ou pausar (espaço)">▶</button><button id="next" title="Plano seguinte">▶│</button></div><button id="full">Ecrã inteiro ⛶</button></div>
  </div>
- <aside>
+ <aside aria-labelledby="heading">
   <div class="sideHead"><h2 id="heading">Transcrição</h2><span id="count"></span></div>
+  <div class="jumpbar"><input id="findShot" type="search" placeholder="Procurar fala ou plano…" aria-label="Procurar fala ou plano"><button id="findNext" title="Resultado seguinte">Procurar</button></div>
   <div id="side"></div>
   <div id="actions"></div>
  </aside>
 </section>
 <section class="edit">
  <div class="tools"><button id="undo" title="Desfazer (Ctrl+Z)">↶ &nbsp; Desfazer</button><button id="redo">↷ &nbsp; Refazer</button><button id="split">＋ &nbsp; Dividir</button><button id="remove">Retirar plano</button><span id="selection"></span><label>Zoom <input type="range" id="zoom" min="1" max="12" value="1" step=".5"></label></div>
- <div id="scroll"><div id="track"><div id="ruler"></div><canvas id="wave"></canvas><div id="clips"></div><div id="needle"></div></div></div>
+ <div id="scroll"><div id="track"><div id="ruler"></div><canvas id="wave" aria-label="Forma de onda da gravação"></canvas><div id="clips"></div><div id="needle"></div></div></div>
  <footer><span id="hint"></span><span id="summary"></span></footer>
 </section>
 </main><div id="message" role="status" hidden></div><script src="ui.js"></script>

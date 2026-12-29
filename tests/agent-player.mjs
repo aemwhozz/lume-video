@@ -1,0 +1,37 @@
+import {open,playwright,chrome} from '../core.mjs';
+import assert from 'node:assert/strict';
+import {serve} from '../server.mjs';
+const [root,img]=process.argv.slice(2),p=open(root);
+const old=console.log;let url;console.log=x=>{url=x};
+const server=serve(p);await new Promise(r=>server.on('listening',r));console.log=old;
+const browser=await playwright().launch({executablePath:chrome});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(9000);
+ await page.goto(url);await page.waitForSelector('.word');
+ const [one,two]=p.edit.clips;
+ await page.getByLabel('Procurar fala ou plano').fill(two.id);
+ await page.getByLabel('Procurar fala ou plano').press('Enter');
+ await page.waitForSelector('body[data-beat="'+two.id+'"]');
+ await page.getByRole('button',{name:/Storyboard/}).click();
+ await page.getByText('Voz e volume final').click();
+ await page.getByLabel('Tratamento',{exact:true}).selectOption('dialogue');
+ await page.getByLabel('Volume em LUFS').selectOption('-16');
+ await page.getByRole('button',{name:/Desfazer/}).click();
+ await page.getByRole('button',{name:/Desfazer/}).click();
+ await page.reload();await page.waitForSelector('.word');
+ await page.getByRole('button',{name:/Storyboard/}).click();
+ const first=page.getByRole('group',{name:'Direção de '+one.id});
+ await first.getByText('Ver composição com guias').click();
+ await first.getByAltText('Guias de '+one.id).waitFor();
+ await first.getByAltText('Guias de '+one.id).evaluate(el=>el.decode());
+ await first.getByAltText('Guias de '+one.id).evaluate(el=>el.scrollIntoView({block:'center'}));
+ if(img)await page.screenshot({path:img});
+ await first.getByText('Cor, nitidez e ganho').click();
+ await first.getByLabel('Cor',{exact:true}).selectOption('warm');
+ await first.getByLabel('Ganho de voz (dB)').fill('-2');
+ await first.getByLabel('Ganho de voz (dB)').press('Tab');
+ assert.equal(await page.locator('#save').isDisabled(),false);
+ assert.equal(open(root).edit.revision,p.edit.revision);assert.deepEqual(errors,[]);
+ console.log('OK · semantic controls, navigation, guide, mix, grade, undo and no unsaved writes');
+}finally{await browser.close();server.closeAllConnections();server.close()}

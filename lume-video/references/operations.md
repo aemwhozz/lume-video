@@ -1,0 +1,31 @@
+# Agent operation
+
+The human gives the creative request. The agent translates it into a small set of operations. The CLI executes them, with no conversational model or internet connection needed to edit. Use the user's language when communicating. The commands and enums remain unchanged.
+
+1. Run `lume capabilities`, then `lume inspect PROJECT --include-words --json`. Read brief, original, canvas, gates, warnings, current revision and output times. Use --query TEXT, --beat ID, --offset N and --limit N. The optional sourceWords list uses the same offset and limit on the original, including removals. A word ID can retrieve its original time. Read previous design, notes and target overrides before changing them.
+2. Build an acceptance checklist in the user's own terms. For each requested change, identify the beat, the element that should change, what must remain identical and how to verify it. Where "more cinematic" is ambiguous, propose one concrete direction grounded in the references. Don't move a protected opening or change the aspect for a colour-only request.
+3. Look at the source with `lume frame PROJECT --stage source --at 2.4`. Sample before, during and after important gestures. Inspect inserts with `lume frame PROJECT --asset macro.mp4 --at 1.2` and brand files with the host's media viewer. Inspect catchlights, gaze, hands, screen content and baked-in text. The filename is not proof of relevance.
+4. Write one UTF-8 JSON file. Use IDs returned by inspect. Example for a three-shot project with a product insert already in B-roll.
+
+```json
+{"revision":3,"operations":[
+ {"op":"set","id":"b00001","fields":{"title":"Onde está a luz?","placement":"top","motion":"subir"}},
+ {"op":"set","anchor":"a lente","fields":{"asset":"macro.mp4","offset":0.4,"effect":"aproximar","grade":"natural","focus":[0.62,0.48]}},
+ {"op":"mix","fields":{"voice":"dialogue","lufs":-16}},
+ {"op":"note","id":"b00001","text":"Confirmar o nome da lente com o autor."}
+]}
+```
+
+Run `lume apply PROJECT FILE --dry-run --json`. Check changed, removed, seconds, issues and gates. Run the identical command without --dry-run only for intended changes. Stdin uses a dash as FILE. A stale revision means reload and rebase each decision. Do not resend blindly. Use `lume restore PROJECT OLD --revision CURRENT` for a requested rollback. Notes are part of the project. An edit can require renewed approval.
+
+All input times in operations are original source seconds. For trim give start or end. For split provide at and a fresh newId. Set the insert on the new ID, and split again to stop it. remove takes an ID. insert restores an unused range with a fresh id, start and end, preserving chronology. correct takes a word ID and text. note takes id, text and optional at. A null field in set removes the override. mix affects the whole programme. style changes the shared project appearance. Use a per-shot tint for a single accent. If a beat is split, inspect separate social overrides and create the necessary entries for its new ID.
+
+Use `lume frame PROJECT --beat ID --target instagram-reels` for a static composition with safe zones. Preview the actual result with --stage review --at SECONDS after approvals and rendering. The CLI returns a local path. MCP also returns inline JPEG. Review at real speed with sound before describing the result as verified.
+
+## MCP
+
+The host launches `node /absolute/path/to/lume.mjs mcp /absolute/project`. It is bound to one prepared project. Session tools are listed via tools/list. Read mode permits cached previews. To edit initialize with --write. Call lume_preview with revision and operations, then lume_apply with that exact payload plus the returned changeToken in the same session. One pending simulation per connection. The server exposes no approval, upload, credential or shell tool. Use the editor or CLI for explicit approvals, creating projects, social batches, export and optional services. Do not share local media with a remote model without authority.
+
+## UI fallback
+
+Use the accessible stage buttons, the 'Procurar fala ou plano' search input and Enter. Each direction group is named 'Direção de <id>'. Stable selectors include body[data-revision], body[data-stage], .clip[data-beat], .shot[data-beat], .word[data-word], #save and #message. Save before a guide preview. Resolve an unexpected revision by reloading, preserving human work. Never approve through the UI on your own initiative.
