@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head><meta charset="utf-8"><title>Lume · Montagem</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="type.css"><link rel="icon" href="data:,"></head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav aria-label="Etapas da montagem"><button data-tab="cut">01 &nbsp; Corte</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Revisão</button></nav><span id="saved"></span><button id="save" class="white">Guardar</button></header>
+<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav aria-label="Etapas da montagem"><button data-tab="cut">01 &nbsp; Corte</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Revisão</button></nav><span id="saved"></span><button id="tlOpen">Projeto editável</button><button id="save" class="white">Guardar</button></header>
 <main>
 <section class="workbench">
  <div class="monitor">
@@ -22,5 +22,35 @@
  <div id="scroll"><div id="track"><div id="ruler"></div><canvas id="wave" aria-label="Forma de onda da gravação"></canvas><div id="clips"></div><div id="needle"></div></div></div>
  <footer><span id="hint"></span><span id="summary"></span></footer>
 </section>
-</main><div id="message" role="status" hidden></div><script src="ui.js"></script>
+</main><div id="message" role="status" hidden></div><script src="language.js"></script><script src="ui.js" defer></script>
+<dialog id="timelineDialog" aria-labelledby="tlTitle">
+ <div class="tlHead"><h2 id="tlTitle">Continuar noutro editor</h2><button id="tlClose" aria-label="Fechar">×</button></div>
+ <p id="tlSpec"></p>
+ <div id="tlForm">
+  <label for="tlFormat">Programa de destino</label>
+  <select id="tlFormat">
+   <option value="resolve">DaVinci Resolve · OTIOZ</option>
+   <option value="premiere">Adobe Premiere Pro · XML</option>
+   <option value="finalcut">Final Cut Pro · FCPXML</option>
+   <option value="otio">OpenTimelineIO · OTIO</option>
+   <option value="all">Todos os formatos</option>
+  </select>
+  <p id="tlFormatHelp"></p>
+  <label for="tlHandles">Margem antes e depois de cada corte</label>
+  <select id="tlHandles">
+   <option value="0">Só os excertos usados</option>
+   <option value="0.5">Até meio segundo</option>
+   <option value="1">Até um segundo</option>
+   <option value="2">Até dois segundos</option>
+  </select>
+  <p id="tlHandleWarning" hidden>A margem pode incluir imagens e falas que ficaram fora do corte.</p>
+  <label class="tlCheck"><input id="tlGraphics" type="checkbox"> Grafismo em camada transparente</label>
+  <p id="tlGraphicHelp"></p>
+  <label class="tlCheck"><input id="tlNotes" type="checkbox"> Incluir notas de revisão como marcadores</label>
+  <p>O Lume prepara planos limpos em ProRes 422 HQ, som em WAV de 24 bits e legendas SRT quando há transcrição. A cor criativa e a mistura final ficam para o outro editor. O pacote pode ocupar vários GB e inclui a imagem original por baixo do B-roll.</p>
+  <button id="tlCreate" class="white">Criar projeto editável</button>
+ </div>
+ <div id="tlResult" hidden></div>
+ <div id="tlStatus" role="status"></div>
+</dialog>
 </body></html>

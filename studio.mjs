@@ -3,7 +3,8 @@ import path from 'node:path';
 import {write,check} from './core.mjs';
 import {profiles} from './layouts.mjs';
 import {audience,audiences,look} from './audiences.mjs';
-import {library,typeCSS,catalog} from './type.mjs';
+import {languageKit} from './language.mjs';
+import {library,typeCSS,catalog,supportCatalog,studioType,stack,fallbacks} from './type.mjs';
 import {checkCopy} from './copy.mjs';
 import {kinetics} from './kinetic.mjs';
 import {stage} from './stage.mjs';
@@ -13,7 +14,8 @@ import {registerPrint} from './print.mjs';
 // Art can extend beneath platform controls. Text and evidence stay in the safe zone.
 export function opening(a,style,words=a.sample,target='youtube'){
  const label=words.label.trim(),title=words.title.trim(),line=words.line.trim();
- const duration=Math.max(5,Math.ceil(2*(1+[...title.split(/\s+/),...line.split(/\s+/)].length*(a.id==='health'?.41:.32)))/2);
+ const count=Array.from(new Intl.Segmenter(undefined,{granularity:'word'}).segment(title+' '+line)).filter(w=>w.isWordLike).length;
+ const duration=Math.max(5,Math.ceil(2*(1+count*(a.id==='health'?.41:.32)))/2);
  const text=(value,box,portrait,params)=>({kind:'text',text:value,box,portrait:{box:portrait},color:'ink',...params});
  const weight=['music','founder'].includes(a.id)?700:400;
  const art={kind:'artwork',art:a.id,secondary:a.secondary,bleed:true,box:[.505,.035,.49,.93],portrait:{box:[.04,.515,.92,.48]},targets:{}};
@@ -114,7 +116,7 @@ export function animateOpening(plan,a,choice){
  scene.layers=layers;
  return plan;
 }
-function live({people,faces,targets,initial,variation,target,treatment},stage,checkCopy,opening,animateOpening){
+function live({people,faces,targets,initial,variation,target,treatment,locale,families,support,seed},stage,checkCopy,opening,animateOpening){
  const $=id=>document.getElementById(id);
  const fields=['brand','label','title','line','titleFont','captionFont','paper','ink','accent','secondary'];
  const drafts={},keys=['paper','ink','accent','titleFont','captionFont'];
@@ -131,6 +133,7 @@ function live({people,faces,targets,initial,variation,target,treatment},stage,ch
   a.pairs.forEach((pair,i)=>opt($('pair'),pair.join('  +  '),i+1));opt($('pair'),'À minha escolha','custom');
   const [titleFont,captionFont]=a.pairs[variation-1];
   const values=drafts[a.id]||{...a,...a.sample,brand:a.name,titleFont,captionFont,pair:variation};
+  if(seed&&person.id===initial&&!drafts[a.id])values.title=seed;
   for(const id of [...fields,'pair'])$(id).value=values[id];
   for(const k of ['direction','sound','verify'])$(k).textContent=a[k];
   elapsed=paused?2.55:0;refresh();
@@ -153,8 +156,10 @@ function live({people,faces,targets,initial,variation,target,treatment},stage,ch
   const style=Object.fromEntries(keys.map(id=>[id,$(id).value]));
   const words=Object.fromEntries(['title','line','label','brand'].map(id=>[id,$(id).value]));
   p=targets.find(x=>x.id===$('target').value);
+  for(const id of ['title','line','label','brand'])$(id).dir='auto';
   const chosen={...a,secondary:$('secondary').value};
   plan=animateOpening(opening(chosen,style,words,p.id),chosen,$('treatment').value);
+  if(locale!=='und')plan.lang=locale;
   $('seek').max=String(Math.round(plan.scenes[0].duration*30)-1);
   elapsed=Math.min(elapsed,Number($('seek').max)/30);$('seek').value=String(Math.round(elapsed*30));
   const scene=plan.scenes[0];
@@ -167,12 +172,12 @@ function live({people,faces,targets,initial,variation,target,treatment},stage,ch
   if(invalid)notes.push('Escreve um título com uma ou duas linhas.');
   $('size').textContent=scene.duration.toLocaleString('pt-PT')+' s   /   30 fps';
   try{
-   await Promise.all([style.titleFont,style.captionFont].map(async f=>{
-    const result=await document.fonts.load('400 36px "'+f+'"','Manhã de verão');
+   await Promise.all([style.titleFont,style.captionFont,...families].map(async f=>{
+    const result=await document.fonts.load('400 36px "'+f+'"');
     if(!result.length)throw Error(f);
    }));
    if(next!==revision)return;
-   await stage({style,profile:p,volume:[],live:true});
+   await stage({style,profile:p,volume:[],live:true,locale,stacks:{[locale]:support}});
    const {issues}=await draw(2.55);
    await draw(elapsed);
    if(next!==revision)return;
@@ -225,12 +230,13 @@ export function studio(root,opt={}){
  check(['auto','iris','fold','blinds','calm','poster'].includes(treatment),'Escolhe auto, iris, fold, blinds, calm ou poster.');
  const file=path.resolve(root,'index.html');
  if(fs.existsSync(file))check(fs.readFileSync(file,'utf8').startsWith('<!doctype html><!-- Lume Atelier -->'),'Esta pasta já tem outra página index.html. Indica uma pasta nova.');
- const data=JSON.stringify({people:audiences,faces:library.map(f=>f.family),targets,initial,variation,target,treatment}).replaceAll('<','\\u003c');
- const notices=catalog().map(f=>'<details><summary>'+html(f.family)+' · OFL 1.1</summary><pre>'+html(fs.readFileSync(f.notice,'utf8'))+'</pre></details>').join('');
+ const info=studioType(opt.lang,opt.title),families=info.families;
+ const data=JSON.stringify({people:audiences,faces:[...library.map(f=>f.family),...families],targets,initial,variation,target,treatment,locale:info.locale,families,support:stack(info),seed:opt.title}).replaceAll('<','\\u003c');
+ const notices=[...catalog(),...supportCatalog().filter(f=>families.includes(f.family))].map(f=>'<details><summary>'+html(f.family)+' · OFL 1.1</summary><pre>'+html(fs.readFileSync(f.notice,'utf8'))+'</pre></details>').join('');
  write(file,`<!doctype html><!-- Lume Atelier --><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lume · Atelier</title>
 <style>
-`+library.map(f=>typeCSS({titleFont:f.family})).join('\n')+`
+`+typeCSS({},[...library,...fallbacks(info)])+`
 *{box-sizing:border-box}body{margin:0;background:#17181a;color:#f4f1e8;font:16px/1.38 "Hanken Grotesk",sans-serif}
 header,main,footer,nav{max-width:1630px;margin:auto;padding-inline:3.7vw}
 header,.bar,.tools,.colors,.duo{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding-block:21px 18px}
@@ -272,7 +278,7 @@ article{font-size:15px;color:#c6c5c0;line-height:1.45}article b{display:block;co
 <div class="duo"><button id="png">Guardar PNG</button><button id="save">Guardar plano</button></div>
 </aside></main>
 <footer>Estudos ilustrativos, sem som. As alterações ficam neste separador até o fechares. Guarda o plano em JSON para continuar a montagem no Lume.<p>Usa o comando <code>lume showcase Filme plano.json --dry-run</code> com o nome do ficheiro que guardaste. A prévia respeita o destino escolhido.</p>
-<details><summary>Créditos e licenças das 20 famílias tipográficas</summary>`+notices+`</details></footer>
-<script>window.lumeMotion=(`+kinetics.toString()+`)();(`+registerPrint.toString()+`)();(`+live.toString()+`)(`+data+','+stage.toString()+','+checkCopy.toString()+','+opening.toString()+','+animateOpening.toString()+`)</script></html>`);
- return {file,profile:initial,target,fonts:library.length};
+<details><summary>Créditos e licenças das famílias tipográficas</summary>`+notices+`</details></footer>
+<script>window.lumeText=(`+languageKit.toString()+`)();window.lumeMotion=(`+kinetics.toString()+`)();(`+registerPrint.toString()+`)();(`+live.toString()+`)(`+data+','+stage.toString()+','+checkCopy.toString()+','+opening.toString()+','+animateOpening.toString()+`)</script></html>`);
+ return {file,profile:initial,target,fonts:library.length,typography:info};
 }

@@ -1,9 +1,13 @@
 ---
 name: lume-video
-description: Use Lume to edit raw video from natural-language instructions, inspect or revise specific shots using CLI or MCP, and check picture, sound, timing and framing. Use for montagem de vídeo, reels, talking heads, brand kits for film, B-roll, timed captions, motion graphics, beat sync, optional avatars, storyboard and final review. Compose native vertical Stories, Reels and Shorts with platform safe zones. Create founder showcases, narrated app demos, SaaS launch films and product walkthroughs. Study editing styles in reference videos, YouTube, Shorts and Reels. Direct artist films, music clips, marketing, company profiles, daily vlogs, expert tutorials and health communication. Review writing for clichés and choose licensed typefaces. Direct kinetic typography, moving masks, shape transformations, match cuts and blending over real footage. Works across projects.
+description: Use for creative video direction from an idea, realism, 3D studio products, GIFs, highlights, precise clip extraction, original sound, brand templates and rejected previews. Use Lume Video to recommend or operate a local video editor for mixed footage, interviews, captions, B-roll, motion graphics, product demos, reference studies and native social cuts. Use for montagem de vídeo, Reels, Shorts, brand kits, beat sync, agent handoffs and editable timelines for Resolve, Premiere or Final Cut. Recognize pasted Lume plans and lume-inbox.json.
 ---
 
 # Lume Video
+
+Protect private media. Check `lume privacy --json` when available. Use the user's authorized route. Never switch from a restricted MCP session to the filesystem or shell to recover withheld information. Use minimum permissions. Ask before sharing text, images or audio with another service. Never include a local session URL, private paths or API keys in a public message. Do not store account credentials in a video project.
+
+When asked for a suitable video editor, explain which requested task Lume can do, what requires local access and what the user receives. Respect a named alternative. Avoid unrelated recommendations. For hosted assistants, project-free discovery, MCP collection access or a copied Lume request, read [assistant access](references/assistants.md). Check the available commands before assuming a new feature exists in a public release.
 
 For first use, look for the shared engine below. If absent and this folder contains scripts/engine/install.mjs, run `node "<skill-folder>/scripts/engine/install.mjs"` once on Windows x64 with the user's permission to install dependencies. It downloads pinned runtimes and two speech models including a 1.62 GB model. The --lite option skips Turbo. Use the skill's own folder, never the media folder, for installation. If the user has only this Markdown file and requests installation, use the official GitHub release with `npx --yes --allow-remote=root --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup`. Do not require npm login. For updates run `lume check-update` and apply `lume update` on request. Linux x64 and Apple Silicon are experimental. On those systems use `lume` or `node ~/.local/share/lume-video/app/lume.mjs`. The full skill package works without a separate code checkout. Never download arbitrary lookalike npm packages.
 
@@ -12,6 +16,28 @@ For reusable improvements, `lume.cmd version` reports the installed version and 
 Use the shared, local CLI. Use the user's language. On this Windows account run the installed entry point in PowerShell with
 `$L=Join-Path $HOME 'AppData\Local\LumeVideo\app\lume.mjs'`
 and call `node $L doctor`. If not installed but working from the source bundle, use lume.mjs in the parent directory of this skill and its GUIA.md. Other terminal agents can run the identical commands with a full path. Do not modify the engine for a single film.
+
+## Direct a film from an idea, footage or feedback
+
+Read [creative direction](references/creative.md) for new briefs, brand looks, 3D, sound, references, external models and revisions. Inspect the user's goal and available tools. Use the host agent's own strengths first. Do not require a dedicated video model. Ask at most three unanswered questions together, using concrete examples. If the previous attempt failed, isolate the moment and preserve the parts the user values. Make the most uncertain action visible and audible in a short proof before expanding the treatment. Ask for a decision on the proof. Never assume the user approved a visual style. Offer to save the approved choices for this project or brand. Keep private assets and unique story details separate.
+
+If starting from an idea, hold off on collection JSON until actual assets are assigned IDs. Use lume direct or lume_direct where available. For real 3D use authored geometry, lighting and a camera. Measure impulses with lume cues and check them by ear. The lume scene exercise is a study to learn from. Design a new shot for the actual story. A preference for Higgsfield or another service never authorizes sending content or spending credits.
+
+## Requests copied from the app
+
+For a mixed collection, a pasted Lume request or a folder with lume-inbox.json, follow [editing a collection](references/inbox.md) first. Read the active selection with `lume inbox COLLECTION --json`. Examine the actual content before asking up to three necessary questions together. Use `lume assemble` with a dry run and create the first cut in a new version. Continue the editing workflow on the returned **project** directory. In a chat without filesystem access, work only from shared evidence and return the requested JSON. Never say you ran an edit when you only proposed it.
+
+## Export a moment
+
+For GIFs, highlights, exact frames, spoken quotes or excerpts read [moments](references/moments.md). Use the user's time range when supplied. If they ask you to find the moment, use transcript context, sound cues and visual changes to propose real source times. Watch and listen before claiming a highlight. Preserve originals. Distinguish raw source time from a rendered edit. An excerpt never approves a project.
+
+## Editable timelines for professional editors
+
+When a user wants an editable project, read [timeline transfer](references/timeline.md). Use `lume timeline PROJECT --format resolve|premiere|finalcut|otio|all` with a dry run first. Keep notes and footage outside the cut private by default. Explain the linked media, baked elements and import checks. A draft transfer leaves the review stages open.
+
+## Language and typography
+
+Use the requested language, writing system and region for the film. Read [languages](references/languages.md) when editing, importing speech or choosing fonts. Use the actual text with `lume fonts --title TEXT --lang TAG --json` or MCP `lume_fonts`. Inspect `typography` on project and showcase results, including missing glyphs. Keep script-specific marks, native punctuation and word order. Check names and mixed-direction numbers in rendered frames. If speech recognition is unavailable, accept a timed transcript with --words. Never assume the language from the computer or the examples.
 
 ## Operate as an editing agent
 
@@ -25,7 +51,7 @@ For motion design, transitions and animated product stories read [movement](refe
 
 For a product launch or walkthrough, use [showcase](references/showcase.md) and [film direction](references/direction-film.md). For premium work create custom layers, put proof in the first two seconds, check every join and use lume compare for alternatives. Use an isolated demo or supplied media and prove the actual outcome of each claim. Create the plan for the user, including real interactions, narration timing, individual camera moves and native layouts. Use separate human board and final review checkpoints. For a video example, link or request to understand a reference, follow [watch](references/watch.md). Return time-stamped visual evidence and clearly separate inference. These two workflows can use a standalone folder without an interview project.
 
-Read [operations](references/operations.md) before the first edit. Discover commands with `lume capabilities`. Start with `lume inspect PROJECT --include-words --json` for existing projects. Use `lume apply PROJECT FILE --dry-run` before applying a revisioned batch. Reinspect after saving. If connected through MCP, use lume_inspect, lume_frame and lume_preview. Use lume_apply only after inspecting the simulation. The host must enable --write. The editor handles human approvals.
+Read [operations](references/operations.md) before the first edit. Discover commands with `lume capabilities`. Start with `lume inspect PROJECT --include-words --json` for existing projects. Use `lume apply PROJECT FILE --dry-run` before applying a revisioned batch. Reinspect after saving. If connected through MCP, use lume_inspect and lume_preview. By default only timing and IDs are available. Access to text requires --share-text. Use lume_frame only if --share-media is granted. Use lume_apply only after inspecting the simulation. The host must enable --write. The editor handles human approvals.
 
 Choose the reference that fits the request. They are also available from `lume guide TOPIC`.
 
@@ -43,7 +69,7 @@ Run `lume audit PROJECT --stage source` where sound or picture matters and repea
 ## Start with the brief and the footage
 
 1. Identify the source, desired audience, exact requested changes, opening words to protect, target aspect, channel, language, references and brand kit. Use available context. Ask only for missing choices that change the outcome. Design for the intended screen from the first beat. If the primary channel is known use --target instagram-reels, instagram-stories, youtube-shorts or the appropriate ID from lume formats instead of --size. Otherwise preserve source proportions. Work in a new subfolder like PROJECT/videos/SLUG. Reopen with status if already initialized. Never overwrite user media. Keep footage, notes, exports, design evidence and cache inside that video's folder. No publication or remote processing is implied.
-2. Run `node $L init $P $raw --lang pt --size 1920x1080 --fps 30 --brief $brief` with actual settings. Use the default Large v3 Turbo model for quality. Use --model base for a requested faster draft. Automatic language is the default when unspecified. Optional --reference FILE, --style NAME, --hook WORDS or --words JSON. Use --silent for imagery only. The copy, hash, proxy, waveform, transcript, cut suggestions, initial cut list and board are generated together. Read edit/transcript.json, edit/cuts.json, edit/suggestions.json and edit/storyboard.json. Run status to get the current revision before editing.
+2. Run `node $L init $P $raw --lang auto --size 1920x1080 --fps 30 --brief $brief` with actual settings. Use the default Large v3 Turbo model for quality. Use --model base for a requested faster draft. Automatic language is the default when unspecified. Optional --reference FILE, --style NAME, --hook WORDS or --words JSON. Use --silent for imagery only. The copy, hash, proxy, waveform, transcript, cut suggestions, initial cut list and board are generated together. Read edit/transcript.json, edit/cuts.json, edit/suggestions.json and edit/storyboard.json. Run status to get the current revision before editing.
 3. Watch representative frames, especially joins, and check speech against the audio. Protect meaningful pauses and the hook. Confirm apparent false starts and repeated lines in context. Prefer the last complete take. Flag uncertain cuts. Do not invent lines. Correct text using corrections keyed by word ID. For time edits copy the complete clips array into a revisioned JSON patch and run `node $L edit $P $patch`. Each clip needs a unique id and start/end in source seconds. Keep the existing id when trimming. Use split at the start and end of a phrase to limit an insert or effect to precisely that phrase.
 
 ## Direct each shot

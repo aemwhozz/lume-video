@@ -2,3 +2,7 @@
 *.cmd text eol=crlf
 *.ttf binary
 typefaces/*.OFL.txt -text
+typefaces/world/*.OFL.txt -text -whitespace
+*.gif binary
+*.jpg binary
+*.png binary

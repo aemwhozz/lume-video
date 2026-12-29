@@ -1,3 +1,4 @@
+import {childEnv} from './privacy.mjs';
 import {spawnSync} from 'node:child_process';
 import {ff,check,video,input,media,sec} from './core.mjs';
 
@@ -42,7 +43,7 @@ export function gradeFilter(b){
 }
 export const isHDR=v=>['smpte2084','arib-std-b67'].includes(v?.color_transfer);
 export function report(args){
- const r=spawnSync(ff,['-hide_banner','-nostdin','-nostats','-loglevel','info',...args.map(String),'-f','null','-'],{windowsHide:true,encoding:'utf8',maxBuffer:32*1024*1024});
+ const r=spawnSync(ff,['-hide_banner','-nostdin','-nostats','-loglevel','info',...args.map(String),'-f','null','-'],{env:childEnv(),windowsHide:true,encoding:'utf8',maxBuffer:32*1024*1024});
  if(r.error)throw r.error;
  check(r.status===0,'Análise FFmpeg incompleta. '+r.stderr.slice(-540));
  return r.stderr;

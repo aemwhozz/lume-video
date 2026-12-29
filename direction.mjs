@@ -1,3 +1,4 @@
+import {lang} from './language.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {check,hash,digest,ff,run,video,input,mkdir,write,read} from './core.mjs';
@@ -45,6 +46,7 @@ export function resolveLayers(plan,scene,index,profile){
   Object.assign(layer,portrait?vertical:wide,targets?.[profile.id]);
   check(!Object.hasOwn(layer,'globalAt'),'globalAt é calculado pelo motor.');
   const l={box:full,start:0,end:scene.duration,motion:'none',fit:'contain',...layer};
+  if(l.kind==='text'&&(l.lang||scene.lang))l.lang=lang.locale(l.lang||scene.lang);
   const fail='Camada inválida em '+scene.id+' / '+(id+1);
   check(motion.validate(l)&&kinds.includes(l.kind)&&rectangle(l.box)&&[l.start,l.end].every(Number.isFinite)&&l.start>=0&&l.start<l.end&&l.end<=scene.duration,fail);
   check(['none','rise','push','pull','fade','wipe','slide'].includes(l.motion)&&['cover','contain'].includes(l.fit),fail);
@@ -52,7 +54,7 @@ export function resolveLayers(plan,scene,index,profile){
   for(const [key,min,max] of [['size',8,480],['weight',100,900],['radius',0,180],['alpha',0,1],['offset',0,86400],['speed',.05,6],['at',0,86400],['enter',0,10],['exit',0,10],['tracking',-12,50],['stroke',.25,12],['delay',0,120],['pulse',0,1]]){
    if(l[key]!==undefined)check(Number.isFinite(l[key])&&l[key]>=min&&l[key]<=max,fail);
   }
-  if(l.kind==='text')check(typeof l.text==='string'&&l.text.trim()&&l.text.length<=240&&['body','title','mono',undefined].includes(l.face)&&['left','right','center',undefined].includes(l.align),fail);
+  if(l.kind==='text')check(typeof l.text==='string'&&l.text.trim()&&l.text.length<=5760&&lang.length(l.text)<=240&&['body','title','mono',undefined].includes(l.face)&&['left','right','center',undefined].includes(l.align),fail);
   if(l.kind==='artwork')check(audiences.some(a=>a.id===l.art)&&/^#[0-9a-f]{6}$/i.test(l.secondary),fail);
   if(l.kind==='film')check(typeof l.file==='string'&&/\.(png|jpe?g|webp|mp4|mov|mkv|webm)$/i.test(l.file)&&Object.hasOwn(grades,l.grade||'original'),fail);
   if(l.kind==='mark')check(plan.logo,'A marca precisa de um ficheiro logo.');
@@ -86,7 +88,7 @@ export function directionPlan(plan,profile){
   for(const l of layers){
    if(l.kind==='text'){
     const settled=l.read?l.read[1]-l.read[0]:l.end-l.start-(l.exit||0)-Math.max(l.stagger||0,['wipe','fade','slide','rise'].includes(l.motion)?l.enter??.45:0);
-    const need=Math.max(.8,l.text.trim().split(/\s+/).length*.3);
+    const need=Math.max(.8,Math.max(l.text.trim().split(/\s+/).length*.3,lang.natural(l.text)?lang.units(l.text)/22:0));
     if(settled<need-.001)issues.push({id:scene.id,text:l.text,kind:'short-hold',seconds:+settled.toFixed(2),suggested:+need.toFixed(2)});
     if(l.bleed)issues.push({id:scene.id,kind:'text-outside-safe-layout'});
    }

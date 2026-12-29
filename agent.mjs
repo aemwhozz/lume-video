@@ -1,3 +1,5 @@
+import {lang} from './language.mjs';
+import {typography} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,nameOK,media,still,defaults,fonts,motions} from './core.mjs';
@@ -6,7 +8,7 @@ import {grades,numeric,voices} from './finish.mjs';
 
 import {boardCopy} from './copy.mjs';
 import {audiences} from './audiences.mjs';
-export const topics=['movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction-film'];
+export const topics=['moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction-film'];
 export function guide(topic){
  if(!topic)return {topics,usage:'lume guide hooks'};
  check(topics.includes(topic),'Tema desconhecido. Usa lume guide.');
@@ -26,18 +28,22 @@ export const contract={
  style:{...defaults,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
+  moments:'VIDEO_OR_COLLECTION [--asset ID] [--duration 4 --limit 3 | --query PHRASE] --json',clip:'VIDEO [--start SECONDS --end SECONDS | --from-frame FIRST --to-frame EXCLUSIVE] [--output FILE.mp4] --json',gif:'VIDEO [--start SECONDS --duration SECONDS] [--width 540 --fps 20 --output FILE.gif] --json',
+  direct:'[COLLECTION|PROJECT [FILE.json|-] --revision HASH] [--brief TEXT --target TARGET --duration SECONDS --subject-known] --json',template:'COLLECTION|PROJECT list|save|load [NAME] --scope project|brand --revision HASH --json',privacy:'--json',assistants:'[dot|duet|muse|other] --json',discovery:'--json',
+  timeline:'PROJECT_OR_SHOWCASE_REVIEW [--format resolve|premiere|finalcut|otio|all] [--handles 0..2] [--graphics] [--notes] [--dry-run] --json',relink:'TIMELINE_FOLDER --json',
+  start:'[PARENT] [--open]', inbox:'COLLECTION --json', listen:'COLLECTION MEDIA_ID [--lang TAG]', handoff:'COLLECTION [local|chat] [--agent dot|duet|muse|other] [--provider native|higgsfield|other] [--brief TEXT] [--speech]', assemble:'COLLECTION PLAN.json|- [--dry-run] --json',
   motion:'[DIRECTORY VIDEO --title TEXT --brand NAME [--music FILE --offset SEC --target DESTINATION]]',
-  studio:'DIRECTORY [--profile ID --variation 1|2|3 --target DESTINATION --treatment auto|iris|fold|blinds|calm|poster]',fonts:'',profiles:'[ID]',copy:'FILE|- [--profile ID]',
+  provider:'[native|higgsfield|other] [quote FILE --cli ABSOLUTE-PATH --allow-web --consent] --json',cues:'FILE [--fps 30 --duration 10 --start 0] --json',scene:'NEW-DIRECTORY [--music FILE --title TEXT]',studio:'DIRECTORY [--lang TAG --title TEXT --profile ID --variation 1|2|3 --target DESTINATION --treatment auto|iris|fold|blinds|calm|poster]',fonts:'[--title TEXT --lang BCP47 | --list-support]',profiles:'[ID]',copy:'FILE|- [--profile ID]',
   compare:'PROJECT FIRST.mp4 SECOND.mp4 [--brief TEXT]',showcase:'PROJECT --scan --url URL --brief TEXT [--reference STYLE.json] or PROJECT PLAN.json [--dry-run | --capture [--allow-web] [--allow-writes] | --preview | --render --approved REV] [--target PROFILE]',watch:'PROJECT FILE [--speech] [--start SEC --duration SEC] or PROJECT URL --allow-web [--limit 16 | --gemini --model NAME --paid]',
-  init:'PROJECT RAW [--profile ID --variation 1|2|3] --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',connect:'PROJECT [--write]',mcp:'PROJECT [--write]',status:'PROJECT',
+  init:'PROJECT RAW [--profile ID --variation 1|2|3] --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',connect:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',mcp:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',status:'PROJECT',
   rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''
- },topics,audiences:audiences.map(a=>a.id),approvals:['cut','board','final'],network:'Local by default. Explicit web capture, reference analysis, external avatar service, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
+ },topics,audiences:audiences.map(a=>a.id),approvals:['cut','board','final'],network:'Local by default. Explicit web capture, reference analysis, external avatar service, provider estimates, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
 };
 export function requireFields(obj,keys){
  check(obj&&typeof obj==='object'&&!Array.isArray(obj),'Esperado um objeto JSON.');
  for(const key of Object.keys(obj))check(keys.includes(key),'Campo desconhecido '+key);
 }
-const normal=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const normal=lang.search;
 const match=(b,q)=>b.id===q||b.words.some(w=>w.id===q)||!!normal(q)&&normal(b.line).includes(normal(q));
 function resolve(p,e,o){
  check(!!o.id!==!!o.anchor,'Usa id ou anchor.');
@@ -133,21 +139,21 @@ export function hooks(p){
   let phrase=[];
   const send=()=>{
    if(!phrase.length)return;
-   const text=phrase.map(w=>w.text).join(' '),a=phrase[0],z=phrase.at(-1);
+   const text=lang.words(phrase),a=phrase[0],z=phrase.at(-1);
    const cues=[];
-   if(/\?|^(como|porqu[eê]|sabias|what|why|how|did you)\b/i.test(text))cues.push('question');
-   if(/\d/.test(text))cues.push('number');
+   if(/[?？؟]|^(como|porqu[eê]|sabias|what|why|how|did you)\b/i.test(text))cues.push('question');
+   if(/\p{N}/u.test(text))cues.push('number');
    if(/\b(antes|depois|agora|mas|afinal|before|after|but|instead|until)\b/i.test(text))cues.push('contrast');
    if(/\b(olha|mostro|repara|vê|veja|watch|look|see|show)\b/i.test(text))cues.push('demonstration');
    if(!candidates.length)cues.push('original_opening');
    if(!cues.length)cues.push('statement');
-   candidates.push({id:b.id,fromWord:a.id,toWord:z.id,start:Math.max(b.start,a.start),end:Math.min(b.end,z.end),text,cues,contextRequired:phrase.some(w=>w.confidence!=null&&w.confidence<.7)||!/[.!?…]["”]?$/.test(text)});
+   candidates.push({id:b.id,fromWord:a.id,toWord:z.id,start:Math.max(b.start,a.start),end:Math.min(b.end,z.end),text,cues,contextRequired:phrase.some(w=>w.confidence!=null&&w.confidence<.7)||!lang.sentence(text)});
    phrase=[];
   };
   for(const w of b.words){
    if(phrase.length&&w.start-phrase.at(-1).end>.65)send();
    phrase.push(w);
-   if(/[.!?…]["”]?$/.test(w.text)||phrase.length>=18)send();
+   if(lang.sentence(w.text)||phrase.length>=18)send();
   }
   send();
  }
@@ -161,7 +167,7 @@ export function inspect(p,opt={}){
  const portion=results.slice(offset,offset+limit),s=state(p);
  const file=p.f('edit','request.txt');
  const allWords=opt.includeWords?p.words.filter(w=>!query||w.id===query||normal(w.text).includes(normal(query))):[];
- return {version:1,profile:p.cfg.profile||null,copy:boardCopy(all,p.cfg.profile),project:p.root,revision:p.edit.revision,...s,brief:fs.existsSync(file)?fs.readFileSync(file,'utf8').slice(0,10000):null,
+ return {version:1,typography:typography(p.edit.style,all.flatMap(b=>[b.title,b.label,b.line]),p.language),profile:p.cfg.profile||null,copy:boardCopy(all,p.cfg.profile),project:p.root,revision:p.edit.revision,...s,brief:fs.existsSync(file)?fs.readFileSync(file,'utf8').slice(0,10000):null,
   canvas:{width:p.cfg.width,height:p.cfg.height,fps:p.cfg.fps,target:p.cfg.target||null},original:{file:p.raw,seconds:p.cfg.duration,audio:p.cfg.sound},
   seconds:sec(all.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),beats:all.length,matches:results.length,nextOffset:offset+limit<results.length?offset+limit:null,
   shots:portion.map(b=>({...short(b),anchor:b.anchor,frames:b.frames,missing:b.missing,design:p.edit.designs[b.id]||{},still:p.f('cache',still(b)),...(opt.includeWords?{words:b.words}:{})})),

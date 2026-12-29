@@ -1,9 +1,9 @@
 // Runs in the isolated renderer. Only inert data and local raster frames cross the boundary.
-export async function stage({style,profile:p,logo,volume,live=false}){
+export async function stage({style,profile:p,logo,volume,live=false,locale='und',stacks={}}){
  const W=p.width,H=p.height,U=Math.min(W,H)/1080;
  const safe=[W*p.left/100,H*p.top/100,W*(100-p.left-p.right)/100,H*(100-p.top-p.bottom)/100];
  const canvas=live?document.getElementById('canvas'):document.createElement('canvas');canvas.width=W;canvas.height=H;
- const fx=window.lumeMotion;
+ const fx=window.lumeMotion,tx=window.lumeText;
  let stencil;
  let g=canvas.getContext('2d',{alpha:false}),images=new Map(),mark=new Image();
  if(logo){mark.src=logo;await mark.decode()}
@@ -24,28 +24,22 @@ export async function stage({style,profile:p,logo,volume,live=false}){
  }
  function text(l,[x,y,w,h],t,issues,elapsed){
   const face=l.face==='mono'?'Consolas':l.face==='body'?style.captionFont:style.titleFont;
-  const align=l.align||'left',anchor=align==='left'?x:align==='right'?x+w:x+w/2;
+  const language=tx.locale(l.lang||locale),flow=tx.direction(l.text),keep=tx.natural(l.text),leading=keep?1.32:1.075;
+  canvas.lang=language;g.direction=flow;
+  const align=l.align||(flow==='rtl'?'right':'left'),anchor=align==='left'?x:align==='right'?x+w:x+w/2;
   let size=(l.size||85)*U,rows;
   do{
-   g.font=(l.italic?'italic ':'')+(l.weight||400)+' '+size+'px "'+face+'",Arial,sans-serif';
-   g.letterSpacing=(l.tracking||0)*size/100+'px';rows=[];
-   for(const raw of l.text.split('\n')){
-    let row='';
-    for(const word of raw.split(/\s+/)){
-     const next=row?row+' '+word:word;
-     if(row&&!l.single&&g.measureText(next).width>w){rows.push(row);row=word}
-     else row=next;
-    }
-    rows.push(row);
-   }
-   if(rows.length*size*1.075<=h&&rows.every(row=>g.measureText(row).width<=w))break;
+   g.font=(l.italic?'italic ':'')+(l.weight||400)+' '+size+'px "'+face+'",'+(stacks[language]||stacks[locale]||'sans-serif');
+   g.letterSpacing=(keep?0:(l.tracking||0)*size/100)+'px';
+   rows=l.text.split('\n').flatMap(raw=>tx.lines(raw,language,w,part=>g.measureText(part).width,l.single));
+   if(rows.length*size*leading<=h&&rows.every(row=>g.measureText(row).width<=w))break;
    size-=1;
   }while(size>6);
   if(size<24*U)issues.push({kind:'small-type',text:l.text,px:Math.floor(size)});
   g.textAlign=align;g.textBaseline='middle';g.fillStyle=col(l.color||'ink');
   if(l.back){g.fillStyle=col(l.back);g.fill(path([x-7,y,w+14,h],l.radius??8));g.fillStyle=col(l.color||'ink')}
   for(const [i,row] of rows.entries()){
-   const by=y+h*.5+(i-(rows.length-1)*.5)*size*1.066;
+   const by=y+h*.5+(i-(rows.length-1)*.5)*size*leading;
    const metrics=g.measureText(row);
    const baseline=by+(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2;
    const [from,to]=l.read||[l.stagger||0,l.end-l.start-(l.exit||0)];
@@ -61,7 +55,7 @@ export async function stage({style,profile:p,logo,volume,live=false}){
    if(l.stagger&&elapsed<l.stagger)fx.glyphs(g,l,row,anchor,baseline,align,elapsed,size);
    else g.fillText(row,anchor,baseline);
    if(l.caret&&i===rows.length-1&&Math.cos(t*7)>.12){
-    const xx=Math.min(x+w-2,anchor+metrics.actualBoundingBoxRight+size*.08);
+    const xx=flow==='rtl'?Math.max(x+2,anchor-metrics.actualBoundingBoxLeft-size*.08):Math.min(x+w-2,anchor+metrics.actualBoundingBoxRight+size*.08);
     line(xx,by-size*.45,xx,by+size*.45,style.accent,Math.max(2,size*.033));
    }
   }

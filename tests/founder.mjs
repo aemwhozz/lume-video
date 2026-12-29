@@ -74,7 +74,7 @@ try{
   const project=path.join(root,'test-project');
   fs.cpSync(process.argv[2],project,{recursive:true});
   fs.copyFileSync(clip,path.join(project,'references','sample.mp4'));
-  const dispatch=bridge(project);
+  const dispatch=bridge(project,false,{shareMedia:true});
   await dispatch({jsonrpc:'2.0',id:1,method:'initialize'});
   await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
   const result=await dispatch({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'lume_watch',arguments:{asset:'sample.mp4'}}});

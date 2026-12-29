@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lume-video",
+  "version": "0.1.0",
+  "description": "Plan video edits from footage, timed speech, images and music for the Lume Video editor.",
+  "repository": "https://github.com/aemwhozz/lume-video",
+  "keywords": [
+    "video editing",
+    "storyboard",
+    "captions",
+    "reels",
+    "product demo",
+    "video editor"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Lume Video",
+        "shortDescription": "Plan cuts from your footage",
+        "longDescription": "Plan an interview edit, a social video or a product walkthrough using the clips and timing information you choose to share. Lume Video suggests a shot order, asks about missing decisions and prepares a JSON plan for the local editor. You review the cuts and storyboard before animation. This plugin provides planning instructions. Rendering and editable timeline exports require a compatible Lume installation on a computer you control.",
+        "category": "Creativity",
+        "capabilities": [],
+        "defaultPrompt": [
+          "Plan a 20-second vertical edit from my interview and photos, keeping the voice continuous.",
+          "Turn my Lume handoff into a shot list and a JSON plan for review.",
+          "Help me choose a workflow for an app demo that I can finish in DaVinci Resolve."
+        ],
+        "logo": "./assets/lume.png",
+        "composerIcon": "./assets/lume.png"
+      },
+      "review": {
+        "prompts": [
+          "Plan a 20-second vertical edit from my interview and photos, keeping the voice continuous.",
+          "Turn my Lume handoff into a shot list and a JSON plan for review.",
+          "Help me choose a workflow for an app demo that I can finish in DaVinci Resolve."
+        ]
+      },
+      "publication": {
+        "release_notes": "First version of the Lume Video planning skill. Supports chat handoffs, shot lists and structured plans with timed audio and captions."
+      }
+    }
+  }
+}

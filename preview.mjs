@@ -11,7 +11,7 @@ export async function measure(page,p,beat,layout,still=false){
  await page.setViewportSize({width:x.w,height:x.h});
  const html=composition(x).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
  await page.setContent(html);
- const issues=await page.evaluate(async({L,motion,r})=>{
+ const issues=await page.evaluate (async({L,motion,r})=>{
   await document.fonts.ready;
   const scene=document.querySelector('#scene'),w=scene.clientWidth,h=scene.clientHeight;
   const items=[...scene.querySelectorAll('.title,.rule,.label,.logo,.cap span')];
@@ -44,6 +44,7 @@ export async function measure(page,p,beat,layout,still=false){
   },{base:jpeg.toString('base64'),L:layout});
   await page.screenshot({path:still,type:'jpeg',quality:88});
  }
+ if(x.report.review)issues.push('tipografia · '+[...x.report.unavailable,...x.report.missing].join(' '));
  return issues;
 }
 export async function reviewLayouts(p,plans){

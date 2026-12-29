@@ -1,0 +1,20 @@
+# Lume Video
+
+> A local video editor, command line and agent skill for turning recordings, photos, screen captures and audio into a reviewable cut. The user controls the media and approves the cut, storyboard and final video.
+
+## Getting started
+
+- [Project and setup](https://github.com/aemwhozz/lume-video#readme)
+- [Releases](https://github.com/aemwhozz/lume-video/releases)
+- [Agent skill](https://github.com/aemwhozz/lume-video/blob/main/lume-video/SKILL.md)
+- [Assistant access](https://github.com/aemwhozz/lume-video/blob/main/lume-video/references/assistants.md)
+- [Creative direction, sound and 3D studies](https://github.com/aemwhozz/lume-video/blob/main/lume-video/references/creative.md)
+- [Mixed footage and web chat](https://github.com/aemwhozz/lume-video/blob/main/lume-video/references/inbox.md)
+- [Clips, GIFs and highlights](https://github.com/aemwhozz/lume-video/blob/main/lume-video/references/moments.md)
+- [Film gallery](https://github.com/aemwhozz/lume-video/blob/main/docs/GALLERY.md)
+- [Product demos](https://github.com/aemwhozz/lume-video/blob/main/lume-video/references/showcase.md)
+- [Editable timelines](https://github.com/aemwhozz/lume-video/blob/main/lume-video/references/timeline.md)
+
+## Scope
+
+Check installed commands with `lume capabilities --json`. Builds with `lume discovery --json` support project-free discovery. A hosted planning skill can propose an edit. Rendering requires a compatible local installation and authorized access to the selected media. The web chat workflow lets a user validate a plan without granting the assistant local filesystem access.

@@ -1,3 +1,5 @@
+import {scoped,childEnv,inputPolicy} from './privacy.mjs';
+import {lang,speechCode} from './language.mjs';
 import fs from 'node:fs';
 import {validMix,numeric,bounded,grades} from './finish.mjs';
 import path from 'node:path';
@@ -15,7 +17,9 @@ export const py=path.join(rt,'venv',windows?'Scripts/python.exe':'bin/python');
 export const hf=path.join(rt,'node_modules','hyperframes','bin','hyperframes.mjs');
 export const gsap=path.join(rt,'node_modules','gsap','dist','gsap.min.js');
 export const chrome=process.env.LUME_CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',path.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'),'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p));
-export const playwright=()=>createRequire(path.join(rt,'package.json'))('playwright').chromium;
+export const playwright=()=>({
+ launch:options=>createRequire(path.join(rt,'package.json'))('playwright').chromium.launch({...options,env:childEnv(),chromiumSandbox:true})
+});
 export const read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
 export function check(condition,message){if(!condition)throw Error(message)}
 export const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -24,14 +28,14 @@ export function digest(file){
  try {let n; while((n=fs.readSync(fd,buffer,0,buffer.length,null)))h.update(buffer.subarray(0,n));return h.digest('hex')}
  finally{fs.closeSync(fd)}
 }
-export const mkdir=d=>fs.mkdirSync(d,{recursive:true});
+export const mkdir=d=>fs.mkdirSync(d,{recursive:true,mode:0o700});
 export function write(f,x){
  mkdir(path.dirname(f));const tmp=f+'.'+randomUUID()+'.tmp';
- fs.writeFileSync(tmp,typeof x==='string'?x:JSON.stringify(x,null,2)+'\n',{flag:'wx'});
+ fs.writeFileSync(tmp,typeof x==='string'?x:JSON.stringify(x,null,2)+'\n',{flag:'wx',mode:0o600});
  fs.renameSync(tmp,f);
 }
 export function run(bin,args,cwd,raw=false){
- const env={...process.env,PATH:path.join(rt,'bin')+path.delimiter+process.env.PATH,
+ const env={...childEnv(),PATH:path.join(rt,'bin')+path.delimiter+process.env.PATH,
     HF_HUB_OFFLINE:'1',DO_NOT_TRACK:'1',HYPERFRAMES_NO_TELEMETRY:'1',HYPERFRAMES_NO_UPDATE_CHECK:'1',
     HYPERFRAMES_BROWSER_PATH:chrome,...(windows?{HYPERFRAMES_FFMPEG_PATH:ff}:{}),NO_COLOR:'1'};
  const res=spawnSync(bin,args.map(String),{cwd,env,windowsHide:true,maxBuffer:512*1024*1024,encoding:raw?null:'utf8'});
@@ -40,8 +44,8 @@ export function run(bin,args,cwd,raw=false){
  return res.stdout;
 }
 export const video=(args,cwd,raw)=>run(ff,['-nostdin','-hide_banner','-loglevel','error','-y',...args],cwd,raw);
-export const input=f=>['-protocol_whitelist','file,pipe','-i',f];
-export function media(f){return JSON.parse(run(probe,['-v','error','-protocol_whitelist','file,pipe','-show_streams','-show_format','-of','json',f]))}
+export const input=f=>[...inputPolicy,'-i',f];
+export function media(f){return JSON.parse(run(probe,['-v','error',...inputPolicy,'-show_streams','-show_format','-of','json',f]))}
 export const sec=x=>Math.round(x*1000)/1000;
 export const mid=w=>(w.start+w.end)/2;
 export const selected=(c,w)=>mid(w)>=c.start && mid(w)<c.end;
@@ -51,8 +55,8 @@ export function styleFile(n){check(nameOK(n),'Nome de estilo inválido');return 
 export const defaults={ink:'#f2f0eb',accent:'#b7b6b2',paper:'#121212',titleFont:'Georgia',captionFont:'Segoe UI',motion:'subir',captions:true};
 export const motions=['subir','deslizar','dissolver','fixo'];
 import {boardCopy,requireCopy} from './copy.mjs';
-import {library} from './type.mjs';
-export const fonts=[...library.map(f=>f.family),'Georgia','Segoe UI','Consolas','Arial','Bahnschrift','Constantia','Verdana','Tahoma','Times New Roman','Baskerville Old Face'];
+import {library,world} from './type.mjs';
+export const fonts=[...library.map(f=>f.family),...world.map(f=>f.family),'Georgia','Segoe UI','Consolas','Arial','Bahnschrift','Constantia','Verdana','Tahoma','Times New Roman','Baskerville Old Face'];
 export function validStyle(s){
  for(const k of ['ink','accent','paper'])check(/^#[0-9a-f]{6}$/i.test(s[k]),'Cor inválida');
  check(fonts.includes(s.titleFont)&&fonts.includes(s.captionFont)&&motions.includes(s.motion)&&typeof s.captions==='boolean','Tipografia ou movimento inválido');
@@ -60,7 +64,7 @@ export function validStyle(s){
 }
 export function asset(root,base,file){
  check(nameOK(file)&&/\.(png|jpg|jpeg|webp|mp4|mov|mkv|webm|m4v)$/i.test(file),'Ficheiro de vídeo ou imagem inválido');
- const dir=path.join(root,base), f=path.join(dir,file);
+ const f=scoped(root,base,file);
  if(fs.existsSync(f))check(fs.realpathSync(f)===path.join(fs.realpathSync(root),base,file),'Ligação externa rejeitada');
  return f;
 }
@@ -76,15 +80,15 @@ export function normalizeWords(list,duration,wave){
    let l=a,r=b;while(l<b && wave[l]<.015)l++;while(r>l&&wave[r-1]<.015)r--;
    if(r-l>=3){if(l-a>9)start=sec(l/50-.04);if(b-r>9)end=sec(r/50+.06)}
   }
-  return {id:'w'+String(i+1).padStart(5,'0'),text,start,end,confidence:sec(w.probability??w.confidence??1)};
+  return {id:'w'+String(i+1).padStart(5,'0'),text,start,end,...(typeof w.spaceBefore==='boolean'?{spaceBefore:w.spaceBefore}:{}),confidence:sec(w.probability??w.confidence??1)};
  });
 }
-const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,'');
 export function suggest(words,duration,wave,hook=''){
  const groups=[],issues=[];let cur=[];
  for(const w of words){
   const p=cur.at(-1);
-  if(p && (w.start-p.end>.42 || (/[.!?…]$/.test(p.text)&&cur.length>=2) || w.end-cur[0].start>7 ||cur.length>=19)){
+  if(p && (w.start-p.end>.42 || (lang.sentence(p.text)&&cur.length>=2) || w.end-cur[0].start>7 ||cur.length>=19)){
    groups.push(cur);cur=[];
   }
   cur.push(w);
@@ -95,7 +99,7 @@ export function suggest(words,duration,wave,hook=''){
   const clips=[]; for(let t=0;t<duration;t+=7)clips.push({id:'v'+clips.length,start:t,end:Math.min(duration,t+7)});
   return {clips,issues:[{at:0,label:'Sem fala reconhecida. Confirmar planos manualmente.'}]};
  }
- const keys=groups.map(g=>g.map(w=>norm(w.text)).join(' '));
+ const keys=groups.map(g=>lang.words(g.map(w=>({...w,text:norm(w.text)}))));
  const hookNorm=hook.toLowerCase().split(/\s+/).map(norm).join(' ').trim();
  const hookIndex=hookNorm?keys.findIndex(k=>k.includes(hookNorm)):0;
  if(hookNorm&&hookIndex<0)issues.push({at:0,label:'Abertura indicada não encontrada. Verificar.'});
@@ -105,7 +109,7 @@ export function suggest(words,duration,wave,hook=''){
   const before=prev?first.start-prev.end:first.start,after=next?next.start-last.end:duration-last.end;
   const later=keys.slice(i+1,i+4);
   const dup=g.length>=3 && later.includes(keys[i]);
-  const restart=g.length>=2&&keys[i+1]?.startsWith(keys[i]+' ')&&!/[.!?]$/.test(last.text);
+  const restart=g.length>=2&&keys[i+1]?.startsWith(keys[i]+' ')&&!lang.sentence(last.text);
   if((dup||restart)&&i!==Math.max(0,hookIndex)){
    issues.push({at:first.start,label:dup?'Repetição retirada. Confirmar a última toma.':'Possível falso arranque retirado. Rever.'});continue;
   }
@@ -122,7 +126,7 @@ export function suggest(words,duration,wave,hook=''){
  return {clips,issues};
 }
 export function paths(root){
- root=path.resolve(root); const f=(...parts)=>path.join(root,...parts);
+ root=path.resolve(root); const f=(...parts)=>scoped(root,...parts);
  return {root,f,editPath:f('edit','cuts.json'),cfg:f('project.json'),board:f('edit','storyboard.json'),trans:f('edit','transcript.json'),wave:f('edit','waveform.json')};
 }
 function inside(p){
@@ -133,10 +137,11 @@ function inside(p){
 export function open(root){
  const p=paths(root);inside(p);const cfg=read(p.cfg);
  check(cfg.lume===1&&/^source\.(mp4|mov|webm|mkv|m4v)$/i.test(cfg.source),'Projeto inválido');
- const raw=asset(p.root,'raw',cfg.source),words=read(p.trans).words,edit=read(p.editPath);
- const result={...p,cfg,raw,words,edit};validate(edit,result);return result;
+ const raw=asset(p.root,'raw',cfg.source),transcript=read(p.trans),words=transcript.words,edit=read(p.editPath);
+ const result={...p,cfg,raw,words,edit,language:cfg.lang&&cfg.lang!=='auto'?cfg.lang:transcript.language||'und'};validate(edit,result);return result;
 }
 export function init(root,file,opt){
+ const locale=opt.lang&&opt.lang!=='auto'?lang.locale(opt.lang):'auto';
  const p=paths(root),src=path.resolve(file),ext=path.extname(src).toLowerCase();
  check(/^\.(mp4|mov|mkv|m4v|webm)$/.test(ext),'Formato inválido');
  check(!fs.existsSync(p.root)||!fs.readdirSync(p.root).length,'Escolhe uma pasta nova ou vazia. Projeto existente preservado.');
@@ -158,7 +163,7 @@ export function init(root,file,opt){
  }
  const model=opt.model||(fs.existsSync(path.join(rt,'turbo','model.bin'))&&fs.statSync(path.join(rt,'turbo','model.bin')).size===1617884929?'turbo':'base');
  check(['base','turbo'].includes(model),'Escolhe base ou turbo');
- const cfg={lume:1,...(opt.profile?{profile:opt.profile}:{}),...(opt.target?{target:opt.target}:{}),name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:opt.lang||'auto',model};
+ const cfg={lume:1,...(opt.profile?{profile:opt.profile}:{}),...(opt.target?{target:opt.target}:{}),name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:locale,model};
  write(p.cfg,cfg);write(p.f('.gitignore'),'/raw/\n/references/\n/B-roll/\n/cache/\n/history/\n/exports/\n/edit/\n/project.json\n');
  const wave=[];
  if(sound){
@@ -166,7 +171,7 @@ export function init(root,file,opt){
   for(let i=0;i<pcm.length;i+=320){let peak=0;for(let j=i;j<Math.min(i+320,pcm.length);j+=2)peak=Math.max(peak,Math.abs(pcm.readInt16LE(j)));wave.push(sec(peak/32768))}
  }
  write(p.wave,wave);
- const transcript=opt.words?read(opt.words):(!sound||opt.silent)?{words:[],language:'und'}:JSON.parse(run(py,[path.join(app,'transcribe.py'),path.join(rt,model==='turbo'?'turbo':'model'),raw,cfg.lang]));
+ const transcript=opt.words?read(opt.words):(!sound||opt.silent)?{words:[],language:'und'}:JSON.parse(run(py,[path.join(app,'transcribe.py'),path.join(rt,model==='turbo'?'turbo':'model'),raw,speechCode(cfg.lang)]));
  const words=normalizeWords(transcript.words??transcript,duration,opt.words?null:wave);
  write(p.trans,{language:transcript.language||cfg.lang,method:opt.words?'import':(!sound||opt.silent)?'none':'faster-whisper',words});
  const s=suggest(words,duration,wave,opt.hook);
@@ -178,7 +183,7 @@ export function init(root,file,opt){
 export function board(p,e=p.edit){
  let frame=0;const {fps}=p.cfg;
  return e.clips.map(c=>{
-  const words=inClip(c,p.words).map(w=>({...w,text:e.corrections?.[w.id]??w.text})),line=words.map(w=>w.text).join(' ');
+  const words=inClip(c,p.words).map(w=>({...w,text:e.corrections?.[w.id]??w.text})),line=lang.words(words);
   const d=e.designs[c.id]||{},file=d.asset||'';
   const filePath=file?asset(p.root,'B-roll',file):null,missing=!!file&&!fs.existsSync(filePath);
   const frames=Math.max(1,Math.round((c.end-c.start)*fps));
@@ -235,7 +240,7 @@ export function validate(e,p){
    check(['title','label','asset','motion','visual','tint','captions','effect','offset'].includes(k),'Opção desconhecida '+k);
    if(k==='offset'){check(Number.isFinite(v)&&v>=0&&v<86400,'Posição inválida');continue}
    if(k==='effect')check(['natural','aproximar','afastar','contraste','mono'].includes(v),'Efeito inválido');
-   check(k==='captions'?typeof v==='boolean':typeof v==='string'&&v.length<=({label:40,title:68,visual:350}[k]||100),'Campo inválido '+k);
+   check(k==='captions'?typeof v==='boolean':typeof v==='string'&&v.length<=8400&&(['label','title','visual'].includes(k)?lang.length(v)<={label:40,title:68,visual:350}[k]:v.length<=100),'Campo inválido '+k);
   }
   if(d.motion)check(motions.includes(d.motion),'Movimento inválido');
   if(d.tint)check(/^#[0-9a-f]{6}$/i.test(d.tint),'Cor inválida');

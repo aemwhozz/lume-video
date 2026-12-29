@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {privacyInfo,privateDefaults} from './privacy.mjs';
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {home,mkdir,windows} from './core.mjs';
@@ -22,23 +23,48 @@ import {social} from './social.mjs';
 import {audience,audiences,look} from './audiences.mjs';
 import {draftMotion,motionInfo} from './orbit.mjs';
 import {studio} from './studio.mjs';
-import {catalog} from './type.mjs';
+import {desk} from './desk.mjs';
+import {excerpt,moments} from './excerpt.mjs';
+import {providerPlan,quote} from './provider.mjs';
+import {cues,scene} from './scene.mjs';
+import {colors,choices,creativePlan,directionState,setDirection,template,templates} from './creative.mjs';
+import {assistants,discovery} from './assistants.mjs';
+import {timeline,relink} from './timeline.mjs';
+import {inventory,handoff,listen,assemble,parsePlan} from './inbox.mjs';
+import {catalog,typography,supportCatalog} from './type.mjs';
 import {checkCopy} from './copy.mjs';
+privateDefaults();
 const options=Object.fromEntries(['title','brand','music','treatment','profile','variation','lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
 options.model={type:'string'};options.version={type:'boolean'};
-for(const k of ['target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url'])options[k]={type:'string'};
-for(const k of ['dry-run','include-words','json','write','capture','preview','render','allow-web','allow-writes','scan','speech','gemini'])options[k]={type:'boolean'};
+for(const k of ['end','from-frame','to-frame','width','output','cli','scope','provider','agent','format','handles','target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url'])options[k]={type:'string'};
+for(const k of ['subject-known','dry-run','include-words','json','write','capture','preview','render','share-text','share-media','allow-web','allow-writes','scan','speech','gemini'])options[k]={type:'boolean'};
 const payload=file=>file==='-'?JSON.parse(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,'')):read(file);
-for(const k of ['open','silent','consent','paid','help','master'])options[k]={type:'boolean'};
+for(const k of ['notes','graphics','open','list-support','silent','consent','paid','help','master'])options[k]={type:'boolean'};
 async function main(){
  const {positionals:[cmd,root,a,b],values:opt}=parseArgs({options,allowPositionals:true});
  const rev=Number(opt.revision);
- if(opt['dry-run'])check(['edit','plan','apply','social','showcase'].includes(cmd),'Este comando não admite --dry-run. Nenhuma alteração aplicada.');
+ if(opt['dry-run'])check(['edit','plan','apply','social','showcase','assemble','timeline'].includes(cmd),'Este comando não admite --dry-run. Nenhuma alteração aplicada.');
  if(opt.write)check(['mcp','connect'].includes(cmd),'--write só é válido em mcp e connect.');
+ if(opt['share-text']||opt['share-media'])check(root&&['connect','mcp'].includes(cmd),'A partilha exige uma ligação MCP a um projeto ou coleção.');
+ if(cmd==='privacy')return privacyInfo();
  if(cmd==='capabilities')return contract;
  if(cmd==='profiles')return root?audience(root):audiences;
- if(cmd==='fonts')return catalog();
+ if(cmd==='fonts'){
+  if(opt['list-support'])return supportCatalog();
+  if(opt.title!==undefined||root){
+   const text=opt.title??(root==='-'?fs.readFileSync(0,'utf8'):fs.readFileSync(root,'utf8'));
+   return typography(opt.profile?look(opt.profile,opt.variation):{},[text],opt.lang);
+  }
+  return catalog();
+ }
  if(cmd==='motion')return root?draftMotion(root,a,opt):motionInfo();
+ if(cmd==='provider'){
+  if(root==='higgsfield'&&a==='quote'&&b)return quote(payload(b),opt);
+  check(!a&&!opt.paid&&!opt.submit,'Usa lume provider higgsfield ou lume provider higgsfield quote PEDIDO. Sem geração automática.');
+  return providerPlan(root);
+ }
+ if(cmd==='cues')return cues(root,opt);
+ if(cmd==='scene')return scene(root,opt);
  if(cmd==='studio')return studio(root,opt);
  if(cmd==='copy'){
   const data=payload(root);
@@ -52,7 +78,7 @@ async function main(){
  if(cmd==='guide')return guide(root);
  const release=read(path.join(app,'release.json'));
  const marker=path.join(home,'.lume-install');
- if(cmd==='version'||opt.version)return {version:release.version,app,source:fs.existsSync(marker)?read(marker).source:app};
+ if(cmd==='version'||opt.version)return {version:release.version,build:release.build,app,source:fs.existsSync(marker)?read(marker).source:app};
  if(!cmd||cmd==='help'||opt.help)return fs.readFileSync(path.join(app,'GUIA.md'),'utf8');
  const feedback=path.join(home,'ideas');
  if(cmd==='ideas')return fs.existsSync(feedback)?fs.readdirSync(feedback).filter(f=>/^[a-f0-9-]{36}\.json$/.test(f)).map(f=>read(path.join(feedback,f))).sort((a,b)=>a.date.localeCompare(b.date)):[];
@@ -71,8 +97,46 @@ async function main(){
   const browser=await playwright().launch({executablePath:chrome});const version=browser.version();await browser.close();
   return {ready,version:release.version,rt,python,chrome:version,ffmpeg:run(ff,['-version']).split('\n')[0].trim(),packages:pkgs,turbo:fs.existsSync(path.join(rt,'turbo/model.bin'))};
  }
+ if(cmd==='direct'){
+  const options={brief:opt.brief,target:opt.target,subjectKnown:!!opt['subject-known'],seconds:opt.duration===undefined?undefined:Number(opt.duration)};
+  const direction=a?payload(a):root?directionState(root).direction:{};
+  const plan=creativePlan({...options,direction});
+  const state=!root?{choices,colors}:a?setDirection(root,direction,opt.revision):directionState(root);
+  return {...state,plan};
+ }
+ if(cmd==='template'){
+  check(root,'Indica uma coleção ou montagem.');
+  if(a==='list')return templates(root);
+  const result=template(root,a,opt.scope,b,{revision:opt.revision});
+  return a==='load'?setDirection(root,result,opt.revision):result;
+ }
+ if(cmd==='assistants')return assistants(root);
+ if(cmd==='discovery')return discovery();
  if(cmd==='formats')return profiles();
+ if(cmd==='start'){desk(root,opt);return}
+ if(cmd==='inbox'){check(root,'Indica o projeto.');return inventory(root)}
+ if(cmd==='listen'){check(root&&a,'Usa lume listen PASTA ID');return listen(root,a,opt.lang)}
+ if(cmd==='handoff'){check(root,'Indica o projeto.');return handoff(root,{mode:a||'chat',agent:opt.agent,provider:opt.provider,brief:opt.brief,target:opt.target,speech:!!opt.speech})}
+ if(cmd==='assemble'){
+  check(root&&a,'Usa lume assemble PASTA plano.json ou -');
+  const data=parsePlan(fs.readFileSync(a==='-'?0:a,'utf8'));
+  return assemble(root,data,!!opt['dry-run']);
+ }
+ if(cmd==='mcp'||cmd==='connect'){
+  check(root||!opt.write,'Escolhe um projeto ou uma coleção para ativar escrita.');
+  const dir=root?path.resolve(root):undefined;
+  if(cmd==='mcp')return stdio(dir,!!opt.write,{shareText:!!opt['share-text'],shareMedia:!!opt['share-media']});
+  return {mcpServers:{'lume-video':{command:process.execPath,args:[path.join(app,'lume.mjs'),'mcp',...(dir?[dir]:[]),...['share-text','share-media','write'].filter(k=>opt[k]).map(k=>'--'+k)]}}};
+ }
  check(root,'Indica a pasta do vídeo');
+ if(['clip','gif','moments'].includes(cmd)){
+  check(!a&&!b,'Usa --output para definir o ficheiro de destino.');
+  if(cmd==='moments')return moments(root,opt);
+  check(!opt.query,'Procura a frase primeiro com lume moments e confirma os tempos.');
+  return excerpt(root,{...opt,format:cmd==='gif'?'gif':'mp4'});
+ }
+ if(cmd==='timeline')return timeline(root,opt);
+ if(cmd==='relink')return relink(root);
  if(cmd==='compare')return compare(root,a,b,opt);
  if(cmd==='watch')return watch(root,a,opt);
  if(cmd==='showcase'&&opt.scan)return discover(root,opt);
@@ -101,8 +165,6 @@ async function main(){
   case 'audit':return audit(p,opt.stage);
   case 'frame':return frame(p,opt);
   case 'hooks':return hooks(p);
-  case 'connect':return {mcpServers:{'lume-video':{command:process.execPath,args:[path.join(app,'lume.mjs'),'mcp',p.root,...opt.write?['--write']:[]]}}};
-  case 'mcp':return stdio(p.root,!!opt.write);
   case 'serve':return serve(p,opt);
   case 'rough':return render(p,'rough');
   case 'approve':next=approve(p,a,rev);break;

@@ -58,11 +58,11 @@ export function render(p,engine='hyperframes',master=false,layout=null){
  }
  const beats=board(p).map(b=>layout||main?{...b,...(layout||main.layout).shots[b.id]}:b),fps=p.cfg.fps;
  if(layout){const {shots,...common}=layout;p.cfg.layout=common}
- const version=hash([master,...['core.mjs','typefaces/manifest.json','type.mjs','finish.mjs','render.mjs','motion.mjs','layouts.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
+ const version=hash([master,...['core.mjs','language.mjs','typefaces/world.json','typefaces/coverage.json','typefaces/manifest.json','type.mjs','finish.mjs','render.mjs','motion.mjs','layouts.mjs','lume-scene.jsx','package-lock.json'].map(f=>digest(path.join(app,f)))]);
  const keys=[],report=[],subs=[];
  for(const b of beats){
   const {at,frame,...independent}=b;
-  const key=hash([version,engine,p.cfg,rough?[b.start,b.end,b.frames]:[independent,p.edit.style,p.edit.brand,b.asset&&digest(asset(p.root,'B-roll',b.asset))]]).slice(0,24);
+  const key=hash([version,engine,p.cfg,p.language,rough?[b.start,b.end,b.frames]:[independent,p.edit.style,p.edit.brand,b.asset&&digest(asset(p.root,'B-roll',b.asset))]]).slice(0,24);
   keys.push(key);const dir=p.f('cache',key);mkdir(dir);
   const reused=cached(dir,master);const proof=reused||shot(p,b,dir,engine,master);
   const drift=(proof.frames/fps-proof.samples/48000)*1000;

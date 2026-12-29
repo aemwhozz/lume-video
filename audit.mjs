@@ -1,3 +1,4 @@
+import {lang} from './language.mjs';
 import fs from 'node:fs';
 import {asset,read,board,gates,media,digest,hash,check,sec,video,input} from './core.mjs';
 import {report,meter,isHDR} from './finish.mjs';
@@ -73,13 +74,13 @@ export function audit(p,stage='source'){
   if(p.words.some(w=>[b.start,b.end].some(t=>t>w.start+.04&&t<w.end-.04)))add('WORD_BOUNDARY',sec(b.at),b.id);
   if(stage==='review'&&!b.captions)continue;
   for(const c of phrases(b,p.cfg.fps)){
-   const cps=sec([...c.text].length*1000/(c.endMs-c.startMs));
+   const cps=sec(lang.length(c.text)*1000/(c.endMs-c.startMs));
    const at=sec(b.at+c.startMs/1000);
    captions.push(cps);
    if(cps>22||c.endMs-c.startMs<300)add('FAST_CAPTION',at,{beat:b.id,cps,text:c.text});
   }
  }
  return {revision:p.edit.revision,stage,file,seconds,video:{width,height,luma,codec:v.codec_name,fps:v.avg_frame_rate,transfer:v.color_transfer||'unknown',space:v.color_space||'unknown',hdr:isHDR(v)},driftMs,audio,
-  opening:opening.filter(w=>w.start<3).map(w=>w.text).join(' '),captions:{count:captions.length,maxCps:captions.reduce((n,x)=>Math.max(n,x),0)},warnings,limit:300,
+  opening:lang.words(opening.filter(w=>w.start<3)),captions:{count:captions.length,maxCps:captions.reduce((n,x)=>Math.max(n,x),0)},warnings,limit:300,
   note:'Os avisos são pistas para revisão. Confirma imagem, voz, pausas, cor e sincronismo labial no vídeo.'};
 }

@@ -84,6 +84,14 @@ export function kinetics(){
   g.restore();
  }
  function glyphs(g,l,row,anchor,baseline,align,elapsed,size){
+  if(globalThis.lumeText?.natural(row)){
+   // Keep a shaped run intact throughout a reveal, including mixed bidi text.
+   const k=ease(elapsed/l.stagger,'sine'),m=g.measureText(row);
+   const left=anchor-m.actualBoundingBoxLeft-size*.03,right=anchor+m.actualBoundingBoxRight+size*.03;
+   const width=(right-left)*k;
+   g.save();g.beginPath();g.rect(g.direction==='rtl'?right-width:left,baseline-size*2,width,size*4);
+   g.clip();g.fillText(row,anchor,baseline);g.restore();return;
+  }
   const words=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(row)].map(x=>x.segment):Array.from(row);
   const total=g.measureText(row).width;
   let walked='',left=anchor-(align==='center'?total/2:align==='right'?total:0);

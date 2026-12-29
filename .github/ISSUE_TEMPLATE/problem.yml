@@ -1,0 +1,26 @@
+name: Report a problem
+description: Reproduce an editing or installation issue with a small safe example.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "For security concerns follow [SECURITY.md](https://github.com/aemwhozz/lume-video/blob/main/SECURITY.md). Remove private paths and session URLs."
+  - type: input
+    id: build
+    attributes:
+      label: Lume version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use fictional media or synthetic inputs. For timing issues include source rate and frame numbers.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

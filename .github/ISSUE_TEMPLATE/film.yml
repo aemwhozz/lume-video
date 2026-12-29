@@ -1,0 +1,25 @@
+name: Share a film or technique
+description: Show a cut and explain a creative decision.
+title: "[Showcase] "
+body:
+  - type: textarea
+    id: film
+    attributes:
+      label: The film
+      description: Share a short public preview or a link. Mention the format and the intended audience.
+    validations:
+      required: true
+  - type: textarea
+    id: recipe
+    attributes:
+      label: How to reproduce the effect
+      description: Include the brief, the tools you used and one decision another editor could try.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Before posting
+      options:
+        - label: I can share this material publicly and have checked it for private information.
+          required: true

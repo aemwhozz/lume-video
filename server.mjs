@@ -1,5 +1,7 @@
+import {localHeaders,childEnv,requestAllowed,publicError} from './privacy.mjs';
 import http from 'node:http';
-import {typeCSS,typeFile} from './type.mjs';
+import {languageKit} from './language.mjs';
+import {typeCSS,typeFile,typography,stack} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomBytes} from 'node:crypto';
@@ -12,9 +14,13 @@ import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
 import {profiles,resolveTargets,framing,design,saveDesign} from './layouts.mjs';
 
-function stream(req,res,f){
- const size=fs.statSync(f).size,ext=path.extname(f);
- const type={'.mp4':'video/mp4','.jpg':'image/jpeg','.png':'image/png','.ttf':'font/ttf','.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'}[ext];
+export function stream(req,res,f){
+ const fileInfo=fs.lstatSync(f);
+ check(fileInfo.isFile()&&fileInfo.nlink===1,'Ficheiro indisponível.');
+ const size=fileInfo.size,ext=path.extname(f).toLowerCase();
+ const type={'.mp4':'video/mp4','.mov':'video/quicktime','.webm':'video/webm','.m4v':'video/mp4','.mkv':'video/x-matroska','.avi':'video/x-msvideo','.mts':'video/mp2t','.m2ts':'video/mp2t',
+  '.wav':'audio/wav','.mp3':'audio/mpeg','.flac':'audio/flac','.ogg':'audio/ogg','.m4a':'audio/mp4','.aac':'audio/aac','.opus':'audio/ogg','.aiff':'audio/aiff',
+  '.gif':'image/gif','.jpeg':'image/jpeg','.avif':'image/avif','.webp':'image/webp','.bmp':'image/bmp','.tiff':'image/tiff','.tif':'image/tiff','.heic':'image/heic','.jpg':'image/jpeg','.png':'image/png','.ttf':'font/ttf','.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'}[ext];
  check(type,'Formato inválido');
  let start=0,end=size-1,code=200;
  if(req.headers.range){
@@ -28,15 +34,15 @@ function stream(req,res,f){
  const file=fs.createReadStream(f,{start,end});file.on('error',()=>res.destroy());res.on('close',()=>file.destroy());file.pipe(res);
 }
 export function serve(project,opt={}){
+ const folders=new Set();
  const prefix='/'+randomBytes(24).toString('hex')+'/';
  let origin,busy=false;
  const server=http.createServer(async(req,res)=>{
-  res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
-  res.setHeader('X-Content-Type-Options','nosniff');
+  localHeaders(res);
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   const json=(x,s=200)=>{res.writeHead(s,{'Content-Type':'application/json'});res.end(JSON.stringify(x))};
   try{
-   if('http://'+req.headers.host!==origin||!req.url.startsWith(prefix))return json({error:'Endereço inválido'},404);
+   if(!requestAllowed(req,origin,prefix))return json({error:'Endereço inválido'},404);
    const route=req.url.slice(prefix.length).split('?')[0];
    let p=open(project.root);
    if(req.method==='POST'){
@@ -50,6 +56,36 @@ export function serve(project,opt={}){
      p=update(p,{revision,clips,notes,designs,style,corrections,mix});
     }else if(route==='approve')p=approve(p,body.stage,body.revision);
     else if(route==='export')return json(publish(p));
+    else if(route==='timeline'){
+     check(['resolve','premiere','finalcut','otio','all'].includes(body.format)&&[0,.5,1,2].includes(body.handles),'Formato ou margem inválida.');
+     busy=true;
+     try{
+      const result=await new Promise((resolve,reject)=>{
+       const args=[path.join(app,'lume.mjs'),'timeline',p.root,'--format',body.format,'--handles',String(body.handles),'--revision',String(p.edit.revision),'--json'];
+       if(body.graphics===true)args.push('--graphics');
+       if(body.notes===true)args.push('--notes');
+       const sub=spawn(process.execPath,args,{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','pipe','pipe']});
+       let out='',err='';sub.stdout.setEncoding('utf8');sub.stderr.setEncoding('utf8');
+       sub.stdout.on('data',d=>out+=d);sub.stderr.on('data',d=>err=(err+d).slice(-1300));
+       sub.on('error',reject);sub.on('close',code=>{
+        try{const value=JSON.parse(out);if(code!==0||!value.ok)return reject(Error(value.error?.message||'Transferência incompleta.'));resolve(value.data)}
+        catch{reject(Error(err||'Falha a preparar os ficheiros.'))}
+       });
+      });
+      const id=path.basename(result.folder);
+      check(/^timeline-[0-9a-f]{12}$/.test(id)&&result.folder===p.f('exports',id),'Pasta inválida.');
+      folders.add(id);return json({...result,id});
+     }finally{busy=false}
+    }else if(route==='open-timeline'){
+     check(folders.has(body.id),'Pasta indisponível.');
+     const target=p.f('exports',body.id);
+     check(fs.realpathSync(target)===path.join(fs.realpathSync(p.root),'exports',body.id),'Pasta inválida.');
+     await new Promise((resolve,reject)=>{
+      const child=spawn(process.platform==='win32'?'explorer.exe':process.platform==='darwin'?'open':'xdg-open',[target],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:'ignore'});
+      child.once('error',reject);child.once('spawn',()=>{child.unref();resolve()});
+     });
+     return json({ok:true});
+    }
     else if(route==='design'){
      check(body.base===hash(design(p)),'Os formatos mudaram. Recarrega a página.');
      saveDesign(p,body.plan);
@@ -63,7 +99,7 @@ export function serve(project,opt={}){
      busy=true;
      try{
       const result=await new Promise((resolve,reject)=>{
-       const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'social',p.root,'--targets',ids.join(','),...(body.focus?['--focus',body.focus]:[])],{windowsHide:true,stdio:['ignore','pipe','pipe']});
+       const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'social',p.root,'--targets',ids.join(','),...(body.focus?['--focus',body.focus]:[])],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','pipe','pipe']});
        let out='',err='';
        sub.stdout.on('data',d=>out+=d);sub.stderr.on('data',d=>err=(err+d).slice(-1300));
        sub.on('error',reject);sub.on('close',n=>{try{if(n)throw Error(err||'Exportação incompleta');resolve(JSON.parse(out))}catch(e){reject(e)}});
@@ -76,7 +112,7 @@ export function serve(project,opt={}){
      busy=true;
      try{
       await new Promise((resolve,reject)=>{
-       let log='';const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'render',p.root,'--engine',body.engine,...(body.master===true?['--master']:[])],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+       let log='';const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'render',p.root,'--engine',body.engine,...(body.master===true?['--master']:[])],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','ignore','pipe']});
        sub.stderr.on('data',d=>log=(log+d).slice(-1400));sub.on('error',reject);sub.on('close',n=>n?reject(Error(log||'Falha na renderização')):resolve());
       });p=open(project.root);
      }finally{busy=false}
@@ -85,28 +121,33 @@ export function serve(project,opt={}){
    }
    check(['GET','HEAD'].includes(req.method),'Método inválido');
    if(['','ui.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
+   if(route==='language.js'){
+    res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});return res.end('window.lumeText=('+languageKit.toString()+')()');
+   }
    if(route==='type.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});return res.end(typeCSS());
    }
-   if(/^type-[a-z]+\.ttf$/.test(route))return stream(req,res,typeFile(route.slice(5,-4)));
+   if(/^type-[a-z0-9]+\.ttf$/.test(route))return stream(req,res,typeFile(route.slice(5,-4)));
    if(route==='preview')return stream(req,res,p.f('cache','preview.mp4'));
    if(route==='review'&&gates(p).render)return stream(req,res,p.f('exports','review-'+p.edit.render.key+'.mp4'));
    if(route==='reference'&&p.cfg.reference)return stream(req,res,p.f('edit','reference.jpg'));
    if(['font','logo'].includes(route)&&p.edit.brand?.[route])return stream(req,res,p.f('references',p.edit.brand[route]));
    if(route==='state'){
     refresh(p);
-    return json({cfg:p.cfg,audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(board(p),p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:board(p).map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
+    const type=typography(p.edit.style,[...p.words.map(w=>w.text),...board(p).flatMap(b=>[b.title,b.label,b.line])],p.language);
+    return json({cfg:p.cfg,typography:type,stack:stack(type),audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(board(p),p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:board(p).map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
      profiles:profiles(),plan:design(p),base:hash(design(p)),assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpg|webp|jpeg|png|mp4|mov|mkv|webm|m4v)$/i.test(n))});
    }
    if(/^social-[0-9a-f]{20}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));
    if(/^still-[0-9a-f]{18}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));
    return json({error:'Não encontrado'},404);
-  }catch(err){if(!res.headersSent)json({error:err.message},409);else res.destroy()}
+  }catch(err){if(!res.headersSent)json({error:publicError(err)},409);else res.destroy()}
  });
+ server.isBusy=()=>busy;
  server.listen(Number(opt.port||0),'127.0.0.1',()=>{
   origin='http://127.0.0.1:'+server.address().port;
-  console.log(origin+prefix);
-  if(opt.open)spawn(process.platform==='win32'?'explorer.exe':process.platform==='darwin'?'open':'xdg-open',[origin+prefix],{windowsHide:true,stdio:'ignore'}).on('error',()=>console.error('Abre o endereço acima no navegador.')).unref();
+  server.localURL=origin+prefix;if(!opt.quiet)console.log(origin+prefix);
+  if(opt.open)spawn(process.platform==='win32'?'explorer.exe':process.platform==='darwin'?'open':'xdg-open',[origin+prefix],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:'ignore'}).on('error',()=>console.error('Abre o endereço acima no navegador.')).unref();
  });
  return server;
 }

@@ -1,26 +1,29 @@
 import React from 'react';
 import {delayRender,continueRender,cancelRender,registerRoot,Composition,AbsoluteFill,useCurrentFrame,interpolate,Easing,Img,Sequence} from 'remotion';
 
-function Shot({faceCSS,w,h,ratio:r,title,label,size,motion,tint,s,captions,logo,font,fps,frames,box}){
+function Shot({support='sans-serif',report,faceCSS,defaultDir,w,h,ratio:r,title,label,size,motion,tint,s,captions,logo,font,fps,frames,box}){
  const frame=useCurrentFrame();
+ const family=name=>'"'+name+'",'+support;
+ const complex=t=>/[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}]|[\u200c\u200d\p{Extended_Pictographic}]/u.test(t);
  const [handle]=React.useState(()=>delayRender('Tipografia'));
  React.useEffect(()=>{
   const names=font?['Brand']:[s.titleFont,s.captionFont].filter(Boolean);
+  names.push(...(report?.families||[]));
   Promise.all(names.map(name=>document.fonts.load('400 42px "'+name+'"'))).then(()=>continueRender(handle)).catch(cancelRender);
  },[handle]);
  const ease=motion==='fixo'?1:interpolate(frame,[0,Math.max(1,Math.min(fps*.82,frames*.64))],[0,1],{extrapolateRight:'clamp',easing:Easing.bezier(.2,.8,.2,1)});
- return <AbsoluteFill style={{color:s.ink}}>
+ return <AbsoluteFill lang={report?.locale||'und'} style={{color:s.ink}}>
   {faceCSS&&<style>{faceCSS}</style>}
   {font&&<style>{'@font-face{font-family:Brand;src:url('+font+')}'}</style>}
-  {(title||label)&&<AbsoluteFill style={{padding:box?'0 '+box.right+'% 0 '+box.left+'%':'0 7.1% 3%',top:box?box.anchor+'%':0,height:box?(100-box.anchor-box.bottom-11)+'%':'100%',alignItems:box?.align||'flex-start',justifyContent:box?.justify||'center',textAlign:box?.textAlign||'left',opacity:ease,translate:(motion==='deslizar'?((box?-8:-48*r)*(1-ease)):0)+'px '+(motion==='subir'?(32*r*(1-ease)):0)+'px'}}>
+  {(title||label)&&<AbsoluteFill dir={box?'ltr':defaultDir} style={{padding:box?'0 '+box.right+'% 0 '+box.left+'%':'0 7.1% 3%',top:box?box.anchor+'%':0,height:box?(100-box.anchor-box.bottom-11)+'%':'100%',alignItems:box?.align||'flex-start',justifyContent:box?.justify||'center',textAlign:box?.textAlign||'start',opacity:ease,translate:(motion==='deslizar'?((box?-8:-48*r)*(1-ease)):0)+'px '+(motion==='subir'?(32*r*(1-ease)):0)+'px'}}>
    <div style={{width:76*r*ease,height:2*r,background:tint,marginBottom:20*r}}/>
-   {label&&<div style={{fontFamily:'Consolas',fontSize:box?.labelSize||21*r,color:tint,letterSpacing:'.14em',marginBottom:15*r}}>{label}</div>}
-   {title&&<div style={{fontFamily:font?'Brand':s.titleFont,fontSize:size,lineHeight:1.03,textWrap:'balance',letterSpacing:'-.042em',maxWidth:box?'100%':'80%',overflowWrap:'anywhere'}}>{title}</div>}
+   {label&&<div dir="auto" style={{maxWidth:'100%',overflowWrap:'anywhere',fontFamily:family('Consolas'),fontSize:box?.labelSize||21*r,color:tint,letterSpacing:complex(label)?'normal':'.14em',marginBottom:15*r}}>{label}</div>}
+   {title&&<div dir="auto" style={{fontFamily:family(font?'Brand':s.titleFont),fontSize:size,lineHeight:complex(title)?1.32:1.03,textWrap:'balance',letterSpacing:complex(title)?'normal':'-.042em',maxWidth:box?'100%':'80%',overflowWrap:'anywhere'}}>{title}</div>}
   </AbsoluteFill>}
   {logo&&<Img src={logo} style={{position:'absolute',right:box?box.right+'%':'6%',top:box?box.top+'%':'7%',width:'13%',maxHeight:box?'7%':'12%',objectFit:'contain'}}/>}
   {captions.map((c,i)=><Sequence key={i} name={c.text} from={Math.round(c.startMs*fps/1000)} durationInFrames={Math.max(1,Math.round(c.endMs*fps/1000)-Math.round(c.startMs*fps/1000))}>
-   <div style={{position:'absolute',bottom:box?box.bottom+'%':h>w?'22%':'9%',left:box?box.left+'%':0,textAlign:'center',width:box?(100-box.left-box.right)+'%':'100%',fontFamily:font?'Brand':s.captionFont,fontWeight:600,fontSize:c.size}}>
-    <span style={{display:'inline-block',maxWidth:'100%',overflowWrap:'anywhere',textWrap:'balance',padding:'.13em .48em .2em',background:s.paper+'eb',borderRadius:'.12em'}}>{c.text}</span>
+   <div style={{position:'absolute',bottom:box?box.bottom+'%':h>w?'22%':'9%',left:box?box.left+'%':0,textAlign:'center',width:box?(100-box.left-box.right)+'%':'100%',fontFamily:family(font?'Brand':s.captionFont),fontWeight:600,fontSize:c.size}}>
+    <span dir="auto" style={{lineHeight:1.34,display:'inline-block',maxWidth:'100%',overflowWrap:'anywhere',textWrap:'balance',padding:'.13em .48em .2em',background:s.paper+'eb',borderRadius:'.12em'}}>{c.text}</span>
    </div>
   </Sequence>)}
  </AbsoluteFill>;

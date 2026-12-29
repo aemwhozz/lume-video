@@ -1,3 +1,4 @@
+import {speechCode} from './language.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 import {app,check,ff,hash,digest,video,input,media,py,rt,playwright,chrome,run,write,read,sec,mkdir} from './core.mjs';
@@ -112,7 +113,7 @@ export async function watch(root,value,opt={}){
   try{
    video(['-ss',start,...input(src),'-t',window.duration,'-map','0:a:0','-ar',16000,'-ac',1,wav]);
    const model=fs.existsSync(path.join(rt,'turbo/model.bin'))?'turbo':'model';
-   const tr=JSON.parse(run(py,[path.join(app,'transcribe.py'),path.join(rt,model),wav,opt.lang||'auto']));
+   const tr=JSON.parse(run(py,[path.join(app,'transcribe.py'),path.join(rt,model),wav,speechCode(opt.lang)]));
    const words=tr.words.map(w=>({...w,start:sec(start+w.start),end:sec(start+w.end)}));
    write(path.join(folder,'words.json'),{...tr,words});
    speech={language:tr.language,words:words.length,wordsPerMinute:Math.round(words.length*60/window.duration),path:'words.json'};

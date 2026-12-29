@@ -17,3 +17,15 @@ footer{justify-content:space-between;min-height:36px;gap:20px}#message{position:
 .studio{margin:8px 0;padding:10px 12px;background:#202122;border-radius:6px}.studio summary{font-size:13px;color:#e3ddd4;cursor:pointer}.studio .row label{min-width:0}
 .shot .thumb.portrait{width:min(64%,204px);margin:12px auto}.thumb.portrait img:not(.mark){object-fit:cover}.thumb.portrait span{top:21%;font-size:23px}
 .clip:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e9c893;outline-offset:1px}
+#tlOpen{border:1px solid #464648;background:#222426;white-space:nowrap;font-size:13px}
+#tlOpen:hover{background:#353739}#project{min-width:0;max-width:14vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#timelineDialog{width:min(520px,95vw);max-height:91vh;background:#191b1c;color:var(--light);padding:24px;border:1px solid #414346;border-radius:8px;overflow-wrap:anywhere}
+#timelineDialog::backdrop{background:#000a}.tlHead{display:flex;gap:12px;align-items:center;justify-content:space-between}.tlHead h2{font:26px/1.2 Georgia,serif}#tlClose{font-size:22px;line-height:1;padding:6px 11px}
+#timelineDialog p,#tlStatus{font-size:13px;color:#b6b7b7;line-height:1.5;margin:8px 0 16px}
+#tlSpec,#tlStatus,#tlHandleWarning{color:var(--warm)!important}#tlStatus:empty{display:none}
+#tlForm label{display:block;margin:16px 0 7px;font-weight:500}#tlForm label.tlCheck{display:flex;align-items:center;gap:8px;font-size:14px}
+.tlCheck input{accent-color:var(--warm);width:16px;height:16px;margin:0}#tlForm select,#tlResult input{width:100%;min-width:0;padding:10px 12px;border-radius:6px;border:1px solid #3e4143;background:#101213}
+#tlCreate{width:100%;padding:12px;font-size:15px}#tlResult input{margin:18px 0 12px}#tlResult .row{flex-wrap:wrap}
+@media(max-width:1160px){#saved,#project{display:none}header{gap:9px}nav{gap:0}nav button{font-size:12px;padding:8px}}
+@media(max-width:760px){#tlOpen{margin-left:auto}#save{margin-left:0}nav button{padding:7px 4px}#timelineDialog{padding:17px}}
+@media(max-width:380px){.brand svg{display:none}.brand{font-size:23px}#tlOpen,#save{padding:7px}nav button{font-size:11px}}

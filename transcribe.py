@@ -10,6 +10,8 @@ def main():
     model_path, video, lang = sys.argv[1:]
     model=WhisperModel(str(Path(model_path).resolve(strict=True)),device="cpu",compute_type="int8",
                        local_files_only=True,cpu_threads=4)
+    if lang!="auto" and lang not in model.supported_languages:
+        raise ValueError(f"Idioma {lang} indisponível neste modelo. Usa --words com uma transcrição temporizada.")
     ff=str(Path(model_path).parent/"bin"/"ffmpeg.exe") if sys.platform=="win32" else "ffmpeg"
     pcm=subprocess.check_output([ff,"-nostdin","-v","error",
         "-protocol_whitelist","file,pipe","-i",video,"-map","0:a:0","-af","aresample=async=1:first_pts=0",
@@ -20,7 +22,7 @@ def main():
     for s in segments:
         for w in s.words or []:
             if w.word.strip():
-                words.append(dict(text=w.word.strip(),start=round(w.start,3),end=round(w.end,3),
+                words.append(dict(text=w.word.strip(),spaceBefore=w.word[0].isspace(),start=round(w.start,3),end=round(w.end,3),
                                   probability=round(w.probability,3)))
     print(json.dumps(dict(language=info.language,words=words),ensure_ascii=True))
 

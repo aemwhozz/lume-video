@@ -1,6 +1,10 @@
-# Lume Video 1.6.0
+# Lume Video 1.7.0
 
 O Lume junta uma aplicação local de montagem, uma CLI e uma skill para agentes. A plataforma testada é Windows x64. Linux x64 e macOS ARM64 são experimentais. O instalador cria o motor em AppData/Local/LumeVideo. O diretório .agents/skills serve também o Gemini CLI. Não instala um serviço permanente nem abre uma conta.
+
+## Direção e som
+
+Para uma ideia ou uma revisão, abre `lume guide creative`. A aplicação e o MCP ajudam a preparar uma prova curta e os modelos de projeto ou marca guardam escolhas reutilizáveis. A pasta de estudos 3D guarda a cena e o áudio de trabalho. Os serviços externos ficam ao critério do utilizador e não são instalados com o Lume.
 
 ## Evoluir o produto
 
@@ -23,6 +27,10 @@ node tests/player.mjs PASTA_DE_ENSAIO PASTA_DE_CAPTURAS
 O teste do leitor requer a montagem sintética Eclipse. O ensaio de integração usa Windows, ambiente preparado, uma gravação que contenha duas frases separadas por uma pausa deliberada sobre silêncio, kit sintético com plano.jpg, exemplo.mp4 e brand.json, um WAV com impulsos a 120 BPM e uma frase WAV curta. A partir de uma pasta temporária, executa o script tests/workflow.mjs com os quatro argumentos na mesma ordem. Define LUME_TEST=1 para a renderização de ensaio com Remotion. O envio do avatar é simulado. Os testes não precisam de credenciais.
 
 ## Histórico
+
+**1.7.0** acrescenta sugestões de momentos, pesquisa por frase e cortes por tempo ou fotograma em MP4 e GIF. A aplicação usa pedidos sem transcrição por omissão, revisão de campos sensíveis no navegador e permissões separadas para texto, imagens e escrita no MCP. A consulta de atualizações passa a ser manual por omissão. O instalador confere a origem das dependências e o atualizador valida os limites e a estrutura do ZIP antes de instalar. Consulta SECURITY.md e os testes em tests/privacy.test.mjs.
+
+A mesma versão acrescenta a escolha de assistente, a skill leve para chat, descoberta sem projeto e criação de uma versão por MCP numa coleção autorizada. O pacote de conversa é separado da aplicação e não inclui media. Para testar usa `node --test tests/assistants.test.mjs`. Para criar o ZIP leve usa `python agent_bundle.py skill lume-video-planner.zip` e para o plugin privado usa `python agent_bundle.py plugin lume-video-plugin.zip`.
 
 **1.6.0** acrescenta marcas de animação por propriedade, máscaras que mudam de forma, vídeo no interior de letras, fitas em perspetiva, mistura de camadas e sobreposições contínuas entre cenas. O Atelier oferece vários tratamentos e navegação por fotograma. Consulta `lume guide movement`. A alteração do motor pede nova prévia nos planos showcase existentes.
 

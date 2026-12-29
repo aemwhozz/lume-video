@@ -1,3 +1,4 @@
+import {childEnv} from './privacy.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -12,14 +13,15 @@ import {directionPlan,envelope,layerData} from './direction.mjs';
 import {registerPrint} from './print.mjs';
 import {look} from './audiences.mjs';
 import {checkCopy,requireCopy} from './copy.mjs';
-import {mountType} from './type.mjs';
+import {mountType,typography,stack} from './type.mjs';
+import {languageKit,lang} from './language.mjs';
 import {kinetics} from './kinetic.mjs';
 import {stage} from './stage.mjs';
 import {filmCheck} from './film-check.mjs';
 import {compose} from './showcase-scene.mjs';
 
 const fps=30;
-const plain=(s,n)=>typeof s==='string'&&s.trim()&&s.length<=n;
+const plain=(s,n)=>typeof s==='string'&&s.trim()&&s.length<=n*24&&lang.length(s)<=n;
 const html=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const time=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',');
 export function storyboard(plan,target='youtube'){
@@ -56,7 +58,7 @@ export function storyboard(plan,target='youtube'){
  return {profile,frames,duration,timeline,style,cues:cues.join('\n'),...directionPlan(plan,profile)};
 }
 function encoder(dir,out){
- const proc=spawn(ff,['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-an','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-crf','15','-threads','6',out],{cwd:dir,windowsHide:true,stdio:['pipe','ignore','pipe']});
+ const proc=spawn(ff,['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-an','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-crf','15','-threads','6',out],{cwd:dir,env:childEnv(),windowsHide:true,stdio:['pipe','ignore','pipe']});
  let err='';proc.stderr.on('data',b=>err+=b);proc.stdin.on('error',()=>{});
  const complete=once(proc,'close');
  return {async add(data){check(!proc.stdin.destroyed,'O codificador parou. '+err.slice(-160));if(!proc.stdin.write(data))await once(proc.stdin,'drain')},
@@ -81,6 +83,17 @@ export async function showcase(root,filename,opt={}){
  check(['capture','render','preview','dry-run'].filter(k=>opt[k]).length<=1,'Escolhe uma etapa de cada vez.');
  const plan=read(filename),dir=path.dirname(path.resolve(filename));
  const {timeline,profile,duration,frames,style,cues,tracks,issues}=storyboard(plan,opt.target||plan.target),copy=checkCopy(plan),info={target:profile.id,frames,duration,timeline,issues,copy};
+ const locale=lang.locale(plan.lang||opt.lang);
+ const samples=new Map([[locale,[plan.brand,plan.tag,plan.cta,plan.destination]]]);
+ const add=(key,...strings)=>{const id=lang.locale(key||locale);if(!samples.has(id))samples.set(id,[]);samples.get(id).push(...strings)};
+ plan.scenes.forEach((s,i)=>{
+  add(s.lang,s.title,s.line,s.label,s.subtitle);
+  for(const l of tracks[i])if(l.kind==='text')add(l.lang||s.lang,l.text);
+ });
+ const reports=Array.from(samples,([key,strings])=>typography(style,strings,key));
+ const stacks=Object.fromEntries(reports.map(r=>[r.locale,stack(r)]));
+ info.typography=reports;
+ for(const r of reports)if(r.review)issues.push({kind:'check-font-coverage',locale:r.locale,missing:r.missing,unavailable:r.unavailable});
  if(opt.render)requireCopy(copy);
  const signatures={};
  for(const name of new Set([plan.voice,plan.music,plan.logo,...plan.scenes.map(s=>s.media),...tracks.flat().filter(l=>l.kind==='film').map(l=>l.file)].filter(Boolean))){
@@ -111,20 +124,21 @@ export async function showcase(root,filename,opt={}){
   for(const f of s.frames)check(/^[a-z0-9_-]+\.jpg$/.test(f.file)&&digest(path.join(rush,f.file))===f.sha,'As capturas mudaram. Repete --capture.');
   if(s.focus)check(rectangle(s.focus),'O foco não cabe no ecrã. Centra o elemento antes de capturar.');
  }
- const renderer=hash(['showcase-scene.mjs','stage.mjs','kinetic.mjs','direction.mjs','audiences.mjs','type.mjs','typefaces/manifest.json','print.mjs'].map(n=>digest(path.join(app,n))));
+ const renderer=hash(['showcase-scene.mjs','stage.mjs','kinetic.mjs','direction.mjs','audiences.mjs','type.mjs','language.mjs','typefaces/coverage.json','typefaces/world.json','typefaces/manifest.json','print.mjs'].map(n=>digest(path.join(app,n))));
  const vol=tracks.flat().some(l=>l.kind==='wave'||l.pulse)?envelope(plan,dir,duration):[];
- const revision=hash([renderer,plan,profile,signatures,shots]).slice(0,16);
+ const revision=hash([renderer,locale,stacks,plan,profile,signatures,shots]).slice(0,16);
  const out=path.join(base,profile.id,revision),cache=path.join(base,'cache');
  const board=path.join(out,'storyboard.html'),review=path.join(out,'review.mp4');
  if(opt.render)check(opt.approved===revision&&fs.existsSync(board),'Revê --preview e indica --approved com a revisão aceite do storyboard.');
  mkdir(out);mkdir(cache);
  const logo=plan.logo?'data:image/'+path.extname(plan.logo).slice(1).replace(/^jpg$/,'jpeg')+';base64,'+fs.readFileSync(source(dir,plan.logo),'base64'):null;
- const settings={brand:plan.brand,tag:plan.tag,style,total:plan.scenes.length,profile,caption:style.captions};
+ const settings={locale,stacks,brand:plan.brand,tag:plan.tag,style,total:plan.scenes.length,profile,caption:style.captions};
  const rendered=[],reused=[],files=[],tiles=[];
  const browser=await playwright().launch({executablePath:chrome});
  try{
   const page=await browser.newPage({offline:true});
-  await mountType(page,style);await page.evaluate(registerPrint);
+  await mountType(page,style,{families:[...new Set(reports.flatMap(r=>r.families))]});
+  await page.addScriptTag({content:'window.lumeText=('+languageKit.toString()+')()'});await page.evaluate(registerPrint);
   await page.addScriptTag({content:'window.lumeMotion=('+kinetics.toString()+')()'});
   await page.evaluate(compose,{...settings,logo});
   if(tracks.some(x=>x.length))await page.evaluate(stage,{...settings,logo,volume:vol});
@@ -186,7 +200,7 @@ export async function showcase(root,filename,opt={}){
       evidence.push('<a href="'+name+'" aria-label="'+sec(t+abs)+' s"><img src="'+name+'" alt="'+html(scene.title)+'">'+sec(t+abs)+' s</a>');
      }
     }
-    if(!job)tiles.push('<figure><img src="'+scene.id+'.jpg" alt="'+html(scene.title)+'"><figcaption><b>'+abs+' s · '+html(scene.title)+'</b><p>'+html(scene.line||'')+'</p></figcaption><div>'+evidence.join('')+'</div></figure>');
+    if(!job)tiles.push('<figure><img src="'+scene.id+'.jpg" alt="'+html(scene.title)+'"><figcaption><b>'+abs+' s · <bdi>'+html(scene.title)+'</bdi>'+'</b><p dir="auto">'+html(scene.line||'')+'</p></figcaption><div>'+evidence.join('')+'</div></figure>');
     if(job){await job.close();fs.renameSync(path.join(cache,tmp),dst);write(receipt,{key,sha:digest(dst),warnings:issues.filter(x=>x.id===scene.id)});rendered.push(scene.id)}
    }catch(e){job?.stop();throw e}
   }

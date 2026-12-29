@@ -1,19 +1,21 @@
+import {childEnv,privateDefaults,verifyRegistry,scoped} from './privacy.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {home,rt,py,windows,digest,check,mkdir,chrome} from './core.mjs';
+privateDefaults();
 const src=path.dirname(fileURLToPath(import.meta.url)),user=os.homedir(),target=path.join(home,'app');
 const skillSrc=fs.existsSync(path.join(src,'lume-video','SKILL.md'))?path.join(src,'lume-video'):path.resolve(src,'../..');
 const shipped=JSON.parse(fs.readFileSync(path.join(src,'release.json'),'utf8'));
 function command(file,args,cwd=rt){
- const r=spawnSync(file,args,{cwd,stdio:'inherit',windowsHide:true,env:{...process.env,REMOTION_DISABLE_TELEMETRY:'1'}});
+ const r=spawnSync(file,args,{cwd,stdio:'inherit',windowsHide:true,env:childEnv()});
  if(r.error)throw r.error;check(r.status===0,file+' falhou');
 }
 function fetchFile(url,dest,sha){
  if(!fs.existsSync(dest)){
-  const tmp=dest+'.part';command(windows?'curl.exe':'curl',['--fail','--location','--retry','2','--proto','=https','--silent','--show-error',url,'-o',tmp]);
+  const tmp=dest+'.part';command(windows?'curl.exe':'curl',['--disable','--fail','--location','--retry','2','--proto','=https','--proto-redir','=https','--silent','--show-error',url,'-o',tmp]);
   check(digest(tmp)===sha.toLowerCase(),'SHA-256 inesperado para '+path.basename(dest));fs.renameSync(tmp,dest);
  }
  check(digest(dest)===sha.toLowerCase(),'Ficheiro diferente da versão fixada '+dest);
@@ -32,15 +34,15 @@ function safeCopy(from,to){
 function installDir(from,to){
  mkdir(to);check(!fs.lstatSync(to).isSymbolicLink(),'Pasta ligada a outro destino '+to);
  for(const d of fs.readdirSync(from,{withFileTypes:true})){
-  const s=path.join(from,d.name),t=path.join(to,d.name);
+  const s=scoped(from,d.name),t=scoped(to,d.name);
   if(d.isDirectory())installDir(s,t);else if(d.isFile()&&!d.name.endsWith('.bak'))safeCopy(s,t);
  }
 }
 function install(){
  check((windows&&process.arch==='x64')||(process.platform==='darwin'&&process.arch==='arm64')||(process.platform==='linux'&&process.arch==='x64'),'Instalador disponível para Windows x64, Linux x64 e macOS ARM64.');
  if(!windows){
-  const encoders=spawnSync('ffmpeg',['-hide_banner','-encoders'],{encoding:'utf8'});
-  check(encoders.stdout?.includes('libx264')&&spawnSync('ffprobe',['-version']).status===0,'Instala FFmpeg com libx264 e ffprobe.');
+  const encoders=spawnSync('ffmpeg',['-hide_banner','-encoders'],{env:childEnv(),encoding:'utf8'});
+  check(encoders.stdout?.includes('libx264')&&spawnSync('ffprobe',['-version'],{env:childEnv()}).status===0,'Instala FFmpeg com libx264 e ffprobe.');
  }
  const [major,minor]=process.versions.node.split('.').map(Number);
  check((major>22||major===22&&minor>=19)&&chrome,'Requer Node 22.19+ e Chrome ou Edge');
@@ -48,10 +50,11 @@ function install(){
  check(rt===path.join(home,'runtime'),'Remove a variável de teste LUME_RUNTIME antes de instalar.');
  mkdir(rt);mkdir(path.join(rt,'bin'));mkdir(path.join(rt,'model'));
  const npm=path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js');
+ verifyRegistry(JSON.parse(fs.readFileSync(path.join(src,'package-lock.json'),'utf8')));
  const deps=path.join(rt,'package-lock.json');
  if(!fs.existsSync(deps)||digest(deps)!==digest(path.join(src,'package-lock.json'))||!fs.existsSync(path.join(rt,'node_modules/.remotion/chrome-headless-shell'))){
   for(const file of ['package.json','package-lock.json'])fs.copyFileSync(path.join(src,file),path.join(rt,file));
-  const flags=['ci','--ignore-scripts','--no-audit','--no-fund'];
+  const flags=['ci','--ignore-scripts','--no-audit','--no-fund','--registry=https://registry.npmjs.org/'];
   if(windows)command(process.execPath,[npm,...flags]);else command('npm',flags);
   command(process.execPath,['node_modules/@remotion/cli/remotion-cli.js','browser','ensure']);
  }
@@ -61,8 +64,8 @@ function install(){
   else if(fs.existsSync(bundled))command(bundled,['-m','venv','venv']);
   else command('py.exe',['-3.12','-m','venv','venv']);
  }
- command(py,['-m','pip','install','--disable-pip-version-check','--quiet','--only-binary=:all:','--require-hashes','-r',path.join(src,windows?'requirements.txt':'posix.txt')]);
- command(py,['-m','pip','check']);
+ command(py,['-m','pip','--isolated','install','--disable-pip-version-check','--quiet','--only-binary=:all:','--require-hashes','-r',path.join(src,windows?'requirements.txt':'posix.txt')]);
+ command(py,['-m','pip','--isolated','check']);
  const zip=path.join(rt,'ffmpeg.zip');
  if(windows)for(const [file,sha] of Object.entries({'ffmpeg.exe':'ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07','ffprobe.exe':'df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08'})){
   const dest=path.join(rt,'bin',file);
@@ -79,10 +82,20 @@ function install(){
   const turbo=JSON.parse(fs.readFileSync(path.join(src,'turbo.json'),'utf8').replace(/^\uFEFF/,''));
   for(const [name,s] of Object.entries(turbo))fetchFile('https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/'+name,path.join(rt,'turbo',name),s);
  }
+ const support=JSON.parse(fs.readFileSync(path.join(src,'typefaces','world.json'),'utf8'));
+ mkdir(path.join(rt,'world'));
+ for(const f of support.filter(f=>f.external)){
+  check(/^[a-z0-9]+$/.test(f.id)&&/^[0-9a-f]{64}$/.test(f.sha256),'Recurso tipográfico inválido');
+  const ref=f.source.match(/^https:\/\/github\.com\/google\/fonts\/tree\/([0-9a-f]{40})\//);
+  check(ref,'Revisão de fonte inválida');
+  const url='https://raw.githubusercontent.com/google/fonts/'+ref[1]+'/ofl/'+f.id+'/'+encodeURIComponent(f.file);
+  fetchFile(url,path.join(rt,'world',f.sha256+'.ttf'),f.sha256);
+ }
  safeCopy(path.join(src,'lume-scene.jsx'),path.join(rt,'lume-scene.jsx'));
  for(const name of shipped.files){
-  if(['ui','tests','typefaces'].includes(name))installDir(path.join(src,name),path.join(target,name));
-  else safeCopy(path.join(src,name),path.join(target,name));
+  const from=scoped(src,name),to=scoped(target,name);
+  if(['ui','tests','typefaces','agent-kit'].includes(name))installDir(from,to);
+  else safeCopy(from,to);
  }
  function register(dest){
   safeCopy(path.join(skillSrc,'SKILL.md'),path.join(dest,'SKILL.md'));

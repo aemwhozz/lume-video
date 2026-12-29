@@ -1,7 +1,9 @@
 // This function runs only on an empty, offline canvas. All project strings are plain text.
-export async function compose({profile:p,style:s,brand,total,logo,caption,tag}){
+export async function compose({profile:p,style:s,brand,total,logo,caption,tag,locale='und',stacks={}}){
  const W=p.width,H=p.height,portrait=H>=W,D=Math.min(W,H)/1080,canvas=document.createElement('canvas');
  canvas.width=W;canvas.height=H;
+ const tx=window.lumeText;
+ let language=locale;
  const g=canvas.getContext('2d',{alpha:false});
  const left=W*p.left/100,top=H*p.top/100,w=W*(100-p.left-p.right)/100,h=H*(100-p.top-p.bottom)/100;
  const unit=Math.min(D,h/910),cx=left+w*.5,cy=top+h*.5;
@@ -9,22 +11,15 @@ export async function compose({profile:p,style:s,brand,total,logo,caption,tag}){
  const img=new Image(),mark=new Image();
  if(logo){mark.src=logo;await mark.decode()}
  const line=(a,b,c,d,col,width=1)=>{g.strokeStyle=col;g.lineWidth=width;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
- const font=(px,f=s.captionFont,weight='400')=>{g.font=weight+' '+px+'px "'+f+'",Arial,sans-serif'};
+ const font=(px,f=s.captionFont,weight='400')=>{g.font=weight+' '+px+'px "'+f+'",'+(stacks[language]||stacks[locale]||'sans-serif')};
  function type(text,x,y,size,col,face=s.captionFont,align='left',max=w,weight){
-  font(size,face,weight);g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;
+  font(size,face,weight);g.direction=tx.direction(text);g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;
   g.fillText(text,x,y,max);
  }
  function lines(text,px,max,face){
   font(px,face);
-  const result=[];
-  for(const paragraph of text.split('\n')){
-   let current='';
-   for(const word of paragraph.split(/\s+/)){
-    const a=(current+' '+word).trim();
-    if(current&&g.measureText(a).width>max){result.push(current);current=word}else current=a;
-   }result.push(current);
-  }
-  return result;
+  g.direction=tx.direction(text);
+  return text.split('\n').flatMap(raw=>tx.lines(raw,language,max,part=>g.measureText(part).width));
  }
  function block(text,x,y,max,px,face,col,align,t,count=2){
   let rows=lines(text,px,max,face);
@@ -32,7 +27,7 @@ export async function compose({profile:p,style:s,brand,total,logo,caption,tag}){
   rows.forEach((row,i)=>{
    const enter=ease((t-i*.105)/.62);
    g.save();g.globalAlpha*=enter;
-   type(row,x,y+(i-(rows.length-1)/2)*px*1.09+(1-enter)*24,px,col,face,align,max);
+   type(row,x,y+(i-(rows.length-1)/2)*px*(tx.natural(text)?1.32:1.09)+(1-enter)*24,px,col,face,align,max);
    g.restore();
   });
  }
@@ -119,6 +114,7 @@ export async function compose({profile:p,style:s,brand,total,logo,caption,tag}){
   g.restore();g.strokeStyle=s.ink+'48';g.lineWidth=1.5;g.stroke(box);
  }
  window.paint=async({scene,shot,t,i,jpeg,guide=false})=>{
+  language=tx.locale(scene.lang||locale);canvas.lang=language;
   if(jpeg){img.src='data:image/jpeg;base64,'+jpeg;await img.decode()}
   atmosphere(t,scene.card);
   g.save();
