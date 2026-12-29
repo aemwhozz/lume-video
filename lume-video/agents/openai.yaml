@@ -1,4 +1,4 @@
 interface:
   display_name: "Lume Video"
-  short_description: "Editar vídeo por fala, marca e planos de apoio"
-  default_prompt: "Usa $lume-video para editar esta gravação segundo o meu pedido e mostrar o primeiro corte e o storyboard."
+  short_description: "Montar vídeo, demonstrar produtos e estudar referências"
+  default_prompt: "Usa $lume-video para concretizar o pedido de vídeo, demonstrar o produto ou estudar uma referência. Mostra as provas e o storyboard antes da animação."

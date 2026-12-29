@@ -14,17 +14,20 @@ import {inspect,contract,apply,hooks,guide,agentError} from './agent.mjs';
 import {audit,frame} from './audit.mjs';
 import {prepare} from './core.mjs';
 import {profiles,design,saveDesign} from './layouts.mjs';
+import {discover} from './discover.mjs';
+import {watch} from './watch.mjs';
+import {showcase} from './showcase.mjs';
 import {social} from './social.mjs';
 const options=Object.fromEntries(['lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
 options.model={type:'string'};options.version={type:'boolean'};
-for(const k of ['target','targets','fit','focus','query','limit','beat','at','stage','asset'])options[k]={type:'string'};
-for(const k of ['dry-run','include-words','json','write'])options[k]={type:'boolean'};
+for(const k of ['target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url'])options[k]={type:'string'};
+for(const k of ['dry-run','include-words','json','write','capture','preview','render','allow-web','allow-writes','scan','speech','gemini'])options[k]={type:'boolean'};
 const payload=file=>file==='-'?JSON.parse(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,'')):read(file);
 for(const k of ['open','silent','consent','paid','help','master'])options[k]={type:'boolean'};
 async function main(){
  const {positionals:[cmd,root,a,b],values:opt}=parseArgs({options,allowPositionals:true});
  const rev=Number(opt.revision);
- if(opt['dry-run'])check(['edit','plan','apply','social'].includes(cmd),'Este comando não admite --dry-run. Nenhuma alteração aplicada.');
+ if(opt['dry-run'])check(['edit','plan','apply','social','showcase'].includes(cmd),'Este comando não admite --dry-run. Nenhuma alteração aplicada.');
  if(opt.write)check(['mcp','connect'].includes(cmd),'--write só é válido em mcp e connect.');
  if(cmd==='capabilities')return contract;
  if(cmd==='guide')return guide(root);
@@ -51,6 +54,9 @@ async function main(){
  }
  if(cmd==='formats')return profiles();
  check(root,'Indica a pasta do vídeo');
+ if(cmd==='watch')return watch(root,a,opt);
+ if(cmd==='showcase'&&opt.scan)return discover(root,opt);
+ if(cmd==='showcase')return showcase(root,a,opt);
  if(cmd==='social')return social(root,{...opt,dryRun:opt['dry-run']});
  if(cmd==='init'){
   if(opt.target){

@@ -3,6 +3,8 @@ import readline from 'node:readline';
 import path from 'node:path';
 import {app,read,open,check,hash} from './core.mjs';
 import {contract,topics,inspect,hooks,apply,guide,agentError,requireFields} from './agent.mjs';
+import {watch} from './watch.mjs';
+import {asset} from './core.mjs';
 import {frame,audit} from './audit.mjs';
 import {render} from './render.mjs';
 import {primaryLayout} from './layouts.mjs';
@@ -28,6 +30,7 @@ export function toolsFor(write=false){
   tool('hooks','Find opening candidates in retained speech, with exact source words and times.'),
   tool('guide','Read editorial techniques and their limitations.',{topic:{type:'string',enum:topics}},['topic']),
   tool('frame','Inspect a frame at seconds in a stage, B-roll by asset and at, or storyboard for beat and target with safe guides. Creates a local preview in cache.',{stage,at:num,beat:str,target:str,asset:str}),
+  tool('watch','Study a user-supplied video basename in references/. Returns a contact sheet and a visual editing brief. No remote URLs, uploads or speech.',{asset:str,start:num,duration:num},['asset']),
   tool('audit','Measure the local source or cut. Review flagged moments visually and by ear.',{stage}),
   tool('preview','Simulate an ordered batch of edits against a revision. No saved changes. Return the change token required for applying it.',projectEdit,['revision','operations']),
   ...(write?[
@@ -63,6 +66,7 @@ export function bridge(root,write=false){
    case 'lume_hooks':return hooks(p);
    case 'lume_inspect':return inspect(p,args);
    case 'lume_audit':return audit(p,args.stage);
+   case 'lume_watch':return watch(p.root,asset(p.root,'references',args.asset),{start:args.start,duration:args.duration});
    case 'lume_frame':return frame(p,args);
    case 'lume_preview':{
     const result=apply(p,args,true);
@@ -95,7 +99,7 @@ export function bridge(root,write=false){
   try{
    const value=await invoke(params.name,params.arguments??{});
    const content=[{type:'text',text:typeof value==='string'?value:JSON.stringify(value)}];
-   if(params.name==='lume_frame')content.push({type:'image',mimeType:'image/jpeg',data:fs.readFileSync(value.file).toString('base64')});
+   if(['lume_frame','lume_watch'].includes(params.name))content.push({type:'image',mimeType:'image/jpeg',data:fs.readFileSync(value.file).toString('base64')});
    return ok({content});
   }catch(err){return ok({isError:true,content:[{type:'text',text:JSON.stringify(agentError(err))}]})}
  };

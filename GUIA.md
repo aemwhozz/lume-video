@@ -14,6 +14,29 @@ Em sessões novas, usa **$lume-video** no Codex, **/lume-video** no Claude Code 
 
 Especifica a pasta de destino, se preferires. Se tiveres vários vídeos, usa uma pasta para cada montagem. Cada projeto aceita uma gravação principal com som e vários planos de apoio. Para uma edição multicâmara, prepara primeiro uma faixa principal sincronizada.
 
+## Demonstrar uma app ou estudar uma referência
+
+Pede ao agente que use a skill com o produto e o resultado que queres mostrar. A CLI cria os ficheiros na pasta desse filme. Basta uma pasta nova para uma demonstração de produto.
+
+> Usa o Lume para mostrar como um cliente encontra e guarda uma encomenda. Abre com o resultado. Usa dados fictícios, mostra a interação real e confirma que ficou guardada. Segue o ritmo de referencia.mp4 e a nossa marca. Prepara voz portuguesa, uma versão para YouTube e outra para Reels. Mostra os storyboards antes de animar.
+
+```sh
+lume guide watch
+lume watch lancamento referencia.mp4 --speech --lang pt --json
+lume guide showcase
+lume showcase lancamento --scan --url http://localhost:3000 --brief "Encontrar e guardar uma encomenda"
+lume showcase lancamento lancamento/plano.json --target instagram-reels --dry-run
+lume showcase lancamento lancamento/plano.json --capture
+lume showcase lancamento lancamento/plano.json --target instagram-reels --preview
+lume showcase lancamento lancamento/plano.json --target instagram-reels --render --approved REVISAO
+```
+
+O agente transforma o inventário e o esboço em `plano.json`, com seletores, ações, provas do resultado, narração e câmara. Também pode usar imagens ou gravações da aplicação. A locução e a música são ficheiros autorizados fornecidos à montagem. A geração é opcional, gerida pelo agente com o serviço escolhido. A captura usa um navegador isolado. Os passos são encenados no tempo da montagem. Para movimentos contínuos precisos, usa uma gravação da aplicação.
+
+Revê o HTML de cada destino, substitui REVISAO pelo identificador que aprovaste e abre `review.html` para ver o vídeo e guardar notas. O Lume cria o MP4, a capa, as legendas SRT, a proposta de publicação e um relatório. Mantém os dados de clientes e as capturas fora do controlo de versões. Nunca publiques sem autorização.
+
+Para analisar um vídeo num leitor público, usa `lume watch lancamento "URL" --allow-web`. Esta via requer um leitor visível e pesquisável. Uma página que exija sessão ou não exponha o vídeo pode falhar. Um ficheiro local autorizado permite medir o ritmo e transcrever. Existe também uma via opcional para YouTube público pelo Gemini. Consulta `lume guide watch` antes de autorizar custos. Por MCP, `lume_watch` analisa apenas vídeos locais na pasta references.
+
 ## Rever com o rato e o teclado
 
 1. Em **Corte**, usa espaço para ouvir, clica numa palavra para retirar ou restaurar e no tempo para abrir o original. Arrasta as extremidades dos planos ou usa Dividir. Ctrl+Z desfaz e Ctrl+S guarda. A régua e a onda seguem o original. O relógio da montagem desconta o material removido. Confere o som de todas as junções no MP4. A pré-visualização interativa pode saltar entre excertos com alguma latência.
