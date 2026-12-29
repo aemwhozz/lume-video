@@ -1,5 +1,7 @@
 # Directing a product film
 
+Read [movement](movement.md) for animated masks, real footage inside type, transitions, kinetic lettering, blending, and an object that carries across several shots. Choose a visual relationship from the actual product. A static split view is appropriate when the comparison needs it. Avoid repeating that arrangement throughout a film.
+
 Use `lume guide showcase` first for the capture contract. A founder should be able to give the agent one sentence. Handle the following work for them. Present a decision only when consent, a missing asset or approval is actually needed.
 
 ## Start from the outcome

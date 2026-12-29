@@ -33,7 +33,8 @@ export function checkCopy(plan){
   }
  };
  for(const key of ['title','text','line','voiceover','script','hook','share','tag','cta','destination'])inspect(key,plan[key]);
- for(const [i,s] of (plan.scenes||[]).entries()){
+ const scenes=plan.overlays?[...(plan.scenes||[]),{id:'overlays',layers:plan.overlays}]:plan.scenes||[];
+ for(const [i,s] of scenes.entries()){
   const id=s.id||String(i+1);
   for(const key of ['title','label','line','subtitle','voiceover','script'])inspect(id+'.'+key,s[key]);
   for(const [k,l] of (s.layers||[]).entries()){

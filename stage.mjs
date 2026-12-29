@@ -3,7 +3,9 @@ export async function stage({style,profile:p,logo,volume,live=false}){
  const W=p.width,H=p.height,U=Math.min(W,H)/1080;
  const safe=[W*p.left/100,H*p.top/100,W*(100-p.left-p.right)/100,H*(100-p.top-p.bottom)/100];
  const canvas=live?document.getElementById('canvas'):document.createElement('canvas');canvas.width=W;canvas.height=H;
- const g=canvas.getContext('2d',{alpha:false}),images=new Map(),mark=new Image();
+ const fx=window.lumeMotion;
+ let stencil;
+ let g=canvas.getContext('2d',{alpha:false}),images=new Map(),mark=new Image();
  if(logo){mark.src=logo;await mark.decode()}
  const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>1-(1-clamp(n))**4,soft=n=>(1-Math.cos(Math.PI*clamp(n)))/2;
  const col=c=>style[c]||c;
@@ -20,7 +22,7 @@ export async function stage({style,profile:p,logo,volume,live=false}){
   const a=c[i-1],b=c[i],k=soft((t-a[0])/(b[0]-a[0]));
   return b.slice(1).map((v,i)=>a[i+1]+(v-a[i+1])*k);
  }
- function text(l,[x,y,w,h],t,issues){
+ function text(l,[x,y,w,h],t,issues,elapsed){
   const face=l.face==='mono'?'Consolas':l.face==='body'?style.captionFont:style.titleFont;
   const align=l.align||'left',anchor=align==='left'?x:align==='right'?x+w:x+w/2;
   let size=(l.size||85)*U,rows;
@@ -46,7 +48,18 @@ export async function stage({style,profile:p,logo,volume,live=false}){
    const by=y+h*.5+(i-(rows.length-1)*.5)*size*1.066;
    const metrics=g.measureText(row);
    const baseline=by+(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2;
-   g.fillText(row,anchor,baseline);
+   const [from,to]=l.read||[l.stagger||0,l.end-l.start-(l.exit||0)];
+   if((l.read||l.keys)&&elapsed>=from&&elapsed<to){
+    const [a,b,c,d]=safe,m=g.getTransform();
+    const xs=[anchor-metrics.actualBoundingBoxLeft,anchor+metrics.actualBoundingBoxRight];
+    const ys=[baseline-metrics.actualBoundingBoxAscent,baseline+metrics.actualBoundingBoxDescent];
+    if(xs.some(x=>ys.some(y=>{
+     const p=m.transformPoint({x,y});
+     return p.x<a-1||p.x>a+c+1||p.y<b-1||p.y>b+d+1;
+    })))issues.push({kind:'moving-text-outside-safe',text:l.text,at:Math.round(t*30)/30});
+   }
+   if(l.stagger&&elapsed<l.stagger)fx.glyphs(g,l,row,anchor,baseline,align,elapsed,size);
+   else g.fillText(row,anchor,baseline);
    if(l.caret&&i===rows.length-1&&Math.cos(t*7)>.12){
     const xx=Math.min(x+w-2,anchor+metrics.actualBoundingBoxRight+size*.08);
     line(xx,by-size*.45,xx,by+size*.45,style.accent,Math.max(2,size*.033));
@@ -64,7 +77,8 @@ export async function stage({style,profile:p,logo,volume,live=false}){
    const rise=ease((dt-.045)/.34);
    if(dt<.55){
     const [a,b,c,d]=safe;
-    if(dt<=.04&&(x<a||y<b||x>a+c||y>b+d))issues.push({kind:'action-outside-safe',at:last.at});
+    const visible=g.getTransform().transformPoint({x,y});
+    if(dt<=.04&&(visible.x<a||visible.y<b||visible.x>a+c||visible.y>b+d))issues.push({kind:'action-outside-safe',at:last.at});
     g.save();g.globalAlpha*=1-dt/.55;
     g.beginPath();g.arc(x,y,U*(7+47*ease(dt/.55)),0,Math.PI*2);
     g.lineWidth=4*U;g.strokeStyle=style.accent;g.stroke();g.fillStyle=style.accent+'30';g.fill();g.restore();
@@ -131,9 +145,35 @@ export async function stage({style,profile:p,logo,volume,live=false}){
     const beat=volume[Math.floor(abs*60)]||0;
     g.translate(x+w/2,y+h/2);g.scale(1+l.pulse*.04*beat,1+l.pulse*.04*beat);g.translate(-x-w/2,-y-h/2);
    }
-   if(l.blend==='screen')g.globalCompositeOperation='screen';
+   if(l.blend)g.globalCompositeOperation=l.blend;
+   const v=fx?.sample(l,u);
+   if(l.keys)fx.transform(g,l,v,box,W,H);
+   if(l.mask||l.kind==='shape'){
+    fx.outline(g,l,v,box);
+    if(l.kind==='shape'){
+     if(l.outline){g.lineWidth=l.outline*U;g.strokeStyle=color;g.stroke()}
+     else {g.fillStyle=color;g.fill()}
+    }else g.clip();
+   }
+   if(l.kind==='glow'){
+    const rad=Math.min(w,h)/2,glow=g.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,rad);
+    for(const [p,alpha] of [[0,'ff'],[.07,'af'],[.22,'43'],[.56,'0f'],[1,'00']])glow.addColorStop(p,color+alpha);
+    g.fillStyle=glow;g.fillRect(x,y,w,h);
+   }
+   if(l.kind==='ribbon')fx.ribbon(g,l,v,box,color,col(l.edge||'ink'));
    if(l.kind==='artwork')window.printArtwork(g,l,box,u,style);
-   if(l.kind==='text')text(l,box,t,issues);
+   if(l.kind==='text'){
+    const surface=g;
+    if(l.knockout){
+     if(!stencil){stencil=document.createElement('canvas');stencil.width=W;stencil.height=H}
+     g=stencil.getContext('2d');g.save();g.fillStyle=l.knockout;g.fillRect(0,0,W,H);
+     g.globalCompositeOperation='destination-out';g.setTransform(surface.getTransform());
+    }
+    text(l.keys?{...l,tracking:v.tracking}:l,box,t+(l.globalAt||0),issues,u);
+    if(l.knockout){
+     g.restore();g=surface;g.save();g.resetTransform();g.drawImage(stencil,0,0);g.restore();
+    }
+   }
    if(l.kind==='fill'){
     g.fillStyle=color;g.fill(path(box,l.radius??0));
    }
@@ -160,7 +200,7 @@ export async function stage({style,profile:p,logo,volume,live=false}){
      line(xx,yy,xx,yy+(yy===b?1:-1)*24*U,color,4*U);
     }
    }
-   if(['film','capture','mark'].includes(l.kind))picture(l,l.kind==='mark'?mark:images.get(i),box,d,t,k,issues);
+   if(['film','capture','mark'].includes(l.kind))picture(l,l.kind==='mark'?mark:images.get(i),box,d,t+(l.globalAt||0),k,issues);
    g.restore();
   }
   if(guide){g.strokeStyle='#66dfc6';g.lineWidth=2;g.strokeRect(...safe)}

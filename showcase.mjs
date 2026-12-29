@@ -13,6 +13,7 @@ import {registerPrint} from './print.mjs';
 import {look} from './audiences.mjs';
 import {checkCopy,requireCopy} from './copy.mjs';
 import {mountType} from './type.mjs';
+import {kinetics} from './kinetic.mjs';
 import {stage} from './stage.mjs';
 import {filmCheck} from './film-check.mjs';
 import {compose} from './showcase-scene.mjs';
@@ -110,7 +111,7 @@ export async function showcase(root,filename,opt={}){
   for(const f of s.frames)check(/^[a-z0-9_-]+\.jpg$/.test(f.file)&&digest(path.join(rush,f.file))===f.sha,'As capturas mudaram. Repete --capture.');
   if(s.focus)check(rectangle(s.focus),'O foco não cabe no ecrã. Centra o elemento antes de capturar.');
  }
- const renderer=hash(['showcase-scene.mjs','stage.mjs','direction.mjs','audiences.mjs','type.mjs','typefaces/manifest.json','print.mjs'].map(n=>digest(path.join(app,n))));
+ const renderer=hash(['showcase-scene.mjs','stage.mjs','kinetic.mjs','direction.mjs','audiences.mjs','type.mjs','typefaces/manifest.json','print.mjs'].map(n=>digest(path.join(app,n))));
  const vol=tracks.flat().some(l=>l.kind==='wave'||l.pulse)?envelope(plan,dir,duration):[];
  const revision=hash([renderer,plan,profile,signatures,shots]).slice(0,16);
  const out=path.join(base,profile.id,revision),cache=path.join(base,'cache');
@@ -124,6 +125,7 @@ export async function showcase(root,filename,opt={}){
  try{
   const page=await browser.newPage({offline:true});
   await mountType(page,style);await page.evaluate(registerPrint);
+  await page.addScriptTag({content:'window.lumeMotion=('+kinetics.toString()+')()'});
   await page.evaluate(compose,{...settings,logo});
   if(tracks.some(x=>x.length))await page.evaluate(stage,{...settings,logo,volume:vol});
   for(const [i,scene] of plan.scenes.entries()){
@@ -148,6 +150,25 @@ export async function showcase(root,filename,opt={}){
    try{
     const sample=Math.min(count-1,Math.floor(count*.71));
     const moments=new Set([0,sample,count-1,...(scene.steps||[]).flatMap(s=>[Math.max(0,Math.round(s.at*fps)-1),Math.min(count-1,Math.ceil(s.at*fps)),Math.min(count-1,Math.ceil((s.at+.12)*fps))])]);
+    // Sample key poses and interpolation, even when no browser events exist.
+    const poses=new Set();
+    for(const l of layers){
+     let prev=0;
+     for(const key of l.keys||[]){
+      for(const tau of [key.at,(prev+key.at)/2]){
+       const frame=Math.round((l.start+tau)*fps);
+       if(frame>=0&&frame<count)poses.add(frame);
+      }
+      prev=key.at;
+     }
+     if(l.read)for(const time of [l.read[0],(l.read[0]+l.read[1])/2,l.read[1]-1/fps]){
+      const n=Math.ceil((l.start+time)*fps);
+      if(n>=0&&n<count)moments.add(n);
+     }
+     if(l.stagger)poses.add(Math.round((l.start+l.stagger)*fps));
+    }
+    const ordered=[...poses].filter(v=>v>=0&&v<count).sort((a,b)=>a-b);
+    for(let j=0;j<Math.min(12,ordered.length);j++)moments.add(ordered[Math.round(j*(ordered.length-1)/Math.max(1,Math.min(11,ordered.length-1)))]);
     const evidence=[];
     for(let frame=0;frame<count;frame++){
      if(!job&&!moments.has(frame))continue;
@@ -155,7 +176,7 @@ export async function showcase(root,filename,opt={}){
      const jpeg=!dataAt&&f&&last!==f.file?fs.readFileSync(path.join(rush,f.file),'base64'):null;last=f?.file;
      const result=dataAt?await page.evaluate(a=>window.direct(a),{layers,data:dataAt(t),t,abs:abs+t,guide:!job}):
       {jpeg:await page.evaluate(a=>window.paint(a),{scene,shot:{focus:shot.focus,events:shot.events},t,i,jpeg,guide:!job}),issues:[]};
-     for(const issue of result.issues)if(!issues.some(x=>x.id===scene.id&&x.kind===issue.kind&&x.text===issue.text&&x.at===issue.at))issues.push({id:scene.id,...issue});
+     for(const issue of result.issues)if(!issues.some(x=>x.id===scene.id&&x.kind===issue.kind&&x.text===issue.text&&(issue.kind==='moving-text-outside-safe'||x.at===issue.at)))issues.push({id:scene.id,...issue});
      const bytes=Buffer.from(result.jpeg,'base64');
      if(job){
       await job.add(bytes);

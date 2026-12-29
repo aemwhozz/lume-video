@@ -6,7 +6,7 @@ import {grades,numeric,voices} from './finish.mjs';
 
 import {boardCopy} from './copy.mjs';
 import {audiences} from './audiences.mjs';
-export const topics=['audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction-film'];
+export const topics=['movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction-film'];
 export function guide(topic){
  if(!topic)return {topics,usage:'lume guide hooks'};
  check(topics.includes(topic),'Tema desconhecido. Usa lume guide.');
@@ -26,7 +26,8 @@ export const contract={
  style:{...defaults,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
-  studio:'DIRECTORY [--profile ID --variation 1|2|3 --target DESTINATION]',fonts:'',profiles:'[ID]',copy:'FILE|- [--profile ID]',
+  motion:'[DIRECTORY VIDEO --title TEXT --brand NAME [--music FILE --offset SEC --target DESTINATION]]',
+  studio:'DIRECTORY [--profile ID --variation 1|2|3 --target DESTINATION --treatment auto|iris|fold|blinds|calm|poster]',fonts:'',profiles:'[ID]',copy:'FILE|- [--profile ID]',
   compare:'PROJECT FIRST.mp4 SECOND.mp4 [--brief TEXT]',showcase:'PROJECT --scan --url URL --brief TEXT [--reference STYLE.json] or PROJECT PLAN.json [--dry-run | --capture [--allow-web] [--allow-writes] | --preview | --render --approved REV] [--target PROFILE]',watch:'PROJECT FILE [--speech] [--start SEC --duration SEC] or PROJECT URL --allow-web [--limit 16 | --gemini --model NAME --paid]',
   init:'PROJECT RAW [--profile ID --variation 1|2|3] --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',connect:'PROJECT [--write]',mcp:'PROJECT [--write]',status:'PROJECT',
   rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''

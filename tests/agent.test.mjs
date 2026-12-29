@@ -60,6 +60,7 @@ async function connect(p,write=false){
 test('MCP editorial tools return specific direction and leave the edit untouched',async t=>{
  const p=fixture(t),client=await connect(p);
  const ask=async (name,args)=>JSON.parse((await client.tool(name,args)).content[0].text);
+ assert.ok((await ask('lume_motion',{})).blends.includes('difference'));
  assert.equal((await ask('lume_profiles',{profile:'music'})).pairs.length,3);
  assert.equal((await ask('lume_copy',{text:'Cura garantida',profile:'health'})).pass,false);
  const spec={revision:1,operations:[{op:'set',id:'a',fields:{title:'A solução definitiva'}}]};

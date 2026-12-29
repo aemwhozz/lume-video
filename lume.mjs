@@ -20,10 +20,11 @@ import {compare} from './compare.mjs';
 import {showcase} from './showcase.mjs';
 import {social} from './social.mjs';
 import {audience,audiences,look} from './audiences.mjs';
+import {draftMotion,motionInfo} from './orbit.mjs';
 import {studio} from './studio.mjs';
 import {catalog} from './type.mjs';
 import {checkCopy} from './copy.mjs';
-const options=Object.fromEntries(['profile','variation','lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
+const options=Object.fromEntries(['title','brand','music','treatment','profile','variation','lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
 options.model={type:'string'};options.version={type:'boolean'};
 for(const k of ['target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url'])options[k]={type:'string'};
 for(const k of ['dry-run','include-words','json','write','capture','preview','render','allow-web','allow-writes','scan','speech','gemini'])options[k]={type:'boolean'};
@@ -37,6 +38,7 @@ async function main(){
  if(cmd==='capabilities')return contract;
  if(cmd==='profiles')return root?audience(root):audiences;
  if(cmd==='fonts')return catalog();
+ if(cmd==='motion')return root?draftMotion(root,a,opt):motionInfo();
  if(cmd==='studio')return studio(root,opt);
  if(cmd==='copy'){
   const data=payload(root);

@@ -6,7 +6,9 @@ import {grades} from './finish.mjs';
 
 export const tones=['cinema','editorial','impact'];
 import {audiences} from './audiences.mjs';
-const kinds=['artwork','film','capture','text','mark','rule','guides','wave','shade','fill'];
+import {kinetics} from './kinetic.mjs';
+const motion=kinetics();
+const kinds=['glow','shape','ribbon','artwork','film','capture','text','mark','rule','guides','wave','shade','fill'];
 const validColor=v=>['ink','paper','accent'].includes(v)||/^#[0-9a-f]{6}$/i.test(v);
 const full=[0,0,1,1];
 function auto(plan,s,i,p){
@@ -41,11 +43,12 @@ export function resolveLayers(plan,scene,index,profile){
  return layers.map((raw,id)=>{
   const {portrait:vertical,wide,targets,...layer}=raw;
   Object.assign(layer,portrait?vertical:wide,targets?.[profile.id]);
+  check(!Object.hasOwn(layer,'globalAt'),'globalAt é calculado pelo motor.');
   const l={box:full,start:0,end:scene.duration,motion:'none',fit:'contain',...layer};
   const fail='Camada inválida em '+scene.id+' / '+(id+1);
-  check(['screen',undefined].includes(l.blend)&&kinds.includes(l.kind)&&rectangle(l.box)&&[l.start,l.end].every(Number.isFinite)&&l.start>=0&&l.start<l.end&&l.end<=scene.duration,fail);
+  check(motion.validate(l)&&kinds.includes(l.kind)&&rectangle(l.box)&&[l.start,l.end].every(Number.isFinite)&&l.start>=0&&l.start<l.end&&l.end<=scene.duration,fail);
   check(['none','rise','push','pull','fade','wipe','slide'].includes(l.motion)&&['cover','contain'].includes(l.fit),fail);
-  for(const key of ['color','back','matte'])if(l[key]!=null)check(validColor(l[key]),fail);
+  for(const key of ['color','back','matte','edge'])if(l[key]!=null)check(validColor(l[key]),fail);
   for(const [key,min,max] of [['size',8,480],['weight',100,900],['radius',0,180],['alpha',0,1],['offset',0,86400],['speed',.05,6],['at',0,86400],['enter',0,10],['exit',0,10],['tracking',-12,50],['stroke',.25,12],['delay',0,120],['pulse',0,1]]){
    if(l[key]!==undefined)check(Number.isFinite(l[key])&&l[key]>=min&&l[key]<=max,fail);
   }
@@ -65,11 +68,24 @@ export function resolveLayers(plan,scene,index,profile){
 export function directionPlan(plan,profile){
  check(!plan.direction||tones.includes(plan.direction),'Escolhe cinema, editorial ou impact.');
  const tracks=plan.scenes.map((s,i)=>resolveLayers(plan,s,i,profile)),issues=[];
+ if(plan.overlays!==undefined){
+  const total=plan.scenes.reduce((n,s)=>n+Math.round(s.duration*30),0)/30;
+  const global=resolveLayers(plan,{id:'overlays',duration:total,layers:plan.overlays},0,profile);
+  let frame=0;
+  for(const [i,scene] of plan.scenes.entries()){
+   const now=frame/30;frame+=Math.round(scene.duration*30);
+   const overlap=global.filter(l=>l.start<frame/30&&l.end>now);
+   if(!overlap.length)continue;
+   check(tracks[i].length,'As sobreposições contínuas precisam de direction ou layers em '+scene.id);
+   // Keep the real start (including negative values) so the incoming shot never restarts the motion.
+   tracks[i].push(...overlap.map(l=>({...l,start:l.start-now,end:l.end-now,globalAt:now})));
+  }
+ }
  for(const [i,layers] of tracks.entries()){
   const scene=plan.scenes[i];
   for(const l of layers){
    if(l.kind==='text'){
-    const settled=l.end-l.start-(l.exit||0)-(['wipe','fade','slide','rise'].includes(l.motion)?l.enter??.45:0);
+    const settled=l.read?l.read[1]-l.read[0]:l.end-l.start-(l.exit||0)-Math.max(l.stagger||0,['wipe','fade','slide','rise'].includes(l.motion)?l.enter??.45:0);
     const need=Math.max(.8,l.text.trim().split(/\s+/).length*.3);
     if(settled<need-.001)issues.push({id:scene.id,text:l.text,kind:'short-hold',seconds:+settled.toFixed(2),suggested:+need.toFixed(2)});
     if(l.bleed)issues.push({id:scene.id,kind:'text-outside-safe-layout'});
@@ -84,7 +100,7 @@ export function directionPlan(plan,profile){
 function preparePlate(layer,dir,cache,signatures){
  const {file,grade='original',speed=1,offset=0}=layer;
  const src=source(dir,file),still=/\.(png|jpe?g|webp)$/i.test(src);
- const count=still?1:Math.ceil((layer.end-layer.start)*30);
+ const count=still?1:Math.ceil((layer.end-layer.start)*30-1e-8);
  const key=hash([signatures[file],grade,speed,offset,count,'plates-v1']).slice(0,24);
  const root=path.join(cache,'plates',key),manifest=path.join(root,'index.json');
  if(fs.existsSync(manifest)){
@@ -115,7 +131,7 @@ export function layerData(layers,dir,cache,signatures,shots,rush){
  const last=[];
  return t=>layers.map((l,k)=>{
   let file,events=[],at=t-l.start,focus;
-  if(t<l.start||t>=l.end)return null;
+  if(t<l.start-1e-8||t>=l.end-1e-8)return null;
   if(l.kind==='capture'){
    const shot=shots[l.from];
    at=l.at??(Math.max(0,t-l.start-(l.delay||0))*(l.speed??1)+(l.offset??0));

@@ -30,6 +30,20 @@ Abre `Estudos/index.html`. Para trabalhar sobre uma gravação usa, por exemplo,
 
 A revisão reconhece padrões em português e inglês. Para testar uma frase, guarda `{"text":"A fornada sai às quatro."}` em `guiao.json`. Em planos completos revê também as camadas por destino. Os avisos `revise` impedem aprovar o storyboard da gravação ou renderizar o plano. Os avisos `review` pedem confirmação humana. Confere sempre voz, contexto, fontes e factos. O revisor não determina autoria nem muda a transcrição. No MCP consulta `lume_profiles` e `lume_copy`.
 
+## Criar movimento
+
+O Atelier permite experimentar íris, dobras, persianas, uma passagem suave ou o cartaz original. Para ligar os planos usa uma forma que atravesse o corte, abre o vídeo dentro das letras ou acompanha uma ação da interface. Consulta os canais e os limites com `lume motion --json` ou com a ferramenta MCP `lume_motion`.
+
+```sh
+lume studio Estudos --profile art --treatment fold
+lume motion Abertura lua.mp4 --title "ÓRBITA" --brand "Lume" --music som.wav
+lume showcase Abertura Abertura/motion.json --capture
+lume showcase Abertura Abertura/motion.json --target instagram-reels --preview
+lume guide movement
+```
+
+O comando cria um estudo de 12 segundos com quatro segundos do vídeo. A opção `--offset` escolhe o início do excerto. A banda sonora é opcional e o excerto contribui apenas com imagem. O plano JSON fica ao lado das cópias. Ajusta-o à marca, à ação e à música. Para uma entrevista preserva o som direto na montagem principal. Revê os momentos de leitura, o movimento e as margens por destino antes de aprovar.
+
 ## Demonstrar uma app ou estudar uma referência
 
 Pede ao agente que use a skill com o produto e o resultado que queres mostrar. A CLI cria os ficheiros na pasta desse filme. Basta uma pasta nova para uma demonstração de produto.
