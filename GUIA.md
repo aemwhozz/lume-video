@@ -37,6 +37,12 @@ Revê o HTML de cada destino, substitui REVISAO pelo identificador que aprovaste
 
 Para analisar um vídeo num leitor público, usa `lume watch lancamento "URL" --allow-web`. Esta via requer um leitor visível e pesquisável. Uma página que exija sessão ou não exponha o vídeo pode falhar. Um ficheiro local autorizado permite medir o ritmo e transcrever. Existe também uma via opcional para YouTube público pelo Gemini. Consulta `lume guide watch` antes de autorizar custos. Por MCP, `lume_watch` analisa apenas vídeos locais na pasta references.
 
+### Direção visual e comparação A/B
+
+Em `lume guide direction-film` encontras as opções de composição. Escolhe `cinema`, `editorial` ou `impact` no campo `direction` do plano e personaliza cada cena com camadas. Podes mostrar a ação e a consequência em simultâneo, sincronizar duas gravações, animar um comparativo de cor e mudar a composição por destino. Revê os instantes de interação e a folha de cortes `joins.jpg`. Os avisos automáticos ajudam a localizar problemas de leitura e enquadramento.
+
+Para comparar duas montagens equivalentes, executa `lume compare pasta filme1.mp4 filme2.mp4`. O leitor local alterna duas versões em H.264 no mesmo instante, oculta os nomes até à revelação e guarda os votos num JSON quando o pedires. O relatório verifica se os dados da primeira pista de áudio são iguais. A preferência é decidida por quem vê os filmes.
+
 ## Rever com o rato e o teclado
 
 1. Em **Corte**, usa espaço para ouvir, clica numa palavra para retirar ou restaurar e no tempo para abrir o original. Arrasta as extremidades dos planos ou usa Dividir. Ctrl+Z desfaz e Ctrl+S guarda. A régua e a onda seguem o original. O relógio da montagem desconta o material removido. Confere o som de todas as junções no MP4. A pré-visualização interativa pode saltar entre excertos com alguma latência.

@@ -1,4 +1,4 @@
-# Lume Video 1.3 · Começa aqui
+# Lume Video 1.4 · Começa aqui
 
 Uma pasta contém a skill, a aplicação e a CLI. Não é necessário instalar um servidor MCP. Os pesos de transcrição e os binários grandes são transferidos na primeira instalação.
 

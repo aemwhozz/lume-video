@@ -121,9 +121,18 @@ export async function capture(plan,dir,out,opt){
       await snap(stamp+dt);
      }
     }
-    if(scene.expect)await visible(scene.expect);
+    let proof=null;
+    if(scene.expect){
+     const found=await visible(scene.expect);
+     const result=norm(await found.boundingBox());
+     check(result[0]+result[2]>0&&result[1]+result[3]>0&&result[0]<1&&result[1]<1,'Resultado fora da área visível.');
+     const at=Math.min(scene.duration-1/30,Math.max(frames.at(-1).at,scene.duration-.75));
+     while(frames.length>1&&frames.at(-1).at>=at)frames.pop();
+     await snap(at);
+     proof={at:sec(at),bounds:result,hold:sec(scene.duration-at),image:frames.at(-1).file};
+    }
     const b=scene.focus&&typeof scene.focus==='string'?norm(await (await visible(scene.focus)).boundingBox()):null;
-    shots[scene.id]={frames,events,focus:b,verified:!!scene.expect,steps:n};
+    shots[scene.id]={frames,events,focus:b,proof,verified:!!scene.expect,steps:n};
    }catch(e){throw Error('Captura de '+scene.id+' · ação '+n+' · '+(e.name==='TimeoutError'?'o elemento ou resultado esperado não ficou visível.':'confirma o URL, os seletores, os dados de teste e as permissões.')+(opt.debug?' '+e.message.split('\n')[0].replace(/https?:\/\/\S+/g,'[URL]'):''))}
   }
  }finally{await browser?.close()}

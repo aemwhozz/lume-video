@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "files": [
     "release.json",
     "app-info.md",
@@ -13,6 +13,10 @@
     "core.mjs",
     "agent.mjs",
     "showcase.mjs",
+    "stage.mjs",
+    "compare.mjs",
+    "direction.mjs",
+    "film-check.mjs",
     "showcase-scene.mjs",
     "capture.mjs",
     "discover.mjs",

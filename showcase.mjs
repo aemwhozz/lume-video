@@ -8,6 +8,9 @@ import {meter} from './finish.mjs';
 import {profiles} from './layouts.mjs';
 import {capture,rectangle,source,validateStep} from './capture.mjs';
 import {reviewPage} from './review.mjs';
+import {directionPlan,envelope,layerData} from './direction.mjs';
+import {stage} from './stage.mjs';
+import {filmCheck} from './film-check.mjs';
 import {compose} from './showcase-scene.mjs';
 
 const fps=30;
@@ -45,7 +48,7 @@ export function storyboard(plan,target='youtube'){
  }
  const duration=frames/fps;
  check(duration<=1200&&(!profile.limit||duration<=profile.limit),'Reduz a duração para este destino.');
- return {profile,frames,duration,timeline,style,cues:cues.join('\n')};
+ return {profile,frames,duration,timeline,style,cues:cues.join('\n'),...directionPlan(plan,profile)};
 }
 function encoder(dir,out){
  const proc=spawn(ff,['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-an','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-crf','15','-threads','6',out],{cwd:dir,windowsHide:true,stdio:['pipe','ignore','pipe']});
@@ -72,9 +75,9 @@ export async function showcase(root,filename,opt={}){
  check(root&&filename,'Usa lume showcase PASTA plano.json --dry-run');
  check(['capture','render','preview','dry-run'].filter(k=>opt[k]).length<=1,'Escolhe uma etapa de cada vez.');
  const plan=read(filename),dir=path.dirname(path.resolve(filename));
- const {timeline,profile,duration,frames,style,cues}=storyboard(plan,opt.target),info={target:profile.id,frames,duration,timeline};
+ const {timeline,profile,duration,frames,style,cues,tracks,issues}=storyboard(plan,opt.target),info={target:profile.id,frames,duration,timeline,issues};
  const signatures={};
- for(const name of [plan.voice,plan.music,plan.logo,...plan.scenes.map(s=>s.media)].filter(Boolean)){
+ for(const name of new Set([plan.voice,plan.music,plan.logo,...plan.scenes.map(s=>s.media),...tracks.flat().filter(l=>l.kind==='film').map(l=>l.file)].filter(Boolean))){
   const file=source(dir,name);signatures[name]=digest(file);
   if(name===plan.voice||name===plan.music){
    const m=media(file);check(m.streams.some(x=>x.codec_type==='audio'),'Falta uma pista de áudio.');
@@ -102,7 +105,8 @@ export async function showcase(root,filename,opt={}){
   for(const f of s.frames)check(/^[a-z0-9_-]+\.jpg$/.test(f.file)&&digest(path.join(rush,f.file))===f.sha,'As capturas mudaram. Repete --capture.');
   if(s.focus)check(rectangle(s.focus),'O foco não cabe no ecrã. Centra o elemento antes de capturar.');
  }
- const renderer=digest(path.join(app,'showcase-scene.mjs'));
+ const renderer=hash(['showcase-scene.mjs','stage.mjs','direction.mjs'].map(n=>digest(path.join(app,n))));
+ const vol=tracks.flat().some(l=>l.kind==='wave'||l.pulse)?envelope(plan,dir,duration):[];
  const revision=hash([renderer,plan,profile,signatures,shots]).slice(0,16);
  const out=path.join(base,profile.id,revision),cache=path.join(base,'cache');
  const board=path.join(out,'storyboard.html'),review=path.join(out,'review.mp4');
@@ -115,37 +119,54 @@ export async function showcase(root,filename,opt={}){
  try{
   const page=await browser.newPage({offline:true});
   await page.evaluate(compose,{...settings,logo});
+  if(tracks.some(x=>x.length))await page.evaluate(stage,{...settings,logo,volume:vol});
   for(const [i,scene] of plan.scenes.entries()){
    const shot=shots[scene.id]||{frames:[],events:[]};
-   const key=hash([renderer,settings,signatures[plan.logo],i,scene,shot]);
+   const layers=tracks[i],abs=timeline[i].at;
+   const deps=layers.map(l=>l.kind==='capture'?shots[l.from]:l.kind==='film'?signatures[l.file]:null);
+   const key=hash([renderer,settings,signatures[plan.logo],i,scene,shot,layers,deps,layers.some(l=>l.kind==='wave'||l.pulse)?[abs,hash(vol)]:null]);
    const target=key.slice(0,32)+'.mp4',dst=path.join(cache,target),receipt=dst+'.json';
    files.push("file '"+target+"'");
    const count=Math.round(scene.duration*fps);
-   if(opt.render&&fs.existsSync(dst)&&fs.existsSync(receipt)&&read(receipt).key===key&&read(receipt).sha===digest(dst)&&+media(dst).streams[0].nb_frames===count){reused.push(scene.id);continue}
+   if(opt.render&&fs.existsSync(dst)&&fs.existsSync(receipt)){
+    const prior=read(receipt);
+    if(prior.key===key&&prior.sha===digest(dst)&&+media(dst).streams[0].nb_frames===count){
+     for(const warning of prior.warnings||[])if(!issues.some(x=>hash(x)===hash(warning)))issues.push(warning);
+     reused.push(scene.id);continue;
+    }
+   }
    const tmp=randomUUID()+'.mp4';
+   const dataAt=layers.length?layerData(layers,dir,cache,signatures,shots,rush):null;
    const job=opt.render?encoder(cache,tmp):null;
    let last=null;
    try{
     const sample=Math.min(count-1,Math.floor(count*.71));
-    for(let frame=job?0:sample;frame<(job?count:sample+1);frame++){
+    const moments=new Set([0,sample,count-1,...(scene.steps||[]).flatMap(s=>[Math.max(0,Math.round(s.at*fps)-1),Math.min(count-1,Math.ceil(s.at*fps)),Math.min(count-1,Math.ceil((s.at+.12)*fps))])]);
+    const evidence=[];
+    for(let frame=0;frame<count;frame++){
+     if(!job&&!moments.has(frame))continue;
      const t=frame/fps,f=shot.frames.findLast(x=>x.at<=t)||shot.frames[0];
-     const jpeg=f&&last!==f.file?fs.readFileSync(path.join(rush,f.file),'base64'):null;last=f?.file;
-     const data=await page.evaluate(a=>window.paint(a),{scene,shot:{focus:shot.focus,events:shot.events},t,i,jpeg,guide:!job});
-     const bytes=Buffer.from(data,'base64');
+     const jpeg=!dataAt&&f&&last!==f.file?fs.readFileSync(path.join(rush,f.file),'base64'):null;last=f?.file;
+     const result=dataAt?await page.evaluate(a=>window.direct(a),{layers,data:dataAt(t),t,abs:abs+t,guide:!job}):
+      {jpeg:await page.evaluate(a=>window.paint(a),{scene,shot:{focus:shot.focus,events:shot.events},t,i,jpeg,guide:!job}),issues:[]};
+     for(const issue of result.issues)if(!issues.some(x=>x.id===scene.id&&x.kind===issue.kind&&x.text===issue.text&&x.at===issue.at))issues.push({id:scene.id,...issue});
+     const bytes=Buffer.from(result.jpeg,'base64');
      if(job){
       await job.add(bytes);
      }else{
-      fs.writeFileSync(path.join(out,scene.id+'.jpg'),bytes);
-      tiles.push('<figure><img src="'+scene.id+'.jpg" alt="'+html(scene.title)+'"><figcaption><b>'+timeline[i].at+' s · '+html(scene.title)+'</b><p>'+html(scene.line||'')+'</p></figcaption></figure>');
+      const name=frame===sample?scene.id+'.jpg':scene.id+'.'+frame+'.jpg';
+      fs.writeFileSync(path.join(out,name),bytes);
+      evidence.push('<a href="'+name+'" aria-label="'+sec(t+abs)+' s"><img src="'+name+'" alt="'+html(scene.title)+'">'+sec(t+abs)+' s</a>');
      }
     }
-    if(job){await job.close();fs.renameSync(path.join(cache,tmp),dst);write(receipt,{key,sha:digest(dst)});rendered.push(scene.id)}
+    if(!job)tiles.push('<figure><img src="'+scene.id+'.jpg" alt="'+html(scene.title)+'"><figcaption><b>'+abs+' s · '+html(scene.title)+'</b><p>'+html(scene.line||'')+'</p></figcaption><div>'+evidence.join('')+'</div></figure>');
+    if(job){await job.close();fs.renameSync(path.join(cache,tmp),dst);write(receipt,{key,sha:digest(dst),warnings:issues.filter(x=>x.id===scene.id)});rendered.push(scene.id)}
    }catch(e){job?.stop();throw e}
   }
  }finally{await browser.close()}
  const meta={...info,revision,board};
  if(!opt.render){
-  write(board,'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+html(plan.brand)+'</title><style>body{background:#111214;color:#eee;font:17px/1.4 system-ui;margin:4vw}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:24px}img{width:100%;max-height:63vh;object-fit:contain}figure{margin:0}figcaption{margin:12px 0}p{color:#b8b8b8}</style><h1>'+html(plan.brand)+' · '+profile.name+'</h1><p>'+duration+' s · '+revision+' · O contorno mostra a área segura. Confirma as ações, as afirmações e a privacidade antes de animar.</p><main>'+tiles.join('')+'</main>');
+  write(board,'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+html(plan.brand)+'</title><style>body{background:#111214;color:#eee;font:17px/1.4 system-ui;margin:4vw}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:24px}img{width:100%;max-height:63vh;object-fit:contain}figure{margin:0}div{display:flex;gap:8px;overflow:auto}a{flex:0 0 27%;color:#e2caa0;text-decoration:none;font-size:14px}figcaption{margin:12px 0}p{color:#b8b8b8}</style><h1>'+html(plan.brand)+' · '+profile.name+'</h1><p>'+duration+' s · '+revision+' · O contorno mostra a área segura. Confirma as ações, as afirmações e a privacidade antes de animar.</p>'+issues.map(q=>'<p>'+html(q.id)+' · '+html(q.kind)+' '+html(q.text||'')+'</p>').join('')+'<main>'+tiles.join('')+'</main>');
   write(path.join(out,'captions.srt'),cues);
   write(path.join(out,'share.md'),'# '+plan.brand+'\n\n'+(plan.share||plan.scenes[0].title)+'\n\n'+(plan.cta||'')+'\n');
   return {...meta,next:'Review storyboard before --render --approved '+revision};
@@ -160,9 +181,10 @@ export async function showcase(root,filename,opt={}){
  const drift=a?Math.abs(+v.duration-Number(a.duration)):0;
  check(+v.nb_frames===frames&&v.width===profile.width&&v.height===profile.height&&Math.abs(+v.duration-duration)<1/fps&&!!a===!!mix&&drift<1/fps,'Rever duração, formato e sincronismo.');
  check(!profile.maxBytes||Number(m.format.size)<=profile.maxBytes,'Excede o tamanho previsto.');
- video(['-ss',Math.min(1.45,plan.scenes[0].duration*.68),...input(review),'-frames:v',1,'-q:v',1,path.join(out,'poster.jpg')]);
+ video(['-ss',tracks[0].length?0:Math.min(1.45,plan.scenes[0].duration*.68),...input(review),'-frames:v',1,'-q:v',1,path.join(out,'poster.jpg')]);
  const player=path.join(out,'review.html');
  write(player,reviewPage([{name:profile.name,profile,src:'review.mp4',poster:'poster.jpg',timeline,revision,board:'storyboard.html'}]));
- const report={...meta,review,player,rendered,reused,size:[v.width,v.height],driftMs:Math.round(drift*1000),sound:a?meter(review):null,sha256:digest(review),stage:'review'};
+ const qc=filmCheck(review,timeline,out);
+ const report={...meta,review,player,qc,rendered,reused,size:[v.width,v.height],driftMs:Math.round(drift*1000),sound:a?meter(review):null,sha256:digest(review),stage:'review'};
  write(path.join(out,'report.json'),report);return report;
 }

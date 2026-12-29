@@ -4,6 +4,7 @@ import path from 'node:path';
 import http from 'node:http';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {compare} from '../compare.mjs';
 import {discover} from '../discover.mjs';
 import {showcase} from '../showcase.mjs';
 import {watch} from '../watch.mjs';
@@ -39,10 +40,10 @@ try{
  assert.ok(scan.items.some(x=>x.selector==='#add'));
  assert.ok(scan.reference.palette.length);
  video(['-i',clip,'-frames:v',1,path.join(root,'test.png')]);
- const spec={brand:'Orbit',url:'env:LUME_DEMO_APP',scenes:[
+ const spec={brand:'Orbit',direction:'cinema',url:'env:LUME_DEMO_APP',scenes:[
   {id:'app',duration:1,title:'Guardar',ready:'#add',steps:[{op:'click',selector:'#add',at:.25,expect:'#done',text:'Guardado'}],expect:'#done'},
   {id:'clip',duration:1,title:'Amostra',media:'sample.mp4',offset:.5},
-  {id:'still',media:'test.png',duration:1,title:'Imagem'},
+  {id:'still',media:'test.png',duration:1,title:'Imagem',layers:[{kind:'film',file:'sample.mp4',box:[0,0,1,1],grade:'warm'},{kind:'capture',from:'app',box:[.3,.4,.4,.3]}]},
   {id:'end',card:'close',duration:1,title:'Orbit'}
  ]};
  const file=path.join(root,'plan.json');
@@ -57,11 +58,16 @@ try{
  assert.equal((await run({preview:true})).revision,p.revision);
  await assert.rejects(run({render:true,approved:'old'}),/approved/);
  const first=await run({render:true,approved:p.revision});
+ assert.equal(first.qc.frames,120);assert.equal(first.qc.joins,3);
+ assert.ok(fs.existsSync(path.join(path.dirname(first.review),first.qc.sheet)));
  assert.equal(+media(first.review).streams[0].nb_frames,120);
  spec.scenes.at(-1).title='Nova frase';write(file,spec);
  await assert.rejects(run({render:true,approved:p.revision}),/approved/);
  const second=await run({render:true,approved:(await run({preview:true})).revision});
  assert.deepEqual(second.rendered,['end']);assert.deepEqual(second.reused,['app','clip','still']);
+ const session=compare(root,first.review,second.review);
+ assert.ok(fs.existsSync(session.player));assert.equal(session.frames,120);
+ assert.throws(()=>compare(root,clip,first.review));
  spec.scenes[0].steps[0].selector='#else';write(file,spec);
  await assert.rejects(run({preview:true}),/capture/);
  if(process.argv[2]){

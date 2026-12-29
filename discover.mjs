@@ -58,7 +58,7 @@ export async function discover(root,opt){
  const folder=path.resolve(root,'showcase','discovery',hash([inventory,opt.brief,reference]).slice(0,16));
  const file=path.join(folder,'draft.json');
  const duration=Math.min(8,Math.max(2,Math.round((reference?.hold||4)*2)/2));
- const draft={brand:'[Marca]',tag:'[Categoria]',url:'env:LUME_DEMO_APP',scenes:[
+ const draft={direction:'cinema',brand:'[Marca]',tag:'[Categoria]',url:'env:LUME_DEMO_APP',scenes:[
   {id:'hook',duration,title:'[Resultado concreto]',card:'open'},
   {id:'flow',duration,title:'[Uma ação observável]',ready:first.selector,steps:[],expect:first.selector},
   {id:'proof',duration,title:'[Prova no produto]',steps:[],expect:first.selector},

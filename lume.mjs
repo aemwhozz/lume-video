@@ -16,6 +16,7 @@ import {prepare} from './core.mjs';
 import {profiles,design,saveDesign} from './layouts.mjs';
 import {discover} from './discover.mjs';
 import {watch} from './watch.mjs';
+import {compare} from './compare.mjs';
 import {showcase} from './showcase.mjs';
 import {social} from './social.mjs';
 const options=Object.fromEntries(['lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
@@ -54,6 +55,7 @@ async function main(){
  }
  if(cmd==='formats')return profiles();
  check(root,'Indica a pasta do vídeo');
+ if(cmd==='compare')return compare(root,a,b,opt);
  if(cmd==='watch')return watch(root,a,opt);
  if(cmd==='showcase'&&opt.scan)return discover(root,opt);
  if(cmd==='showcase')return showcase(root,a,opt);

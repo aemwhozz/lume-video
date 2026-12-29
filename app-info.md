@@ -1,4 +1,4 @@
-# Lume Video 1.3.0
+# Lume Video 1.4.0
 
 O Lume junta uma aplicação local de montagem, uma CLI e uma skill para agentes. A plataforma testada é Windows x64. Linux x64 e macOS ARM64 são experimentais. O instalador cria o motor em AppData/Local/LumeVideo. O diretório .agents/skills serve também o Gemini CLI. Não instala um serviço permanente nem abre uma conta.
 
@@ -21,6 +21,8 @@ node tests/player.mjs PASTA_DE_ENSAIO PASTA_DE_CAPTURAS
 O teste do leitor requer a montagem sintética Eclipse. O ensaio de integração usa Windows, ambiente preparado, uma gravação que contenha duas frases separadas por uma pausa deliberada sobre silêncio, kit sintético com plano.jpg, exemplo.mp4 e brand.json, um WAV com impulsos a 120 BPM e uma frase WAV curta. A partir de uma pasta temporária, executa o script tests/workflow.mjs com os quatro argumentos na mesma ordem. Define LUME_TEST=1 para a renderização de ensaio com Remotion. O envio do avatar é simulado. Os testes não precisam de credenciais.
 
 ## Histórico
+
+**1.4.0** acrescenta direção por camadas, vídeo sincronizado em paralelo, onda calculada a partir da faixa sonora, prova visual de cada corte e comparação A/B. Os planos antigos conservam a composição anterior. As primeiras prévias da nova versão geram uma revisão nova.
 
 **1.3.0** acrescenta o modo de demonstração de produto, câmara por destino, revisão com notas, estudo de referências com fotogramas e a ferramenta MCP lume_watch. A análise web é opcional. Para testar a montagem de demonstração num ambiente instalado, executa `node tests/founder.mjs`. Podes acrescentar o caminho de um projeto de ensaio para incluir o teste MCP.
 
