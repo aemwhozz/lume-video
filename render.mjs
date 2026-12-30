@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import {gradeFilter,hdrTonemapFilter,atempoChain,voiceFilter,isHDR,mixdown,meter} from './finish.mjs';
 import {scoped} from './privacy.mjs';
 import path from 'node:path';
-import {app,video,videoAsync,media,mediaAsync,hash,write,read,sec,digest,fastDigest,renameSafe,check,board,gates,commit,asset,audioAsset,mkdir,input,fingerprints,validate,mapPool,workerCount,defaultThreads,codecArgs,codecSpec} from './core.mjs';
+import {app,video,videoAsync,media,mediaAsync,hash,write,read,sec,digest,fastDigest,renameSafe,check,board,gates,outputTimes,commit,asset,audioAsset,mkdir,input,fingerprints,validate,mapPool,workerCount,defaultThreads,codecArgs,codecSpec} from './core.mjs';
 import {phrases,props,needsBrowserOverlay,overlayAsync} from './motion.mjs';
 import {buildAss,assFilter} from './ass.mjs';
 import {layoutGraph,primaryLayout} from './layouts.mjs';
@@ -89,21 +89,9 @@ async function buildTransitionAndJLJoin(p,beats,keys,fps,master,codecFamily,scor
  const clipExt=master?'image.mov':'image.mp4';
  const hasTransitions=beats.some((b,i)=>i>0&&b.transition&&b.transition!=='none');
  const hasJL=p.cfg.sound&&beats.some(b=>(b.audioLead||0)>0||(b.audioTrail||0)>0);
- const overlaps=beats.map((b,i)=>{
-  if(i===0||!b.transition||b.transition==='none')return 0;
-  const maxFrames=Math.min(Math.floor(beats[i-1].frames/2),Math.floor(b.frames/2));
-  return Math.max(0,Math.min(Math.round((b.transitionDuration||0.35)*fps),maxFrames));
- });
- const totalFrames=beats.reduce((s,b,i)=>s+b.frames-overlaps[i],0);
+ const {overlaps,starts:beatStarts,frames:totalFrames}=outputTimes(beats,fps);
  const duration=totalFrames/fps;
  const totalSamples=Math.round(totalFrames*48000/fps);
- const beatStarts=[];
- let cursorFrames=0;
- for(let i=0;i<beats.length;i++){
-  if(i>0)cursorFrames-=overlaps[i];
-  beatStarts.push(cursorFrames/fps);
-  cursorFrames+=beats[i].frames;
- }
 
  // 1. Build video track (xfade when transitions exist, otherwise fast concat).
  const videoTrack=p.f('cache','tr-video-'+key+(master?'.mov':'.mp4'));
@@ -161,7 +149,7 @@ async function buildTransitionAndJLJoin(p,beats,keys,fps,master,codecFamily,scor
    aFilters.push(`[${i}:a:0]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,${speedA}${gainA}atrim=duration=${outDur.toFixed(6)},asetpts=PTS-STARTPTS,afade=t=in:d=${Math.min(fadeIn,outDur/2).toFixed(4)},afade=t=out:st=${Math.max(0,outDur-Math.min(fadeOut,outDur/2)).toFixed(4)}:d=${Math.min(fadeOut,outDur/2).toFixed(4)},adelay=${delayMs}|${delayMs}[ja${i}]`);
    mixInputs.push(`[ja${i}]`);
   }
-  aFilters.push(`${mixInputs.join('')}amix=inputs=${beats.length}:duration=longest:normalize=0,alimiter=limit=0.96:latency=1,apad=whole_len=${totalSamples},atrim=end_sample=${totalSamples},asetpts=PTS-STARTPTS[aout]`);
+  aFilters.push(`${mixInputs.join('')}amix=inputs=${beats.length}:duration=longest:normalize=0,alimiter=limit=0.96:level=0:latency=1,apad=whole_len=${totalSamples},atrim=end_sample=${totalSamples},asetpts=PTS-STARTPTS[aout]`);
   await videoAsync([...aArgs,'-filter_complex',aFilters.join(';'),'-map','[aout]','-vn','-ac','2','-ar','48000','-c:a','pcm_s24le',audioTrack]);
  }else{
   const aArgs=[];
@@ -186,7 +174,7 @@ async function buildTransitionAndJLJoin(p,beats,keys,fps,master,codecFamily,scor
  return {videoTrack,audioTrack,totalFrames,duration,totalSamples,beatStarts};
 }
 
-function overlayBox(o,w,h){
+export function overlayBox(o,w,h){
  const mode=o.mode||'pip';
  const defaultsBox=mode==='split-left'?{x:0,y:0,width:0.5,height:1}:mode==='split-right'?{x:0.5,y:0,width:0.5,height:1}:mode==='overlay'?{x:0,y:0,width:1,height:1}:{x:0.68,y:0.68,width:0.28,height:0.28};
  const x=Math.round((o.x??defaultsBox.x)*w);
@@ -258,7 +246,7 @@ async function applyMultiTrackAudio(p,baseAudioArgs,audioTracks,totalSamples,dur
   mixLabels[0]='[ducked]';
   mixLabels.push('[voMix]');
  }
- filters.push(`${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:normalize=0,alimiter=limit=0.95:latency=1,apad=whole_len=${totalSamples},atrim=end_sample=${totalSamples},asetpts=PTS-STARTPTS[aout]`);
+ filters.push(`${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1,apad=whole_len=${totalSamples},atrim=end_sample=${totalSamples},asetpts=PTS-STARTPTS[aout]`);
  await videoAsync([...args,'-filter_complex',filters.join(';'),'-map','[aout]','-vn','-ac','2','-ar','48000','-c:a','pcm_s24le','-t',duration,outFile]);
  return outFile;
 }
@@ -292,7 +280,7 @@ export async function render(p,engine='hyperframes',master=false,layout=null,opt
  const lutHash=name=>{if(!lutDigests.has(name))lutDigests.set(name,fastDigest(scoped(p.root,'references',name)));return lutDigests.get(name)};
  const prepared=beats.map(b=>{
   const {at,frame,transition,transitionDuration,audioLead,audioTrail,...independent}=b;
-  const key=hash([version,engine,p.cfg,p.language,rough?[b.start,b.end,b.frames,b.speed]:[independent,p.edit.style,p.edit.brand,b.asset&&brollHash(b.asset),b.lut&&lutHash(b.lut)]]).slice(0,24);
+  const key=hash([version,engine,p.cfg,p.language,rough?[b.start,b.end,b.frames,b.speed,b.focal]:[independent,p.edit.style,p.edit.brand,b.asset&&brollHash(b.asset),b.lut&&lutHash(b.lut)]]).slice(0,24);
   const dir=p.f('cache',key);mkdir(dir);
   return {b,key,dir};
  });
@@ -366,7 +354,7 @@ export async function render(p,engine='hyperframes',master=false,layout=null,opt
 
  if(score){
   const music=p.f('references',score.file);check(fastDigest(music)===score.sha,'Music track file has changed.');
-  join.push('-ss',score.offset,...input(music),'-filter_complex','[1:a]asplit=2[voice][side];[2:a]aresample=48000,volume='+score.gain+'dB,apad,atrim=duration='+duration+',afade=t=in:d=0.18,afade=t=out:st='+Math.max(0,duration-.55)+':d=0.55[m];[m][side]sidechaincompress=threshold=0.03:ratio=5:attack=12:release=320[bed];[voice][bed]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.93:latency=1,apad=whole_len='+totalSamples+',atrim=end_sample='+totalSamples+',asetpts=PTS-STARTPTS[mix]','-map','0:v:0','-map','[mix]');
+  join.push('-ss',score.offset,...input(music),'-filter_complex','[1:a]asplit=2[voice][side];[2:a]aresample=48000,volume='+score.gain+'dB,apad,atrim=duration='+duration+',afade=t=in:d=0.18,afade=t=out:st='+Math.max(0,duration-.55)+':d=0.55[m];[m][side]sidechaincompress=threshold=0.03:ratio=5:attack=12:release=320[bed];[voice][bed]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.93:level=0:latency=1,apad=whole_len='+totalSamples+',atrim=end_sample='+totalSamples+',asetpts=PTS-STARTPTS[mix]','-map','0:v:0','-map','[mix]');
  }else join.push('-map','0:v:0','-map','1:a:0');
  const stripVoice=voiceAppliedPreMix||(audioTracks.length>0&&!p.cfg.sound);
  const mixProject=stripVoice?{...p,edit:{...p.edit,mix:p.edit.mix?.lufs!=null?{voice:'original',lufs:p.edit.mix.lufs}:null}}:p;

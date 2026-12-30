@@ -2,7 +2,7 @@ import {lang} from './language.mjs';
 import {typeCSS,typography,fallbacks,stack} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {app,py,check,read,write,run,update,hash,digest,validStyle,media,board,asset,sec,still} from './core.mjs';
+import {app,py,check,read,write,run,update,hash,digest,validStyle,media,board,outputBoard,outputTimes,asset,sec,still} from './core.mjs';
 export function proofPage(p,candidate=read(p.f('edit','brand-candidate.json'))){
  const s=validStyle(candidate.style),a=candidate.assets;
  for(const k of ['logo','font'])if(a[k])check(/^brand-[a-f0-9]{16}\.(png|woff2)$/.test(a[k]),'Ficheiro inválido');
@@ -59,7 +59,7 @@ export function music(p,file,opt){
   const tempo=Number(opt.bpm);check(tempo>=30&&tempo<=300,'BPM fora do intervalo');
   m.bpm=tempo;beats=[];for(let i=0;i<m.seconds-offset;i+=60/tempo)beats.push(sec(i));
  }
- const matches=board(p).map(b=>{let best=null;
+ const matches=outputBoard(p).map(b=>{let best=null;
   for(const beat of beats)if(best===null||Math.abs(beat-b.at)<Math.abs(best-b.at))best=beat;
   return {id:b.id,at:b.at,nearest:best,shiftMs:best===null?null:Math.round((best-b.at)*1000)};
  });
@@ -69,17 +69,19 @@ export function music(p,file,opt){
 }
 export function align(p,revision){
  const grid=p.edit.score?.beats;check(grid?.length,'Analisa uma música primeiro.');
- const clips=structuredClone(p.edit.clips),changes=[];let t=0;
+ const clips=structuredClone(p.edit.clips),changes=[],fps=p.cfg.fps;
  for(let i=0;i<clips.length-1;i++){
-  const c=clips[i],fps=p.cfg.fps,old=c.end;
-  const at=t+Math.round((c.end-c.start)*fps)/fps;
+  const c=clips[i],old=c.end;
+  // Where the next shot really enters, after speed changes and transition overlaps.
+  const beats=board(p,{...p.edit,clips}),at=outputTimes(beats,fps).starts[i+1];
   const target=grid.reduce((a,b)=>Math.abs(b-at)<Math.abs(a-at)?b:a);
-  const end=sec(c.start+Math.round((target-t)*fps)/fps);
-  if(Math.abs(target-at)<.16&&end>c.start+.15&&end<=clips[i+1].start&&Math.abs(end-old)>.001&&
+  const end=sec(c.start+(beats[i].frames+Math.round((target-at)*fps))*beats[i].speed/fps);
+  // Shots can be reordered, so the limit is the next one in the source, not in the edit.
+  const limit=c.repeat?p.cfg.duration:clips.reduce((n,x)=>x!==c&&!x.repeat&&x.start>=old?Math.min(n,x.start):n,p.cfg.duration);
+  if(Math.abs(target-at)<.16&&end>c.start+.15&&end<=limit&&Math.abs(end-old)>.001&&
      !p.words.some(w=>w.start<Math.max(old,end)+.05&&w.end>Math.min(old,end)-.05)){
     c.end=end;changes.push({id:c.id,old,end});
   }
-  t+=Math.round((c.end-c.start)*fps)/fps;
  }
  return {project:changes.length?update(p,{revision,clips}):p,changes};
 }

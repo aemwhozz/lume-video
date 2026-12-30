@@ -8,6 +8,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.1.0] - 2026-12-30
+
+### Added
+- **NLE timelines now match the timing and layout of the Lume render** (`timeline.mjs`, `interchange.mjs`):
+  - Shots overlap at transitions, so the exported duration, overlays, extra audio, markers and captions line up with the finished film.
+  - `fade` and `dissolve` between plain shots become native, editable cross dissolves in OTIO/OTIOZ, Premiere XML and FCPXML.
+  - Wipes, slides and any transition that touches B-roll or graphics are rendered on a separate `V3 · Transitions` track, above a hard cut you can go back to.
+  - Overlays keep their position, size, opacity and source transparency as ProRes 4444 clips. Full-frame opaque overlays stay ProRes 422 HQ.
+  - J-cuts, L-cuts and crossfades are exported as overlapping dialogue clips, on an extra dialogue track when needed.
+  - `timeline.json` lists every transition and overlay.
+
+### Fixed
+- **Timing with transitions:** `inspect`, `apply`, `fillers`, `summary`, review audits, music alignment and the editor reported shot times and durations as if transitions did not overlap.
+- Music alignment ignored shot speed and could run into footage used by a reordered shot.
+- Rough cuts were not rebuilt after changing a shot's focal point.
+- The audio limiter raised loud mixes back to 0 dBFS. It now holds the intended ceiling.
+- `SKILL.md` listed `cut` as a transition value. The valid value is `none`.
+- Long caption lines could run past the safe margins instead of wrapping.
+- Still previews failed on projects with a 3D LUT and ignored shot speed. The safe-area check now reserves the entry travel of rising and sliding titles.
+- B-roll stills ignored the chosen offset, and the B-roll index ignored rotation metadata from phones.
+- Splitting a shot left its L-cut tail on the first half. In the editor, notes also stayed on the wrong half.
+- In the editor, trimming the start of a shot or removing words now moves its video B-roll by the same amount. Removing a word in the middle of a shot keeps the look, B-roll and notes on the second half.
+- Silent footage could end in a clip too short to be valid.
+- Audio-only files are refused with a clear message.
+- Timeline export failed when an overlay was longer than its media, and could place notes on the wrong shot.
+- The local server supports suffix byte ranges and empty files, and refuses a second change that was still uploading when another task started.
+- In collections, previewing an excerpt while the video was already playing ran past its end. A project that fails to open no longer stays selected.
+
+---
+
 ## [2.0.0] - 2026-12-30
 
 ### Added

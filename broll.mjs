@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {app,ff,py,open,check,read,write,run,fastDigest,media,nameOK,asset} from './core.mjs';
+import {dimensions} from './layouts.mjs';
 import {scoped} from './privacy.mjs';
 import {inventory,isCollection,original} from './inbox.mjs';
 
@@ -54,6 +55,8 @@ function expandTokens(query){
  return [...out];
 }
 
+// Bump when stored tags would differ for the same file.
+const indexVersion=2;
 function listAssets(root){
  root=path.resolve(root);
  if(isCollection(root)){
@@ -82,7 +85,7 @@ function listAssets(root){
   try{
    const info=media(file);
    const v=info.streams.find(s=>s.codec_type==='video');
-   width=v?.width||0;height=v?.height||0;
+   if(v)[width,height]=dimensions(v);
    duration=kind==='video'?Number(v?.duration||info.format?.duration||0):0;
   }catch{}
   items.push({id:name,name,kind,file,sha:fastDigest(file),width,height,duration,wordsFile:null});
@@ -92,9 +95,9 @@ function listAssets(root){
 
 export function indexBroll(root,prelisted=null){
  const {scope,cacheFile,items}=prelisted||listAssets(root);
- let existing={version:1,entries:{}};
+ let existing={version:indexVersion,entries:{}};
  if(fs.existsSync(cacheFile)){
-  try{existing=read(cacheFile)}catch{}
+  try{const saved=read(cacheFile);if(saved.version===indexVersion)existing=saved}catch{}
  }
  const entries={};
  const toAnalyze=[];
@@ -124,7 +127,7 @@ export function indexBroll(root,prelisted=null){
    if(fs.existsSync(tmpFile))fs.unlinkSync(tmpFile);
   }
  }
- const saved={version:1,scope,updatedAt:new Date().toISOString(),entries};
+ const saved={version:indexVersion,scope,updatedAt:new Date().toISOString(),entries};
  write(cacheFile,saved);
  return {scope,total:items.length,analyzed:toAnalyze.length,cached:items.length-toAnalyze.length,items:items.map(it=>entries[it.id])};
 }
