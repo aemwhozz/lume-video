@@ -43,7 +43,7 @@
 - **100% Offline Local AI (Free, Zero Cloud APIs):** Local `faster-whisper` transcription with CUDA/VAD + speaker diarization (`--diarize`), multilingual filler-word cutting (`--cut-fillers` / `lume fillers`), neural RNNoise voice denoising (`mix.voice: "neural"`), YuNet ONNX face-tracking auto-reframe (`lume reframe`), and offline visual/bilingual (EN/PT) B-roll search (`lume index` / `lume find-broll`).
 - **Fast local rendering pipeline:** Auto-probed hardware encoding (`H.264`, `HEVC`, `AV1` via `nvenc`, `amf`, `h264_mf` / QSV, `vaapi`, `videotoolbox`, with software fallback), parallel multi-beat rendering, and instant `--fast` stream-copy clips.
 - **Non-destructive & private by default:** Original files stay untouched. Runs strictly on `127.0.0.1` with scoped filesystem containment, no telemetry, no subscriptions, and explicit opt-in before sharing text, previews, or write access with an assistant.
-- **Pro handoff when you need an NLE:** Export editable multi-track timelines (`V4 · Overlays`, `A3 · SFX & Voiceover`) with ProRes 422 HQ media, 24-bit WAV audio, markers, and SRT captions for **DaVinci Resolve (`.otioz`)**, **Premiere Pro (`.xml`)**, **Final Cut Pro (`.fcpxml`)**, or **OpenTimelineIO (`.otio`)**.
+- **Pro handoff when you need an NLE:** Export editable multi-track timelines (`V4 · Overlays`, `A3 · SFX & Voiceover`) that match the render's timing, with native cross dissolves, positioned overlays, J/L-cuts, ProRes 422 HQ media, 24-bit WAV audio, markers, and SRT captions for **DaVinci Resolve (`.otioz`)**, **Premiere Pro (`.xml`)**, **Final Cut Pro (`.fcpxml`)**, or **OpenTimelineIO (`.otio`)**.
 
 ---
 

@@ -71,7 +71,7 @@ export function buildAss(x){
   'ScriptType: v4.00+',
   `PlayResX: ${w}`,
   `PlayResY: ${h}`,
-  'WrapStyle: 2',
+  'WrapStyle: 0',
   'ScaledBorderAndShadow: yes',
   '',
   '[V4+ Styles]',

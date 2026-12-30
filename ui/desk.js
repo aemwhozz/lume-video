@@ -241,7 +241,8 @@ function excerptDialog(p,f){
   if(v.currentTime>=end.valueAsNumber){v.pause();v.currentTime=end.valueAsNumber;playing=false}
   else requestAnimationFrame(tick);
  }
- v.onpause=()=>{playing=false};
+ // A pause queued by range() can arrive after playback has restarted.
+ v.onpause=()=>{if(v.paused)playing=false};
  const save=async format=>{
   lockPanel(true);v.pause();output.replaceChildren();
   try{
@@ -341,7 +342,7 @@ async function create(name){
  $('projects').add(new Option(p.name,p.id));display(p);location.hash=p.id;
  if(saved){$('brief').value=saved.brief;$('target').value=saved.target;provider=saved.provider;explain()}
 }
-$('projects').onchange=async()=>{lock('A abrir…');try{error();await reload($('projects').value);explain();lock()}catch(e){fail(e)}};
+$('projects').onchange=async()=>{lock('A abrir…');try{error();await reload($('projects').value);explain();lock()}catch(e){$('projects').value=project?.id||'';fail(e)}};
 $('new').onclick=()=>{
  const field=el('input'),msg=el('p','','alert');field.placeholder='Collection name';field.setAttribute('aria-label','Collection name');field.maxLength=90;
  const action=btn('Create collection',async()=>{try{action.disabled=true;await create(field.value.trim());popup.close();error()}catch(e){msg.textContent=e.message;action.disabled=false}},'primary');

@@ -24,13 +24,16 @@ export function stream(req,res,f){
  check(type,'Formato inválido');
  let start=0,end=size-1,code=200;
  if(req.headers.range){
-  const match=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
-  if(!match||+match[1]>=size){res.writeHead(416);return res.end()}
-  start=+match[1];if(match[2])end=Math.min(end,+match[2]);code=206;
+  const match=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range),suffix=match&&!match[1];
+  if(!match||(suffix?!+match[2]||!size:+match[1]>=size)){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end()}
+  // bytes=-500 asks for the last 500 bytes.
+  if(suffix)start=Math.max(0,size-+match[2]);
+  else{start=+match[1];if(match[2])end=Math.min(end,+match[2])}
+  code=206;
   check(end>=start,'Intervalo inválido');res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+size);
  }
  res.writeHead(code,{'Content-Type':type,'Content-Length':end-start+1,'Accept-Ranges':'bytes'});
- if(req.method==='HEAD')return res.end();
+ if(req.method==='HEAD'||!size)return res.end();
  const file=fs.createReadStream(f,{start,end});file.on('error',()=>res.destroy());res.on('close',()=>file.destroy());file.pipe(res);
 }
 export function serve(project,opt={}){
@@ -69,6 +72,8 @@ export function serve(project,opt={}){
     check(req.headers.origin===origin&&req.headers['content-type']==='application/json','Origem inválida');
     let data='';req.setEncoding('utf8');for await(const chunk of req){data+=chunk;check(data.length<3000000,'Pedido demasiado grande')}
     const body=JSON.parse(data);
+    // Another request may have started while this body was arriving.
+    check(!busy,'A renderizar. Aguarda.');
     check(body.revision===p.edit.revision,'O projeto mudou. Recarrega a página.');
     if(route==='save'){
      const {revision,clips,notes,designs,style,corrections,mix,overlays,audioTracks}=body;
