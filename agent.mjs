@@ -2,7 +2,7 @@ import {lang} from './language.mjs';
 import {typography} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,nameOK,media,still,defaults,fonts,motions,effects} from './core.mjs';
+import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,audioAsset,nameOK,media,still,defaults,fonts,motions,effects,captionStyles,transitions,overlayModes,findFillers} from './core.mjs';
 import {design,profiles} from './layouts.mjs';
 import {grades,numeric,voices} from './finish.mjs';
 
@@ -17,15 +17,19 @@ export function guide(topic){
 }
 const actions={
  set:['id','anchor','fields'],trim:['id','anchor','start','end'],split:['id','anchor','at','newId'],
- remove:['id','anchor'],insert:['id','start','end'],correct:['word','text'],note:['id','anchor','at','text'],
+ remove:['id','anchor'],insert:['id','start','end','index','repeat'],reorder:['order'],
+ overlay:['id','asset','start','end','offset','mode','x','y','width','height','opacity','remove'],
+ audio:['id','asset','at','start','end','gainDb','duck','remove'],
+ correct:['word','text'],note:['id','anchor','at','text'],
  style:['fields'],mix:['fields']
 };
 export const contract={
  version:1,transport:'UTF-8 JSON · lume apply PROJECT FILE or stdin (-)',clock:'seconds in source, end exclusive. inspect.at is output time.',
  revision:'Use the current revision from inspect. Dry-run first. Reload after any edit or approval.',
  actions,selectors:'Use exactly one of id (stable) or anchor (unique text or word ID). Operations run in order.',
- shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:effects,placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',focus:'[x,y] in 0..1',grade:Object.keys(grades),...numeric},
- style:{...defaults,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
+ shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:effects,placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',focus:'[x,y] in 0..1',grade:Object.keys(grades),lut:'basename .cube in references/',speed:'0.25..4',transition:transitions,transitionDuration:'0.1..1.5',audioLead:'0..2 (J-cut seconds)',audioTrail:'0..2 (L-cut seconds)',...numeric},
+ overlayModes,
+ style:{...defaults,captionStyles,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
   moments:'VIDEO_OR_COLLECTION [--asset ID] [--duration 4 --limit 3 | --query PHRASE] --json',clip:'VIDEO [--start SECONDS --end SECONDS | --from-frame FIRST --to-frame EXCLUSIVE] [--output FILE.mp4] --json',gif:'VIDEO [--start SECONDS --duration SECONDS] [--width 540 --fps 20 --output FILE.gif] --json',
@@ -35,8 +39,8 @@ export const contract={
   motion:'[DIRECTORY VIDEO --title TEXT --brand NAME [--music FILE --offset SEC --target DESTINATION]]',
   provider:'[native|higgsfield|other] [quote FILE --cli ABSOLUTE-PATH --allow-web --consent] --json',cues:'FILE [--fps 30 --duration 10 --start 0] --json',scene:'NEW-DIRECTORY [--music FILE --title TEXT]',studio:'DIRECTORY [--lang TAG --title TEXT --profile ID --variation 1|2|3 --target DESTINATION --treatment auto|iris|fold|blinds|calm|poster]',fonts:'[--title TEXT --lang BCP47 | --list-support]',profiles:'[ID]',copy:'FILE|- [--profile ID]',
   compare:'PROJECT FIRST.mp4 SECOND.mp4 [--brief TEXT]',showcase:'PROJECT --scan --url URL --brief TEXT [--reference STYLE.json] or PROJECT PLAN.json [--dry-run | --capture [--allow-web] [--allow-writes] | --preview | --render --approved REV] [--target PROFILE]',watch:'PROJECT FILE [--speech] [--start SEC --duration SEC] or PROJECT URL --allow-web [--limit 16 | --gemini --model NAME --paid]',
-  init:'PROJECT RAW [--profile ID --variation 1|2|3] --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',connect:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',mcp:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',status:'PROJECT',
-  rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''
+  init:'PROJECT RAW [--profile ID --variation 1|2|3] [--cut-fillers] [--diarize] [--speakers N] --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',fillers:'PROJECT',reframe:'PROJECT [--apply] [--smooth 0.75] [--fps 2] [--beat ID] [--dry-run]',index:'COLLECTION_OR_PROJECT','find-broll':'COLLECTION_OR_PROJECT --query TEXT [--limit 5]',connect:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',mcp:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',status:'PROJECT',
+  rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final|all --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--codec h264|hevc|av1] [--fast] [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''
  },topics,audiences:audiences.map(a=>a.id),approvals:['cut','board','final'],network:'Local by default. Explicit web capture, reference analysis, external avatar service, provider estimates, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
 };
 export function requireFields(obj,keys){
@@ -55,24 +59,66 @@ const idOK=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(id)&&!(id in O
 const atOK=t=>Number.isFinite(t)&&t>=0;
 const patch=(original,fields,allowed)=>{
  requireFields(fields,allowed);
- check(Object.keys(fields).length,'Indica os campos a alterar.');
+ check(Object.keys(fields).length,'Specify fields to update.');
  const out={...original};
  for(const [k,v] of Object.entries(fields))if(v===null)delete out[k];else out[k]=v;
  return out;
 };
 function action(p,e,o){
- check(typeof o?.op==='string'&&Object.hasOwn(actions,o.op),'Operação desconhecida.');
+ check(typeof o?.op==='string'&&Object.hasOwn(actions,o.op),'Unknown operation.');
  requireFields(o,['op',...actions[o.op]]);
  if(o.op==='mix'){e.mix=patch(e.mix,o.fields,['voice','lufs']);if(!Object.keys(e.mix).length)e.mix=null;return}
- if(o.op==='style'){e.style=patch(e.style,o.fields,Object.keys(defaults));return}
- if(o.op==='correct'){check(p.words.some(w=>w.id===o.word),'Palavra inexistente.');e.corrections??={};if(o.text===null)delete e.corrections[o.word];else e.corrections[o.word]=o.text;return}
+ if(o.op==='style'){e.style=patch(e.style,o.fields,[...Object.keys(defaults),'captionStyle']);return}
+ if(o.op==='correct'){check(p.words.some(w=>w.id===o.word),'Word not found.');e.corrections??={};if(o.text===null)delete e.corrections[o.word];else e.corrections[o.word]=o.text;return}
+ if(o.op==='overlay'){
+  check(idOK(o.id),'Invalid overlay ID.');
+  e.overlays=Array.isArray(e.overlays)?e.overlays:[];
+  const idx=e.overlays.findIndex(x=>x.id===o.id);
+  if(o.remove===true){if(idx>=0)e.overlays.splice(idx,1);return}
+  const prev=idx>=0?e.overlays[idx]:{};
+  const next={...prev,id:o.id};
+  for(const k of ['asset','start','end','offset','mode','x','y','width','height','opacity'])if(o[k]!==undefined)next[k]=o[k];
+  if(idx>=0)e.overlays[idx]=next;else e.overlays.push(next);
+  return;
+ }
+ if(o.op==='audio'){
+  check(idOK(o.id),'Invalid audio track ID.');
+  e.audioTracks=Array.isArray(e.audioTracks)?e.audioTracks:[];
+  const idx=e.audioTracks.findIndex(x=>x.id===o.id);
+  if(o.remove===true){if(idx>=0)e.audioTracks.splice(idx,1);return}
+  const prev=idx>=0?e.audioTracks[idx]:{};
+  const next={...prev,id:o.id};
+  for(const k of ['asset','at','start','end','gainDb','duck'])if(o[k]!==undefined)next[k]=o[k];
+  if(idx>=0)e.audioTracks[idx]=next;else e.audioTracks.push(next);
+  return;
+ }
+ if(o.op==='reorder'){
+  check(Array.isArray(o.order)&&o.order.length===e.clips.length,'order must list every shot ID exactly once.');
+  const byId=new Map(e.clips.map(c=>[c.id,c]));
+  const seen=new Set();
+  const next=[];
+  for(const id of o.order){
+   check(typeof id==='string'&&byId.has(id)&&!seen.has(id),'Invalid or duplicate shot ID in reorder: '+id);
+   seen.add(id);next.push(byId.get(id));
+  }
+  e.clips=next;return;
+ }
  if(o.op==='insert'){
-  check(idOK(o.id)&&!e.clips.some(c=>c.id===o.id),'Novo ID inválido.');
-  e.clips.push({id:o.id,start:o.start,end:o.end});e.clips.sort((a,b)=>a.start-b.start);return;
+  check(idOK(o.id)&&!e.clips.some(c=>c.id===o.id),'Invalid new shot ID.');
+  const clip={id:o.id,start:o.start,end:o.end,...(o.repeat===true?{repeat:true}:{})};
+  if(o.index!==undefined){
+   check(Number.isInteger(o.index)&&o.index>=0&&o.index<=e.clips.length,'Invalid insert index.');
+   e.clips.splice(o.index,0,clip);
+  }else{
+   const chronological=e.clips.every((x,idx)=>idx===0||x.start>=e.clips[idx-1].start);
+   if(chronological){e.clips.push(clip);e.clips.sort((a,b)=>a.start-b.start)}
+   else e.clips.push(clip);
+  }
+  return;
  }
  const [b,i]=resolve(p,e,o),id=b.id,c=e.clips[i],d=e.designs[id]||{};
  if(o.op==='note'){
-  check(typeof o.text==='string'&&o.text.trim()&&atOK(o.at??b.start)&&(o.at??b.start)>=b.start&&(o.at??b.start)<b.end,'Nota ou tempo inválido.');
+  check(typeof o.text==='string'&&o.text.trim()&&atOK(o.at??b.start)&&(o.at??b.start)>=b.start&&(o.at??b.start)<b.end,'Invalid note or timestamp.');
   e.notes.push({source:o.at??b.start,beat:id,text:o.text});return;
  }
  if(o.op==='set'){
@@ -81,16 +127,18 @@ function action(p,e,o){
   e.designs[id]=next;return;
  }
  if(o.op==='trim'){
-  check(o.start!==undefined||o.end!==undefined,'Indica o início ou o fim.');
+  check(o.start!==undefined||o.end!==undefined,'Specify start or end.');
   if(o.start!==undefined)c.start=o.start;
   if(o.end!==undefined)c.end=o.end;
   if(d.asset&&o.start!==undefined&&/\.(mp4|mov|webm|mkv|m4v)$/i.test(d.asset))d.offset=sec(Math.max(0,(d.offset||0)+o.start-b.start));
   return;
  }
  if(o.op==='remove'){e.clips.splice(i,1);delete e.designs[id];return}
- check(atOK(o.at)&&o.at>b.start&&o.at<b.end&&idOK(o.newId)&&!e.clips.some(c=>c.id===o.newId),'Divisão ou novo ID inválido.');
- c.end=o.at;e.clips.splice(i+1,0,{id:o.newId,start:o.at,end:b.end});
- e.designs[o.newId]={...d,title:'',label:'',...(b.asset?{offset:sec(b.offset+o.at-b.start)}:{})};
+ check(atOK(o.at)&&o.at>b.start&&o.at<b.end&&idOK(o.newId)&&!e.clips.some(c=>c.id===o.newId),'Invalid split point or new ID.');
+ c.end=o.at;e.clips.splice(i+1,0,{id:o.newId,start:o.at,end:b.end,...(c.repeat?{repeat:true}:{})});
+ const {transition:_tr,transitionDuration:_td,audioLead:_al,audioTrail:_at,...inherited}=d;
+ const isVidAsset=b.asset&&/\.(mp4|mov|webm|mkv|m4v)$/i.test(b.asset);
+ e.designs[o.newId]={...inherited,title:'',label:'',...(isVidAsset?{offset:sec(b.offset+(o.at-b.start))}:{})};
  for(const n of e.notes)if(n.beat===id&&n.source>=o.at)n.beat=o.newId;
 }
 const state=(p,e=p.edit)=>{
@@ -98,15 +146,22 @@ const state=(p,e=p.edit)=>{
  return {gates:g,next:!g.cut?'review_cut':!g.board?'review_storyboard':!g.render?'render':!g.final?'review_final':'export'};
 };
 const short=b=>({id:b.id,at:sec(b.at),start:b.start,end:b.end,line:b.line});
-function problems(p,shots){
+function problems(p,shots,edit=p.edit){
  const issues=[],files=new Map();
  for(const b of shots){
   if(b.missing){issues.push({code:'MISSING_ASSET',id:b.id,asset:b.asset});continue}
+  if(b.missingLut){issues.push({code:'MISSING_LUT',id:b.id,lut:b.lut})}
   if(b.asset&&/\.(mp4|mov|mkv|webm|m4v)$/i.test(b.asset)){
    if(!files.has(b.asset))files.set(b.asset,+media(asset(p.root,'B-roll',b.asset)).format.duration);
-   if(files.get(b.asset)+1/p.cfg.fps<b.offset+b.frames/p.cfg.fps)issues.push({code:'SHORT_ASSET',id:b.id,asset:b.asset});
+   if(files.get(b.asset)+1/p.cfg.fps<b.offset+(b.frames/p.cfg.fps)*(b.speed||1))issues.push({code:'SHORT_ASSET',id:b.id,asset:b.asset});
   }
   if(p.words.some(w=>[b.start,b.end].some(t=>t>w.start+.04&&t<w.end-.04)))issues.push({code:'WORD_BOUNDARY',id:b.id});
+ }
+ for(const o of edit.overlays||[]){
+  if(!fs.existsSync(asset(p.root,'B-roll',o.asset)))issues.push({code:'MISSING_OVERLAY',id:o.id,asset:o.asset});
+ }
+ for(const a of edit.audioTracks||[]){
+  if(!fs.existsSync(audioAsset(p.root,a.asset)))issues.push({code:'MISSING_AUDIO',id:a.id,asset:a.asset});
  }
  return issues;
 }
@@ -122,11 +177,11 @@ export function apply(p,spec,dryRun=true){
  const before=board(p),after=board(p,clean),old=new Map(before.map(b=>[b.id,b]));
  const changed=after.filter(b=>hash(b)!==hash(old.get(b.id)??null)).map(b=>({...short(b),fields:clean.designs[b.id]}));
  const removed=before.filter(x=>!after.some(y=>x.id===y.id)).map(short);
- const issues=problems(p,after);
+ const issues=problems(p,after,clean);
  const noop=hash(p.edit)===hash(clean);
- const preview={dryRun,copy:boardCopy(after,p.cfg.profile),revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,mix:clean.mix||null,style:clean.style,seconds:sec(after.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),...state(p,clean)};
+ const preview={dryRun,copy:boardCopy(after,p.cfg.profile),revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,overlays:(clean.overlays||[]).length,audioTracks:(clean.audioTracks||[]).length,mix:clean.mix||null,style:clean.style,seconds:sec(after.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),...state(p,clean)};
  if(!dryRun&&!noop){
-  check(!issues.some(x=>['MISSING_ASSET','SHORT_ASSET'].includes(x.code)),'Fix missing or short assets reported by --dry-run.');
+  check(!issues.some(x=>['MISSING_ASSET','SHORT_ASSET','MISSING_LUT','MISSING_OVERLAY','MISSING_AUDIO'].includes(x.code)),'Fix missing or short assets/LUTs/overlays/audio reported by --dry-run.');
   preview.revision=commit(p,clean).edit.revision;
  }
  return preview;
@@ -158,11 +213,21 @@ export function hooks(p){
   send();
  }
  const ranked=candidates.map((c,i)=>({c,i,priority:(i===0?10:0)+(c.cues[0]==='statement'?0:2)+(!c.contextRequired?1:0)+(c.end-c.start<=5?1:0)})).sort((a,b)=>b.priority-a.priority||a.i-b.i);
- return {revision:p.edit.revision,count:candidates.length,candidates:ranked.slice(0,10).map(o=>o.c),note:'Excertos da montagem. Ouve o contexto e confirma o sentido antes de sugerir mudanças. A ordem foi preservada no projeto.'};
+ return {revision:p.edit.revision,count:candidates.length,candidates:ranked.slice(0,10).map(o=>o.c),note:'Excerpts from the current edit. Listen in context and confirm intent before suggesting changes. Shot order was preserved.'};
+}
+export function fillers(p){
+ const langCode=p.language||p.cfg.lang||'auto';
+ const retained=[];
+ for(const b of board(p)){
+  for(const w of findFillers(b.words,langCode)){
+   retained.push({...w,beat:b.id,at:sec(b.at+Math.max(0,w.start-b.start)/(b.speed||1))});
+  }
+ }
+ return {revision:p.edit.revision,language:langCode,count:retained.length,fillers:retained,totalInSource:findFillers(p.words,langCode).length};
 }
 export function inspect(p,opt={}){
  const {query,beat}=opt,limit=Number(opt.limit??20),offset=Number(opt.offset??0);
- check(Number.isInteger(limit)&&limit>=1&&limit<=100&&Number.isInteger(offset)&&offset>=0,'Usa limit de 1 a 100 e offset ≥ 0.');
+ check(Number.isInteger(limit)&&limit>=1&&limit<=100&&Number.isInteger(offset)&&offset>=0,'Use limit 1..100 and offset >= 0.');
  const all=board(p),results=all.filter(b=>(!beat||b.id===beat)&&(!query||match(b,query)));
  const portion=results.slice(offset,offset+limit),s=state(p);
  const file=p.f('edit','request.txt');
@@ -173,7 +238,7 @@ export function inspect(p,opt={}){
   shots:portion.map(b=>({...short(b),anchor:b.anchor,frames:b.frames,missing:b.missing,design:p.edit.designs[b.id]||{},still:p.f('cache',still(b)),...(opt.includeWords?{words:b.words}:{})})),
   ...(opt.includeWords?{sourceWords:allWords.slice(offset,offset+limit).map(w=>({...w,kept:all.some(b=>selected(b,w)),corrected:p.edit.corrections?.[w.id]})),wordCount:allWords.length}:{}),
   notes:p.edit.notes,assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpe?g|webp|png|mp4|mov|mkv|webm|m4v)$/i.test(n)),references:fs.readdirSync(p.f('references')).filter(nameOK),
-  style:p.edit.style,brand:p.edit.brand||null,mix:p.edit.mix||null,score:p.edit.score?{file:p.edit.score.file,bpm:p.edit.score.bpm,gain:p.edit.score.gain,offset:p.edit.score.offset}:null,
+  style:p.edit.style,brand:p.edit.brand||null,mix:p.edit.mix||null,overlays:p.edit.overlays||[],audioTracks:p.edit.audioTracks||[],score:p.edit.score?{file:p.edit.score.file,bpm:p.edit.score.bpm,gain:p.edit.score.gain,offset:p.edit.score.offset}:null,
   social:design(p),issues:problems(p,portion),cutWarnings:read(p.f('edit','suggestions.json')).issues,
   review:s.gates.render?p.f('exports','review-'+p.edit.render.key+'.mp4'):null};
 }
@@ -183,7 +248,7 @@ export function agentError(err){
   [/stale revision|revisão desatualizada|another session|outra sessão|project changed|projeto mudou/i,'STALE_REVISION','inspect'],
   [/approv|aprova|aprovação/i,'APPROVAL_REQUIRED','inspect'],
   [/anchor|exact shot id|âncora|ID exato/i,'AMBIGUOUS_SELECTION','inspect'],
-  [/missing.*(asset|media|b-roll)|short asset|plano.*(curto|falta)|falta material/i,'MEDIA_REQUIRED','inspect'],
+  [/missing.*(asset|media|b-roll)|short asset|asset.*too short|too short for|plano.*(curto|falta)|falta material/i,'MEDIA_REQUIRED','inspect'],
   [/ENOENT|not found|não encontrad/i,'NOT_FOUND','inspect']
  ].find(([r])=>r.test(message));
  return {code:match?.[1]||'INVALID_REQUEST',message,hint:match?.[2]||'capabilities'};

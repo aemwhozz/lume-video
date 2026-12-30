@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "description": "Local, private video editor, CLI, MCP server, and AI agent skill",
+  "homepage": "https://github.com/aemwhozz/lume-video",
+  "license": "AGPL-3.0-only",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.0.0/lume-video.zip",
+      "hash": "REPLACE_WITH_RELEASE_ZIP_SHA256"
+    }
+  },
+  "extract_dir": "lume-video",
+  "bin": [
+    "lume.cmd"
+  ],
+  "suggest": {
+    "Node.js LTS (22.19+)": "nodejs-lts",
+    "uv (automatic Python 3.12)": "uv"
+  },
+  "notes": [
+    "Release template — replace hash with the GitHub Release SHA-256 before publishing to a Scoop bucket.",
+    "Run 'lume setup' (or 'lume setup --lite') once to download pinned local FFmpeg, fonts, and Whisper speech models."
+  ],
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/aemwhozz/lume-video/releases/download/v$version/lume-video.zip"
+      }
+    }
+  }
+}

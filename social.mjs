@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {open,gates,check,media,video,write,sec,input,digest,fastDigest,renameSafe,hash,mkdir,read,codecArgs} from './core.mjs';
+import {open,gates,check,media,video,write,sec,input,digest,fastDigest,renameSafe,hash,mkdir,read,codecSpec} from './core.mjs';
 import {gallery} from './gallery.mjs';
 import {reviewLayouts} from './preview.mjs';
 import {render} from './render.mjs';
@@ -21,7 +21,8 @@ function variant(source,file,layout,isProject,limit){
  const {width:w,height:h,minFPS}=layout;
  const duration=Number(v.duration||meta.format.duration),fps=outputRate(v,minFPS);
  const filter=isProject?'setsar=1':layoutGraph(w,h,layout,...dimensions(v));
- const graph='[0:'+v.index+']'+filter+',fps='+fps+',format=yuv420p[v]';
+ const cs=codecSpec('review',{codec:'h264'});
+ const graph='[0:'+v.index+']'+filter+',fps='+fps+(cs.hwVf||',format=yuv420p')+'[v]';
  const bitrate=limit?Math.min(15000,Math.floor((limit*.93*8/1000)/duration)-192):fps>30?20000:15000;
  check(bitrate>800,'Vídeo demasiado longo para o orçamento de tamanho.');
  const tmp=file+'.partial.mp4';
@@ -29,8 +30,9 @@ function variant(source,file,layout,isProject,limit){
  if(canCopy){
   video([...input(source),'-map','0:'+v.index,...(a?['-map','0:'+a.index]:['-an']),'-c','copy','-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
  }else{
-  video([...input(source),'-filter_complex',graph,'-map','[v]',...(a?['-map','0:'+a.index,'-af','aresample=48000:async=1:first_pts=0,apad,atrim=duration='+duration,'-ar',48000,'-ac',2,'-c:a','aac','-b:a','192k']:['-an']),
-   ...codecArgs('review'),'-g',fps*2,'-maxrate',bitrate+'k','-bufsize',2*bitrate+'k',
+  const targetSamples=Math.round(duration*48000);
+  video([...cs.hwIn,...input(source),'-filter_complex',graph,'-map','[v]',...(a?['-map','0:'+a.index,'-af','aresample=48000:async=1:first_pts=0,apad=whole_len='+targetSamples+',atrim=end_sample='+targetSamples+',asetpts=PTS-STARTPTS','-ar',48000,'-ac',2,'-c:a','aac','-b:a','192k']:['-an']),
+   ...cs.codec,'-g',fps*2,'-maxrate',bitrate+'k','-bufsize',2*bitrate+'k','-t',duration,
    '-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
  }
  const final=media(tmp),out=videoStream(final),sound=audioStream(final);
@@ -83,7 +85,7 @@ export async function social(root,opt={}){
   if(skip){results.push({id,name,status:'skipped',reason:skip});save();continue}
   const filename=id+'.mp4',dest=path.join(dir,filename),designKey=hash(layout),copyKey=designKey+'-'+(maxBytes||0);
   try{
-   if(p&&!renders.has(designKey))renders.set(designKey,await render(p,p.edit.render.engine,false,layout));
+   if(p&&!renders.has(designKey))renders.set(designKey,await render(p,p.edit.render.engine,false,layout,{codec:'h264'}));
    const rendered=renders.get(designKey);
    let proof=outputs.get(copyKey);
    if(proof){

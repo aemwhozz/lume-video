@@ -6,17 +6,25 @@ import {app,rt,run,runAsync,hf,gsap,write,check,sec,defaultThreads,normalizeMoti
 const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function phrases(b,fps){
  const out=[];let group=[];
+ const speed=b.speed||1;
  function flush(){
   if(!group.length)return;
   const max=Math.round(b.frames/fps*1000);
-  const ms=t=>Math.max(0,Math.min(max,Math.round((t-b.start)*1000)));
+  const ms=t=>Math.max(0,Math.min(max,Math.round(((t-b.start)/speed)*1000)));
   const a=ms(group[0].start),z=ms(group.at(-1).end);
-  if(z>a)out.push({text:lang.words(group),startMs:a,endMs:z,timestampMs:a,confidence:null});
+  if(z>a){
+   const words=group.map(w=>({text:w.text,spaceBefore:w.spaceBefore,startMs:ms(w.start),endMs:ms(w.end),...(w.speaker?{speaker:w.speaker}:{})}));
+   const spCounts=new Map();
+   for(const w of group)if(w.speaker)spCounts.set(w.speaker,(spCounts.get(w.speaker)||0)+1);
+   const speaker=spCounts.size?[...spCounts.entries()].sort((x,y)=>y[1]-x[1])[0][0]:undefined;
+   out.push({text:lang.words(group),startMs:a,endMs:z,timestampMs:a,confidence:null,words,...(speaker?{speaker}:{})});
+  }
   group=[];
  }
  for(const w of b.words){
   const candidate=lang.words([...group,w]);
-  if((group.length>=5&&/\s/u.test(candidate))||lang.units(candidate)>32)flush();
+  if(group.length&&w.speaker&&group.at(-1).speaker&&w.speaker!==group.at(-1).speaker)flush();
+  else if((group.length>=5&&/\s/u.test(candidate))||lang.units(candidate)>32)flush();
   group.push(w);if(lang.sentence(w.text))flush();
  }
  flush();return out;
@@ -58,6 +66,11 @@ export function composition(x){
  const leading=lang.natural(title)?1.32:1.03;
  const tracking=lang.natural(title)?'normal':'-.042em';
  const direction=lang.direction(title||label);
+ const capStyle=s.captionStyle||'classic';
+ const capSpanCSS=capStyle==='pop'
+  ?'.cap span{display:inline-block;line-height:1.34;max-width:92%;overflow-wrap:anywhere;padding:.1em .3em;text-shadow:0 3px 12px #000d,0 0 4px #000f}'
+  :'.cap span{display:inline-block;line-height:1.34;max-width:92%;overflow-wrap:anywhere;padding:.13em .48em .2em;border-radius:.12em;background:'+s.paper+'eb}';
+ const capWordCSS='.cap .kw{opacity:.72;transition:color .06s}.cap .kw.on{opacity:1;color:'+(s.accent||'#f5c542')+'}';
  const css=(x.faceCSS||'')+(font?'@font-face{font-family:Brand;src:url('+font+')}':'')+
  '*{box-sizing:border-box}html,body{margin:0;background:transparent;}#scene{width:'+w+'px;height:'+h+'px;overflow:hidden;position:relative}'+
  '.stage{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 7.1% 3%}'+
@@ -65,11 +78,17 @@ export function composition(x){
  '.rule{width:'+Math.round(76*r)+'px;height:'+Math.max(1,2*r)+'px;background:'+tint+';transform-origin:left center;margin-bottom:'+Math.round(20*r)+'px}'+
  '.label{font:normal '+Math.round(21*r)+'px Consolas,'+support+';letter-spacing:'+(lang.natural(label)?'normal':'.14em')+';color:'+tint+';margin-bottom:'+Math.round(15*r)+'px}'+
  '.cap{position:absolute;bottom:'+(h>w?22:9)+'%;width:100%;text-align:center;font-family:"'+(font?'Brand':s.captionFont)+'",'+support+';font-weight:600;color:'+s.ink+'}'+
- '.cap span{display:inline-block;line-height:1.34;max-width:92%;overflow-wrap:anywhere;padding:.13em .48em .2em;border-radius:.12em;background:'+s.paper+'eb}'+
+ capSpanCSS+capWordCSS+
  '.logo{position:absolute;right:6%;top:7%;width:13%;max-height:12%;object-fit:contain}'+layoutCSS;
  let body='<div class="stage" dir="'+(box?'ltr':direction)+'">'+(title||label?'<div class="rule"></div>':'')+(label?'<div class="label" dir="auto">'+esc(label)+'</div>':'')+(title?'<div class="title" dir="auto">'+esc(title)+'</div>':'')+'</div>';
  if(logo)body+='<img class="logo" alt="" src="'+logo+'">';
- for(const [i,c] of captions.entries())body+='<div id="sub'+i+'" class="clip cap" data-start="'+c.startMs/1000+'" data-duration="'+(c.endMs-c.startMs)/1000+'" data-track-index="2" style="font-size:'+c.size+'px"><span dir="auto">'+esc(c.text)+'</span></div>';
+ const isKaraoke=capStyle==='karaoke'||capStyle==='pill'||capStyle==='pop';
+ const speakerPalette={S2:'#7dd3fc',S3:'#fde047',S4:'#86efac',S5:'#f9a8d4',S6:'#c4b5fd'};
+ for(const [i,c] of captions.entries()){
+  const inner=isKaraoke&&c.words?.length?c.words.map((wd,j)=>(j>0&&wd.spaceBefore!==false?' ':'')+'<b id="sub'+i+'w'+j+'" class="kw" style="font-weight:inherit">'+esc(wd.text)+'</b>').join(''):esc(c.text);
+  const spColor=c.speaker&&speakerPalette[c.speaker]?';color:'+speakerPalette[c.speaker]:'';
+  body+='<div id="sub'+i+'" class="clip cap" data-start="'+c.startMs/1000+'" data-duration="'+(c.endMs-c.startMs)/1000+'" data-track-index="2" style="font-size:'+c.size+'px'+spColor+'"><span dir="auto">'+inner+'</span></div>';
+ }
  let tween='window.__timelines={};const tl=gsap.timeline({paused:true});window.__timelines["shot"]=tl;';
  const mot=normalizeMotion(motion);
  if(mot!=='static'&&(title||label)){
@@ -78,7 +97,12 @@ export function composition(x){
   if(label)tween+='tl.from(".label",{opacity:0,x:'+(box?0:-16*r)+',duration:'+(.55*k)+',ease:"sine.out"},'+(.14*k)+');';
   if(title)tween+='tl.from(".title",{opacity:0,x:'+(mot==='slide'?(box?-8:-54*r):0)+',y:'+(mot==='rise'?38*r:0)+',duration:'+(.83*k)+',ease:"power4.out"},'+(.21*k)+');';
  }
- for(const [i,c] of captions.entries())tween+='tl.from("#sub'+i+' span",{opacity:0,y:'+4*r+',duration:'+Math.min(.08,(c.endMs-c.startMs)/3000)+',ease:"sine.out"},'+c.startMs/1000+');';
+ for(const [i,c] of captions.entries()){
+  tween+='tl.from("#sub'+i+' span",{opacity:0,y:'+4*r+',duration:'+Math.min(.08,(c.endMs-c.startMs)/3000)+',ease:"sine.out"},'+c.startMs/1000+');';
+  if(isKaraoke&&c.words?.length){
+   for(const [j,wd] of c.words.entries())tween+='tl.to("#sub'+i+'w'+j+'",{color:"'+(s.accent||'#f5c542')+'",opacity:1,duration:'+Math.max(.02,(wd.endMs-wd.startMs)/1000)+'},'+wd.startMs/1000+');';
+  }
+ }
  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><title>Lume</title><style>'+css+'</style><script src="gsap.min.js"></script></head><body><div id="scene" data-composition-id="shot" data-start="0" data-width="'+w+'" data-height="'+h+'" data-duration="'+duration+'" data-fps="'+fps+'">'+body+'</div><script>'+tween+'</script></body></html>';
 }
 export function needsBrowserOverlay(x){

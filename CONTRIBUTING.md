@@ -22,12 +22,13 @@ Include the Lume version, operating system, expected behaviour and smallest repr
 ```sh
 git switch -c fix/describe-your-change
 node lume.mjs capabilities --json
-node --test "tests/*.test.mjs"
+npm run ci
 node lume.mjs start --open
 ```
 
-3. Use synthetic inputs in a temporary folder. Test privacy defaults, preservation of originals, old projects and failure paths. Check your test summary for skipped media tests. For a new engine file update `release.json`. For a new command update `agent.mjs`, `GUIA.md` and the relevant skill reference. Check the packaged engine as well as the checkout.
-4. Open a pull request with the change, proof, commands run and any limitations. Avoid committing generated videos, model weights, credentials, private examples or caches. For gallery changes include only a small approved preview and a reproducible recipe.
+3. Use synthetic inputs in a temporary folder. Test privacy defaults, preservation of originals, old projects and failure paths. Check your test summary for skipped media tests. For a new engine file update `release.json`. For a new command update `agent.mjs`, `GUIDE.md` and the relevant skill reference. Check the packaged engine as well as the checkout.
+4. Optionally enable the local pre-push CI hook with `npm run hooks:install`.
+5. Open a pull request with the change, proof, commands run and any limitations. Avoid committing generated videos, model weights, credentials, private examples or caches. For gallery changes include only a small approved preview and a reproducible recipe.
 
 ## Useful starting points
 
@@ -39,4 +40,4 @@ node lume.mjs start --open
 | Motion and 3D | [Title studies](examples/titles.mjs) · [Studio shader](studio.glsl) |
 | Languages | [Text handling](language.mjs) · [Type system](type.mjs) |
 
-Respect the terms of each dependency, font and media asset. Only propose changes you have permission to share.
+Respect the terms of each dependency, font and media asset. Contributions to this repository are licensed under [GNU AGPL-3.0](LICENSE). Only propose changes you have permission to share.

@@ -4,7 +4,7 @@ import path from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import {app,check,read,write,hash,digest,fastDigest,renameSafe,run,probe,py,rt,video,videoAsync,mediaAsync,input,media,sec,init,update,summary,validate,defaults,mapPool,workerCount,defaultThreads,codecArgs} from './core.mjs';
+import {app,check,read,write,hash,digest,fastDigest,renameSafe,run,probe,py,rt,video,videoAsync,mediaAsync,input,media,sec,init,update,summary,validate,defaults,mapPool,workerCount,defaultThreads,codecSpec} from './core.mjs';
 import {profiles,layoutGraph} from './layouts.mjs';
 import {lang,speechCode} from './language.mjs';
 import {look} from './audiences.mjs';
@@ -284,10 +284,11 @@ async function segmentAsync(root,part,format,byId,threads=4){
   ?'[0:a:0]atrim=duration='+seconds+',aformat=channel_layouts=mono,showwaves=s='+w+'x'+Math.round(h*.28/2)*2+':r=30:mode=cline:colors=0xe6c596,format=yuv420p,pad='+w+':'+h+':0:(oh-ih)/2:black'
   :'[0:v:0]'+layoutGraph(w,h,{x:part.focus[0],y:part.focus[1]});
  const count=frames*1600;
- const filters=graph+',setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration='+Math.ceil(seconds+1)+',fps=30,trim=end_frame='+frames+',setpts=N/(30*TB),setsar=1,format=yuv420p[v];'+
+ const cs=codecSpec('segment',{threads,codec:'h264'});
+ const filters=graph+',setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration='+Math.ceil(seconds+1)+',fps=30,trim=end_frame='+frames+',setpts=N/(30*TB),setsar=1'+(cs.hwVf||',format=yuv420p')+'[v];'+
   '[1:a:0]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,apad=whole_len='+count+',atrim=end_sample='+count+',asetpts=PTS-STARTPTS,afade=t=in:d=0.002,afade=t=out:st='+Math.max(0,seconds-.003)+':d=0.003[a]';
  try{
-  await videoAsync([...args,'-filter_complex',filters,'-map','[v]','-map','[a]',...codecArgs('segment',{threads}),'-video_track_timescale','60000','-c:a','pcm_s24le',tmp]);
+  await videoAsync([...cs.hwIn,...args,'-filter_complex',filters,'-map','[v]','-map','[a]',...cs.codec,'-video_track_timescale','60000','-c:a','pcm_s24le',tmp]);
   const info=await mediaAsync(tmp);
   check(+info.streams.find(s=>s.codec_type==='video')?.nb_frames===frames&&Math.abs(+info.streams.find(s=>s.codec_type==='audio')?.duration-seconds)<.001,'Duração incorreta em '+part.id);
   renameSafe(tmp,dest);write(receipt,{sha:fastDigest(dest)});return file;

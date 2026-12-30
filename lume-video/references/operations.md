@@ -9,10 +9,10 @@ The human gives the creative request. The agent translates it into a small set o
 
 ```json
 {"revision":3,"operations":[
- {"op":"set","id":"b00001","fields":{"title":"Onde está a luz?","placement":"top","motion":"subir"}},
- {"op":"set","anchor":"a lente","fields":{"asset":"macro.mp4","offset":0.4,"effect":"aproximar","grade":"natural","focus":[0.62,0.48]}},
+ {"op":"set","id":"b00001","fields":{"title":"Where is the light?","placement":"top","motion":"rise"}},
+ {"op":"set","anchor":"the lens","fields":{"asset":"macro.mp4","offset":0.4,"effect":"zoom-in","grade":"natural","focus":[0.62,0.48]}},
  {"op":"mix","fields":{"voice":"dialogue","lufs":-16}},
- {"op":"note","id":"b00001","text":"Confirmar o nome da lente com o autor."}
+ {"op":"note","id":"b00001","text":"Confirm the lens name with the author."}
 ]}
 ```
 
@@ -28,4 +28,4 @@ The host launches `node /absolute/path/to/lume.mjs mcp /absolute/project`. With 
 
 ## UI fallback
 
-Use the accessible stage buttons, the 'Procurar fala ou plano' search input and Enter. Each direction group is named 'Direção de <id>'. Stable selectors include body[data-revision], body[data-stage], .clip[data-beat], .shot[data-beat], .word[data-word], #save and #message. Save before a guide preview. Resolve an unexpected revision by reloading, preserving human work. Never approve through the UI on your own initiative.
+Use the accessible stage buttons, the `'Search speech or shot'` search input and Enter. Stable selectors include `body[data-revision]`, `body[data-stage]`, `.clip[data-beat]`, `.shot[data-beat]`, `.word[data-word]`, `#save` and `#message`. Save before a guide preview. Resolve an unexpected revision by reloading, preserving human work. Never approve through the UI on your own initiative.

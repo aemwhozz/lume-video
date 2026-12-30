@@ -34,6 +34,7 @@ test('agentError classifies English and legacy error strings consistently',()=>{
  assert.equal(agentError(new Error('Approve cut first.')).code,'APPROVAL_REQUIRED');
  assert.equal(agentError(new Error('Anchor not found or ambiguous.')).code,'AMBIGUOUS_SELECTION');
  assert.equal(agentError(new Error('Missing B-roll media.')).code,'MEDIA_REQUIRED');
+ assert.equal(agentError(new Error('Asset clip.mp4 is too short for b00001. Choose another range.')).code,'MEDIA_REQUIRED');
 });
 
 test('SKILL.md is lean and uses goal-based routing',()=>{

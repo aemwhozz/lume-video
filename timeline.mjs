@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {app,py,open,asset,hash,digest,renameSafe,check,read,write,run,input,video,media,board,gates,sec} from './core.mjs';
+import {app,py,open,asset,audioAsset,hash,digest,renameSafe,check,read,write,run,input,video,media,board,gates,sec} from './core.mjs';
 import {primaryLayout,layoutGraph} from './layouts.mjs';
-import {isHDR} from './finish.mjs';
+import {isHDR,atempoChain} from './finish.mjs';
 import {phrases,overlay} from './motion.mjs';
 import {itemInfo,original} from './inbox.mjs';
 import {validateTimeline,otio,fcpxml,premiere} from './interchange.mjs';
@@ -76,8 +76,8 @@ function prepare(p,opt){
  const name='Lume '+(p.showcase?'showcase ':'v')+p.edit.revision;
  const markers=beats.filter(b=>b.title||b.label).map(b=>({frame:b.frame,text:[b.label,b.title].filter(Boolean).join(' · ')}));
  if(opt.notes)for(const n of p.edit.notes){
-  const b=beats.find(b=>n.source>=b.start&&n.source<b.end);
-  if(b)markers.push({frame:b.frame+Math.min(b.frames-1,Math.round((n.source-b.start)*fps)),text:n.text});
+  const b=beats.find(x=>x.id===n.beat)||beats.find(x=>n.source>=x.start&&n.source<x.end);
+  if(b)markers.push({frame:b.frame+Math.min(b.frames-1,Math.max(0,Math.round(((n.source-b.start)/(b.speed||1))*fps))),text:n.text});
  }
  markers.sort((a,b)=>a.frame-b.frame);
  const stats={name,revision:p.edit.revision,format,width,height,fps,frames,seconds:sec(frames/fps),shots:beats.length,graphics,handleFrames:Math.round(padding*fps),markers,warnings};
@@ -109,7 +109,8 @@ function sources(p,warnings){
   return cache.get(id);
  }
  return b=>{
-  const frame=Math.round(b.start*fps),part=timeline.find(s=>s.frame<=frame&&s.frame+s.frames>=frame+b.frames);
+  const srcFrames=Math.max(1,Math.round((b.end-b.start)*fps));
+  const frame=Math.round(b.start*fps),part=timeline.find(s=>s.frame<=frame&&s.frame+s.frames>=frame+srcFrames);
   if(!part)return fallback(b);
   const delta=b.start-part.frame/fps;
   try{
@@ -122,34 +123,49 @@ function sources(p,warnings){
 }
 function picture(src,b,ctx,dest,fit){
  const {fps,width:w,height:h,handleFrames}=ctx;
+ const speed=b.speed||1;
  const photo=still(src.file);
- const margin=handles(src.at,b.frames,src.duration||0,fps,photo?0:handleFrames);
- check(photo||src.at+b.frames/fps<=src.duration+1.01/fps,'Imagem insuficiente em '+b.id);
+ const pad=photo||speed!==1?0:handleFrames;
+ const srcFramesNeeded=Math.max(1,Math.round(b.frames*speed));
+ const margin=handles(src.at,srcFramesNeeded,src.duration||0,fps,pad);
+ check(photo||src.at+(b.frames/fps)*speed<=src.duration+1.01/fps,'Insufficient video duration in '+b.id);
+ const outLength=speed!==1?b.frames:margin.length;
+ const outInPoint=speed!==1?0:margin.inPoint;
  const args=photo?['-loop','1','-framerate',fps]:['-ss',margin.seek];
- const filter='fps='+fps+','+fit+',setsar=1,tpad=stop_mode=clone:stop_duration='+Math.ceil(margin.length/fps+1)+',format=yuv422p10le';
- video([...args,...input(src.file),'-map','0:v:0','-vf',filter,'-an','-frames:v',margin.length,'-c:v','prores_ks','-profile:v','3','-threads',4,'-map_metadata','-1','-video_track_timescale',60000,dest]);
+ const speedV=speed!==1&&!photo?'setpts=(PTS-STARTPTS)/'+speed+',':'';
+ const filter=speedV+'fps='+fps+','+fit+',setsar=1,tpad=stop_mode=clone:stop_duration='+Math.ceil(outLength/fps+1)+',format=yuv422p10le';
+ video([...args,...input(src.file),'-map','0:v:0','-vf',filter,'-an','-frames:v',outLength,'-c:v','prores_ks','-profile:v','3','-threads',4,'-map_metadata','-1','-video_track_timescale',60000,dest]);
  const v=media(dest).streams[0];
- check(v.codec_name==='prores'&&+v.nb_frames===margin.length&&v.width===w&&v.height===h,'Erro na imagem de '+b.id);
- return margin;
+ check(v.codec_name==='prores'&&+v.nb_frames===outLength&&v.width===w&&v.height===h,'Unexpected video frame count in '+b.id);
+ return {seek:margin.seek,inPoint:outInPoint,length:outLength};
 }
 function soundFile(src,b,ctx,dest,db=0){
- const {fps,handleFrames}=ctx,margin=handles(src.at,b.frames,src.duration,fps,handleFrames);
- const samples=margin.length*(48000/fps);
- check(src.at<src.duration,'O som começa fora da gravação.');
- const fx='aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,apad=whole_len='+samples+',atrim=end_sample='+samples+(db?',volume='+db+'dB':'');
+ const {fps,handleFrames}=ctx;
+ const speed=b.speed||1;
+ const pad=speed!==1?0:handleFrames;
+ const srcFramesNeeded=Math.max(1,Math.round(b.frames*speed));
+ const margin=handles(src.at,srcFramesNeeded,src.duration,fps,pad);
+ const outLength=speed!==1?b.frames:margin.length;
+ const outInPoint=speed!==1?0:margin.inPoint;
+ const samples=Math.round(outLength*(48000/fps));
+ check(src.at<src.duration,'Audio start is outside source duration.');
+ const speedA=speed!==1?atempoChain(speed)+',':'';
+ const fx='aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,'+speedA+'apad=whole_len='+samples+',atrim=end_sample='+samples+(db?',volume='+db+'dB':'');
  video(['-ss',margin.seek,...input(src.file),'-map','0:a:0','-af',fx,'-ar','48000','-ac','2','-map_metadata','-1','-c:a','pcm_s24le',dest]);
  const stream=media(dest).streams[0];
- check(+stream.duration_ts===samples&&stream.codec_name==='pcm_s24le','Erro no som de '+b.id);
- return margin;
+ check(+stream.duration_ts===samples&&stream.codec_name==='pcm_s24le','Unexpected audio sample count in '+b.id);
+ return {seek:margin.seek,inPoint:outInPoint,length:outLength};
 }
 function build(p,prepared,tmp){
  const {stats:t,beats,engine,layout}=prepared,{width:w,height:h,fps}=t;
  const lanes=[
-  {lane:0,name:'V1 · Imagem',kind:'Video',clips:[]},
+  {lane:0,name:'V1 · Picture',kind:'Video',clips:[]},
   {lane:1,name:'V2 · B-roll',kind:'Video',clips:[]},
-  {lane:2,name:'V3 · Grafismo',kind:'Video',clips:[]},
-  {lane:-1,name:p.showcase?'A1 · Mistura':'A1 · Som direto e voz',kind:'Audio',clips:[]},
-  {lane:-2,name:'A2 · Música',kind:'Audio',clips:[]}
+  {lane:2,name:'V3 · Graphics',kind:'Video',clips:[]},
+  {lane:3,name:'V4 · Overlays',kind:'Video',clips:[]},
+  {lane:-1,name:p.showcase?'A1 · Mix':'A1 · Dialogue & Direct Sound',kind:'Audio',clips:[]},
+  {lane:-2,name:'A2 · Music',kind:'Audio',clips:[]},
+  {lane:-3,name:'A3 · SFX & Voiceover',kind:'Audio',clips:[]}
  ];
  const source=sources(p,t.warnings),info=new Map();
  function inspect(file){
@@ -163,10 +179,10 @@ function build(p,prepared,tmp){
  }
  const fit=(src,b,insert)=>{
   const v=inspect(src.file).streams.find(x=>x.codec_type==='video');
-  check(v&&!isHDR(v),'Converte a origem HDR para SDR antes de criar o projeto editável.');
+  check(v&&!isHDR(v),'Convert HDR source to SDR before creating an editable NLE timeline.');
   if(src.focus)return layoutGraph(w,h,{x:src.focus[0],y:src.focus[1]});
-  if(layout)return layoutGraph(w,h,b.focal);
   if(insert)return layoutGraph(w,h,{x:.5,y:.5});
+  if(layout&&b.focal)return layoutGraph(w,h,b.focal);
   return 'scale='+w+':'+h+':force_original_aspect_ratio=decrease:force_divisible_by=2,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2:color=0x121212';
  };
  for(const [i,b] of beats.entries()){
@@ -189,19 +205,57 @@ function build(p,prepared,tmp){
    });
    fs.rmSync(folder,{recursive:true,force:true});
   }
-  if(audio)add(3,b,'a1-'+key+'.wav',audio,dest=>soundFile(audio,b,t,dest));
+  if(audio)add(4,b,'a1-'+key+'.wav',audio,dest=>soundFile(audio,b,t,dest));
+ }
+ const allocLane=(kind,baseName,atFrame,baseIdx,step)=>{
+  const same=lanes.filter(l=>l.kind===kind&&(step>0?l.lane>=lanes[baseIdx].lane:l.lane<=lanes[baseIdx].lane));
+  for(const l of same){
+   const last=l.clips.at(-1);
+   if(!last||last.at+last.frames<=atFrame)return lanes.indexOf(l);
+  }
+  const nextLaneNum=step>0?Math.max(...same.map(l=>l.lane))+1:Math.min(...same.map(l=>l.lane))-1;
+  const idx=lanes.length;
+  lanes.push({lane:nextLaneNum,name:`${baseName} ${same.length+1}`,kind,clips:[]});
+  return idx;
+ };
+ const sortedOverlays=[...(p.edit.overlays||[])].sort((a,b)=>a.start-b.start);
+ for(const [i,o] of sortedOverlays.entries()){
+  const file=asset(p.root,'B-roll',o.asset);
+  check(fs.existsSync(file),'Missing overlay media: '+o.asset);
+  const atFrame=Math.max(0,Math.round(o.start*fps));
+  const rawOvFrames=Math.min(t.frames-atFrame,Math.round((o.end-o.start)*fps));
+  if(atFrame>=t.frames||rawOvFrames<1)continue;
+  const src={file,at:still(file)?0:(o.offset||0),duration:still(file)?null:+inspect(file).format.duration};
+  const clip={id:o.id,frame:atFrame,frames:rawOvFrames};
+  const laneIdx=allocLane('Video','V4 · Overlays',atFrame,3,1);
+  add(laneIdx,clip,'v4-'+String(i+1).padStart(4,'0')+'.mov',src,dest=>picture(src,clip,t,dest,fit(src,clip,true)));
  }
  const score=p.edit.score;
  if(score){
   const file=safe(p.root,'references',score.file);
-  check(digest(file)===score.sha,'A música foi alterada.');
+  check(digest(file)===score.sha,'Music track file changed.');
   const src={file,at:score.offset,duration:+inspect(file).format.duration};
   const bed={id:'music',frame:0,frames:t.frames};
-  add(4,bed,'a2-music.wav',src,dest=>soundFile(src,bed,t,dest,score.gain));
+  add(5,bed,'a2-music.wav',src,dest=>soundFile(src,bed,t,dest,score.gain));
   t.musicGainDb=score.gain;
  }
+ const sortedAudio=[...(p.edit.audioTracks||[])].sort((a,b)=>a.at-b.at);
+ for(const [i,a] of sortedAudio.entries()){
+  const file=audioAsset(p.root,a.asset);
+  check(fs.existsSync(file),'Missing audio track: '+a.asset);
+  const dur=+inspect(file).format.duration;
+  const start=a.start??0,end=Math.min(dur,a.end??dur);
+  if(start>=dur||end<=start)continue;
+  const atFrame=Math.max(0,Math.round(a.at*fps));
+  const rawAFrames=Math.min(t.frames-atFrame,Math.round((end-start)*fps));
+  if(atFrame>=t.frames||rawAFrames<1)continue;
+  const src={file,at:start,duration:dur};
+  const clip={id:a.id,frame:atFrame,frames:rawAFrames};
+  const laneIdx=allocLane('Audio','A3 · SFX & Voiceover',atFrame,6,-1);
+  add(laneIdx,clip,'a3-'+String(i+1).padStart(4,'0')+'.wav',src,dest=>soundFile(src,clip,t,dest,a.gainDb||0));
+ }
  t.tracks=lanes.filter(l=>l.clips.length);
- t.direction=beats.map(({id,frame,frames,title,label,motion,effect,grade,placement,focus,captions,gainDb,brightness,contrast,saturation,sharpen,gamma})=>({id,frame,frames,title,label,motion,effect,grade,placement,focus,captions,gainDb,brightness,contrast,saturation,sharpen,gamma}));
+ t.direction=beats.map(({id,frame,frames,title,label,motion,effect,grade,lut,speed,transition,transitionDuration,audioLead,audioTrail,placement,focus,captions,gainDb,brightness,contrast,saturation,sharpen,gamma})=>({id,frame,frames,title,label,motion,effect,grade,lut,speed,transition,transitionDuration,audioLead,audioTrail,placement,focus,captions,gainDb,brightness,contrast,saturation,sharpen,gamma}));
  t.mix=p.edit.mix;
  validateTimeline(t);
  return p.showcase?p.cues:subtitles(beats,fps);
@@ -232,7 +286,7 @@ function guide(t,files){
  if(files.includes('Lume.otio'))lines.push('OpenTimelineIO · Abre Lume.otio numa aplicação compatível.');
  if(t.format!=='resolve')lines.push('Transporta a pasta completa. Se a moveres, volta a ligar os ficheiros em media ou executa lume relink "PASTA" para obter novas sequências com caminhos locais.');
  lines.push('',...t.tracks.map(tr=>tr.name+' · '+tr.clips.length), '');
- if(files.includes('Legendas.srt'))lines.push('Importa Legendas.srt a partir do zero. Se usares a camada de grafismo com legendas, evita duplicá-las.');
+ if(files.includes('Captions.srt'))lines.push('Import Captions.srt starting at 00:00:00. If using the baked graphics overlay with captions, avoid duplicating subtitles.');
  if(t.graphics)lines.push('A pista de grafismo é uma camada transparente por plano. Para alterar o texto, volta ao Lume ou recria o título no editor.');
  lines.push(...t.warnings,'','Confirma a primeira e a última imagem, os cortes, a cadência, o som e a leitura das legendas. A transferência não aprova nem publica o filme.');
  return lines.join('\n')+'\n';

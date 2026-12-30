@@ -6,8 +6,8 @@
 <main>
 <section class="workbench">
  <div class="monitor">
-  <div class="bar"><div class="tag" id="mode">Edit</div><div id="format"></div><button id="switch">View original</button></div>
-  <div class="screen"><video aria-label="Edit player" id="player" playsinline preload="auto"></video></div>
+  <div class="bar"><div class="tag" id="mode">Edit</div><div id="format"></div><button id="wysiwyg" title="Toggle live captions, titles, grade &amp; B-roll preview" aria-pressed="true">WYSIWYG: On</button><button id="guides" title="Toggle target safe-zone guides" aria-pressed="false">Guides</button><button id="switch">View original</button></div>
+  <div class="screen"><video aria-label="Edit player" id="player" playsinline preload="auto"></video><div id="stageOverlay" aria-hidden="true"><img id="brollImg" hidden alt=""><div id="safeOverlay" hidden></div><div id="liveText"><div id="liveRule" hidden></div><div id="liveLabel" hidden></div><div id="liveTitle" hidden></div></div><div id="liveCaption" hidden></div></div></div>
   <div class="transport"><output id="clock"></output><div class="controls"><button id="prev" title="Previous shot">│◀</button><button id="play" title="Play or pause (Space)">▶</button><button id="next" title="Next shot">▶│</button></div><button id="full">Fullscreen ⛶</button></div>
  </div>
  <aside aria-labelledby="heading">
@@ -18,7 +18,7 @@
  </aside>
 </section>
 <section class="edit">
- <div class="tools"><button id="undo" title="Undo (Ctrl+Z)">↶ &nbsp; Undo</button><button id="redo">↷ &nbsp; Redo</button><button id="split">＋ &nbsp; Split</button><button id="remove">Remove shot</button><span id="selection"></span><label>Zoom <input type="range" id="zoom" min="1" max="12" value="1" step=".5"></label></div>
+ <div class="tools"><button id="undo" title="Undo (Ctrl+Z)">↶ &nbsp; Undo</button><button id="redo">↷ &nbsp; Redo</button><button id="split">＋ &nbsp; Split</button><button id="moveLeft" title="Move shot earlier">◀ Move</button><button id="moveRight" title="Move shot later">Move ▶</button><button id="remove">Remove shot</button><span id="selection"></span><label>Zoom <input type="range" id="zoom" min="1" max="12" value="1" step=".5"></label></div>
  <div id="scroll"><div id="track"><div id="ruler"></div><canvas id="wave" aria-label="Recording waveform"></canvas><div id="clips"></div><div id="needle"></div></div></div>
  <footer><span id="hint"></span><span id="summary"></span></footer>
 </section>

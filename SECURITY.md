@@ -1,59 +1,52 @@
-# Segurança e privacidade do Lume Video
+# Security and Privacy in Lume Video
 
-Este documento descreve a edição **1.7.0** para computador. O objetivo é limitar os dados disponíveis por defeito e deixar cada autorização visível. As medidas abaixo não certificam o software nem tornam seguro um computador ou um agente comprometido.
+This document describes **Lume Video 2.0.0** for local desktop and CLI use. Its goal is to minimize data shared by default and make every authorization explicit and inspectable. These safeguards do not certify the software and cannot secure a compromised computer or an unconstrained third-party agent.
 
-## Privacidade e permissões
+## Privacy and Permissions
 
-Começa com `lume privacy --json`. A aplicação abre só neste computador. O modo inicial é **Chat na web**. O pedido inclui o teu texto, os identificadores e os tempos. Ao escolher **Agente local** partilhas também o caminho e os nomes dos ficheiros. As transcrições só entram quando as selecionas. Em ambos os casos lê o texto antes de o partilhar. A área de transferência e o serviço para onde colares conteúdo têm regras próprias.
+Start by running `lume privacy --json`. The local editor binds strictly to `127.0.0.1` on your machine. The default assistant mode is **Web chat**, where prompts include only your creative brief, media IDs, and timing metadata. Choosing **Local agent** additionally shares local paths and filenames. Transcripts are only included when you explicitly opt in. Always review prompt text before sharing it — your clipboard and any external chat service have their own retention policies.
 
-No rodapé de Material, **Privacidade e sessão → Terminar sessão local** desliga esta aplicação e os editores abertos através dela. Guarda primeiro o trabalho. A cópia dos originais, o histórico, as transcrições, as prévias e as versões ficam no disco. Uma pasta sincronizada pode enviar cópias para outro serviço. O fecho não afeta terminais independentes, outros agentes nem material já partilhado.
+In the Media footer, **Privacy & session → End local session** shuts down the local app and editors opened from it. Save your work first. Source copies, edit history, transcripts, previews, and exported versions remain on disk. A cloud-synced folder may upload copies to a third-party service. Ending the UI session does not affect independent terminals, other agents, or material you already shared.
 
-| Comando | O que disponibiliza ao cliente MCP |
+| Command | What is exposed to the MCP client |
 | --- | --- |
-| `lume connect` | Catálogo sem acesso a projetos |
-| `lume connect PASTA` | Identificadores e tempos, mais as escolhas de direção da coleção, sem fala, notas, nomes de modelos ou imagens |
-| `lume connect PASTA --share-text` | Texto, nomes dos recursos, notas e transcrições da montagem |
-| `lume connect PASTA --share-media` | Pré-visualizações, incluindo o que estiver visível nas imagens |
-| `lume connect PASTA --write` | Criar ou alterar uma montagem. A escrita não autoriza o envio de imagens ou transcrições ao cliente |
+| `lume connect` | Discovery catalog only — no project or file access |
+| `lume connect PATH` | Shot/media IDs, timing, and collection direction choices — no speech, notes, filenames, or images |
+| `lume connect PATH --share-text` | Transcripts, text fields, asset names, and review notes |
+| `lume connect PATH --share-media` | Visual previews (thumbnails/frames), including whatever is visible in those images |
+| `lume connect PATH --write` | Create or modify local edits via two-phase `changeToken` preview/apply. Write access does **not** grant text or media sharing |
 
-Combina opções apenas quando fizer sentido. Para retirar permissões, desliga a sessão no cliente MCP e volta a ligar com as opções pretendidas. Um agente com acesso independente ao terminal ou ao disco pode ler mais do que o MCP permite. Para material confidencial limita também essas permissões no agente. A skill por si só não isola o computador.
+Combine flags only when needed. To revoke permissions, disconnect the MCP session in your client and reconnect with narrower flags. An agent with independent shell or filesystem access can read more than MCP permits; for confidential footage, restrict shell/filesystem permissions in the agent as well. The skill alone does not sandbox the host machine.
 
+## Working with Private Footage
 
-## Como trabalhar com gravações privadas
+1. **Verify the installer origin.** Use the official [GitHub repository](https://github.com/aemwhozz/lume-video) and verify release checksums (`Get-FileHash -Algorithm SHA256` on Windows or `sha256sum` on Linux/macOS).
+2. **Use a private OS account and local folder.** Source copies, transcripts, caches, history, and exports are standard local files. Lume does not implement custom encryption at rest; disk encryption, backups, and OS permissions remain under your control.
+3. **Keep session URLs private.** Each local editor session uses a cryptographically random URL prefix, strict `Origin` validation, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, and `Cross-Origin-Resource-Policy: same-origin`. Anyone with local access to the full session URL can interact with that session while it is running. Stop standalone `lume serve` sessions with `Ctrl+C`.
+4. **Keep sensitive data local.** Never paste API keys, medical records, client PII, or credentials into prompts, style files, notes, or test videos. Video frames can contain identifiable information even when transcripts are disabled. Lume does not automatically blur faces or redact audio/text.
+5. **Review deliverables before sharing.** A project folder can contain raw footage, unused takes, and review notes. Export the final MP4/GIF (or an NLE timeline without handles/notes) when sharing with external parties.
 
-1. Confirma a origem do instalador. Na prévia usa o ZIP entregue pelo responsável. Para versões públicas verifica o [repositório oficial](https://github.com/aemwhozz/lume-video) e a versão. Em PowerShell, `Get-FileHash -Algorithm SHA256 .\Lume-local.zip` permite comparar o ficheiro com o resumo recebido por um canal de confiança. Uma correspondência com um resumo distribuído pelo mesmo canal não certifica a identidade de quem publicou.
-2. Usa uma conta pessoal do sistema operativo e uma pasta privada. As cópias, os textos, os projetos, a cache, o histórico e os vídeos exportados são ficheiros locais normais. O Lume não implementa encriptação própria em repouso. A proteção do disco, a sincronização, as cópias de segurança e o acesso de outras contas dependem do sistema operativo.
-3. Evita partilhar o endereço completo da sessão. Quem tiver acesso local a esse endereço pode usar a sessão. O editor usa a interface de rede local do próprio computador, um endereço aleatório por sessão, verificações de origem, respostas sem cache e restrições do navegador. A [política de recursos de mesma origem](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Resource-Policy) complementa esses controlos. Guarda antes de terminar. Para uma montagem autónoma iniciada com `lume serve`, termina o respetivo processo com Ctrl+C.
-4. Para dados sensíveis usa a edição local sem anexos no chat. Nunca coloques chaves, dados clínicos, dados de clientes ou credenciais nos pedidos, ficheiros de estilo, notas ou vídeos de ensaio. Uma imagem pode mostrar dados pessoais mesmo que a transcrição esteja desativada. O conteúdo da própria mensagem depende do utilizador. A aplicação não anonimiza rostos, áudio ou texto.
-5. Revê o que vais entregar. Uma pasta de edição pode incluir nomes, notas, material fora dos cortes e outros dados. Exporta o vídeo final quando não for preciso partilhar a montagem editável. **Excluir** altera a seleção e mantém a cópia. Se precisares de remover um projeto, confirma a pasta correta e as cópias de segurança antes de o fazer fora do Lume.
+## Network Access
 
-## Acesso à rede
+Installation downloads pinned dependencies, speech models, and fonts (plus optional browser/FFmpeg runtimes). Update checks are **manual by default** (`lume check-update` / `lume update`); set `LUME_UPDATE_CHECK=1` to opt into daily checks on `lume serve`, or `LUME_NO_UPDATE_CHECK=1` to force-disable them.
 
-A instalação transfere dependências, modelos e fontes e pode transferir navegadores e ferramentas de vídeo. A consulta de versões só é feita quando pedida com `lume check-update` ou `lume update`, salvo se ativares a opção de consulta diária com `LUME_UPDATE_CHECK=1` ao usar `lume serve`. Define `LUME_NO_UPDATE_CHECK=1` para impedir a consulta diária. A atualização requer um pedido próprio.
+Web capture (`lume showcase --allow-web`), remote reference analysis (`lume watch --allow-web`), external avatars, and optional provider quotes are strictly opt-in commands. Third-party services apply their own terms and retention policies.
 
-A captura web, a análise de referências em serviços externos e os avatares remotos têm comandos e permissões próprios. Os prestadores têm as suas condições e políticas de retenção. Verifica-as antes do envio. O chat pode guardar o que receber. Os programas de terceiros, o sistema operativo, o agente e o navegador podem ter o seu próprio tráfego de rede. Para um ambiente sem rede, prepara as dependências e aplica uma política de rede no sistema operativo.
+## Direction, Sound, and Optional Services
 
-## Direção, som e serviços opcionais
+Creative direction choices are stored locally. Brand templates live in your local user library, while project templates stay inside the project folder. Selecting an external provider in the UI does not contact any service. Optional provider quotes use the provider's official CLI and your own account only after explicit `--allow-web --consent` flags — Lume never automatically submits paid jobs or purchases credits.
 
-As escolhas visuais e sonoras fazem parte do pedido. O nome do modelo guardado fica na biblioteca local. O pedido pode conter informação privada se a escreveres. Revê o texto mesmo sem ficheiros. Os modelos de marca são comuns a todos os projetos da conta local e os de projeto ficam na pasta correspondente.
+3D study folders may contain a 10-second excerpt of your selected audio and executable scene scripts; inspect any third-party scene file before running it.
 
-Apenas selecionar um fornecedor na app não contacta o serviço. A consulta opcional de preço usa a CLI oficial e a conta do utilizador. O pedido de texto é passado como argumento do processo e enviado ao fornecedor. Não incluas dados sensíveis. Confirma a origem do executável instalado. A opção de preço do Lume não gera vídeos nem compra créditos. Um agente que use diretamente outro serviço tem as permissões que lhe deste nesse serviço.
+## Application and Installation Hardening
 
-A pasta de estudo 3D pode incluir uma cópia de dez segundos do áudio selecionado. Revê-a antes de a partilhar. Os ficheiros de cena incluem código executável. Executa apenas o que criaste ou verificaste.
+- **Minimal child process environment:** Subprocesses spawned by Lume receive a minimal allowlisted environment (`privacy.mjs`), with telemetry disabled (`DO_NOT_TRACK=1`, `HF_HUB_OFFLINE=1`).
+- **Pinned supply chain:** The installer validates npm registry origins and integrity hashes, runs `npm ci --ignore-scripts`, enforces `pip --only-binary=:all: --require-hashes`, and verifies SHA-256 checksums for FFmpeg, Whisper models, and OFL fonts. When Python 3.12 is not pre-installed locally, the installer can optionally fall back to `uv` (`uv venv --python 3.12 --seed`) to provision Python 3.12. Self-updates and the one-line installers verify GitHub Release SHA-256 digests before unpacking.
+- **Upload & path containment:** Browser imports enforce a 64 GiB file limit, 128-megapixel image cap, MIME/extension checks, randomized internal IDs, and symlink-resistant path scoping (`scoped()`).
+- **Local MCP transports (`stdio` & localhost Streamable HTTP):** Never expose the local editor or `lume mcp --http` port to a public network. Streamable HTTP binds strictly to `127.0.0.1`, requires a per-session cryptographic `Authorization: Bearer` token, validates `Origin`, and enforces `Mcp-Session-Id` + `jsonrpc: "2.0"` contracts. Remember that any MCP client connected to Lume may forward authorized tool outputs to an external LLM provider.
 
-## Proteções na aplicação e na instalação
+## Maintenance and Vulnerability Reporting
 
-- Os processos auxiliares iniciados diretamente pelo editor recebem uma lista limitada de variáveis. Esta escolha usa a [configuração de ambiente do Node.js](https://nodejs.org/api/child_process.html). Os processos continuam com as permissões da conta local.
-- O instalador verifica o registo e os resumos das dependências JavaScript, usa [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) sem scripts de instalação dos pacotes e exige [resumos para os pacotes Python](https://pip.pypa.io/en/stable/topics/secure-installs/). Na atualização verifica tamanho, resumo declarado no GitHub, estrutura, tipo, tamanho de extração e versão antes de correr o instalador. A origem GitHub continua a ser uma dependência de confiança.
-- A importação pelo navegador limita cada ficheiro a 64 GiB e cada imagem a 128 megapíxeis. Verifica o tipo de conteúdo, cria nomes internos e limita os formatos. Os identificadores de novas importações são aleatórios. Os projetos existentes mantêm os IDs anteriores. Estas medidas seguem as [recomendações da OWASP para ficheiros enviados](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html). Não instales aplicações a partir de pastas de media nem abras projetos descarregados de origens desconhecidas.
-- O MCP é local por stdio. Não publiques a porta do editor nem a encaminhes para a Internet. O cliente que liga ao MCP recebe as respostas autorizadas e pode enviá-las para um modelo externo. A aplicação não controla as permissões de outro programa.
+Run `npm run ci` (or `node --test "tests/*.test.mjs"`), `lume privacy --json`, and `lume doctor` to verify an installation.
 
-## Excertos
-
-O comando moments analisa localmente a imagem, o som disponível e as transcrições existentes. No MCP de coleção só usa a fala escrita com a opção `--share-text`. A exportação feita na aplicação guarda GIFs e MP4 em exports. Estes ficheiros podem conter dados identificáveis mesmo sem som. Confirma o conteúdo antes de o partilhares.
-
-## Manutenção
-
-Executa `node --test "tests/*.test.mjs"` no motor do Lume. Confirma `lume privacy --json` e `lume doctor` na instalação final. Antes de distribuir, verifica o ZIP gerado e a lista de ficheiros. Usa materiais sintéticos para ensaiar importação, transcrição, leitura por agentes, revisão e renderização.
-
-Se observares um comportamento inesperado, encerra a sessão, desliga o agente envolvido e contacta o responsável pela distribuição num canal privado. Indica a versão e descreve o que aconteceu. Não publiques vídeos, credenciais, transcrições, caminhos privados ou URLs da sessão.
+If you discover a security or privacy issue, end your local session, disconnect the agent, and report it privately to the repository maintainer with your Lume version and minimal reproduction steps. Never post private footage, credentials, transcripts, local paths, or session URLs in public issues.

@@ -8,7 +8,7 @@ import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {audiences} from './audiences.mjs';
 import {boardCopy} from './copy.mjs';
-import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,nameOK,refreshAsync} from './core.mjs';
+import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,nameOK,asset,refreshAsync} from './core.mjs';
 import {publish} from './render.mjs';
 import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
@@ -71,8 +71,8 @@ export function serve(project,opt={}){
     const body=JSON.parse(data);
     check(body.revision===p.edit.revision,'O projeto mudou. Recarrega a página.');
     if(route==='save'){
-     const {revision,clips,notes,designs,style,corrections,mix}=body;
-     p=update(p,{revision,clips,notes,designs,style,corrections,mix});
+     const {revision,clips,notes,designs,style,corrections,mix,overlays,audioTracks}=body;
+     p=update(p,{revision,clips,notes,designs,style,corrections,mix,overlays,audioTracks});
     }else if(route==='approve')p=approve(p,body.stage,body.revision,{strictCopy:body.strictCopy===true});
     else if(route==='export')return json(publish(p));
     else if(route==='timeline'){
@@ -150,6 +150,12 @@ export function serve(project,opt={}){
    if(route==='preview')return stream(req,res,p.f('cache','preview.mp4'));
    if(route==='review'&&gates(p).render)return stream(req,res,p.f('exports','review-'+p.edit.render.key+'.mp4'));
    if(route==='reference'&&p.cfg.reference)return stream(req,res,p.f('edit','reference.jpg'));
+   if(route.startsWith('broll/')){
+    let name;
+    try{name=decodeURIComponent(route.slice(6))}catch{return json({error:'Invalid B-roll path.'},400)}
+    const file=asset(p.root,'B-roll',name);
+    if(fs.existsSync(file))return stream(req,res,file);
+   }
    if(['font','logo'].includes(route)&&p.edit.brand?.[route])return stream(req,res,p.f('references',p.edit.brand[route]));
    if(route==='state'){
     await refreshAsync(p);

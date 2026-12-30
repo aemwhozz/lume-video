@@ -16,6 +16,8 @@
   <a href="docs/GALLERY.md"><strong>Watch the Films</strong></a> &nbsp; · &nbsp;
   <a href="lume-video/SKILL.md"><strong>Agent Skill</strong></a> &nbsp; · &nbsp;
   <a href="GUIDE.md"><strong>CLI Guide</strong></a> &nbsp; · &nbsp;
+  <a href="CHANGELOG.md"><strong>Changelog</strong></a> &nbsp; · &nbsp;
+  <a href="LICENSE"><strong>AGPL-3.0</strong></a> &nbsp; · &nbsp;
   <a href="README.pt-PT.md">Português</a>
 </p>
 
@@ -36,18 +38,33 @@
 
 ## Why Lume Video?
 
-- **Built for AI coding agents & humans together:** One clean JSON operation contract (`lume apply`), a lean goal-routed [SKILL.md](lume-video/SKILL.md), a scoped local MCP server (`lume connect`), and real-time browser sync (SSE) so agent edits appear immediately in the editor.
-- **Fast local rendering pipeline:** Auto-probed hardware H.264 encoding (`nvenc`, `amf`, `h264_mf` / Intel Arc, `videotoolbox`, with `libx264` fallback), parallel multi-beat rendering, instant `--fast` stream-copy clips, and single-pass native FFmpeg `libass` captions with zero headless-browser overhead on caption-only shots.
-- **Fast local speech transcription:** Offline `faster-whisper` with automatic CUDA detection, multi-core CPU threading, Silero VAD silence skipping, and automatic timestamp remapping across multi-clip assemblies so clips are never transcribed twice.
+- **Built for AI coding agents & humans together:** One clean JSON operation contract (`lume apply`), a lean goal-routed [SKILL.md](lume-video/SKILL.md), a scoped local MCP server (`stdio` and Bearer-authenticated localhost Streamable HTTP with `resources`, `prompts`, and `notifications/progress`), TypeScript definitions (`types/lume.d.ts`), and a live WYSIWYG browser editor with SSE real-time sync and NLE keyboard shortcuts (`J`/`K`/`L`, `I`/`O`, `S`, `←`/`→`).
+- **Editorial Engine v2.0 & Multi-Track:** Non-chronological clip reordering & `repeat: true` hooks, word-by-word native FFmpeg `libass` karaoke captions (`classic`, `karaoke`, `pill`, `pop`), per-shot speed ramps (`0.25x–4.0x` with `atempo` audio sync), automatic HDR → SDR tone-mapping & 3D `.cube` LUTs, `xfade`/`acrossfade` transitions, J/L-cuts, multi-track video overlays (`pip`, `split-left`, `split-right`, `overlay`), and ducked SFX/voiceover `audioTracks`.
+- **100% Offline Local AI (Free, Zero Cloud APIs):** Local `faster-whisper` transcription with CUDA/VAD + speaker diarization (`--diarize`), multilingual filler-word cutting (`--cut-fillers` / `lume fillers`), neural RNNoise voice denoising (`mix.voice: "neural"`), YuNet ONNX face-tracking auto-reframe (`lume reframe`), and offline visual/bilingual (EN/PT) B-roll search (`lume index` / `lume find-broll`).
+- **Fast local rendering pipeline:** Auto-probed hardware encoding (`H.264`, `HEVC`, `AV1` via `nvenc`, `amf`, `h264_mf` / QSV, `vaapi`, `videotoolbox`, with software fallback), parallel multi-beat rendering, and instant `--fast` stream-copy clips.
 - **Non-destructive & private by default:** Original files stay untouched. Runs strictly on `127.0.0.1` with scoped filesystem containment, no telemetry, no subscriptions, and explicit opt-in before sharing text, previews, or write access with an assistant.
-- **Pro handoff when you need an NLE:** Export editable timelines with ProRes 422 HQ media, 24-bit WAV audio, markers, and SRT captions for **DaVinci Resolve (`.otioz`)**, **Premiere Pro (`.xml`)**, **Final Cut Pro (`.fcpxml`)**, or **OpenTimelineIO (`.otio`)**.
+- **Pro handoff when you need an NLE:** Export editable multi-track timelines (`V4 · Overlays`, `A3 · SFX & Voiceover`) with ProRes 422 HQ media, 24-bit WAV audio, markers, and SRT captions for **DaVinci Resolve (`.otioz`)**, **Premiere Pro (`.xml`)**, **Final Cut Pro (`.fcpxml`)**, or **OpenTimelineIO (`.otio`)**.
 
 ---
 
 ## Install
 
 **Windows x64** is the primary tested platform (experimental support on **Linux x64** and **Apple Silicon**).  
-Prerequisites: [Node.js 22.19+ with npm](https://nodejs.org/en/download), [Python 3.12 x64](https://www.python.org/downloads/windows/) (`py` launcher on Windows), Chrome or Edge, and free disk space for FFmpeg, fonts, and speech models.
+Prerequisites: [Node.js 22.19+ with npm](https://nodejs.org/en/download), Chrome or Edge, and either [Python 3.12 x64](https://www.python.org/downloads/windows/) or [`uv`](https://docs.astral.sh/uv/) (if `uv` is on `PATH`, Lume provisions Python 3.12 automatically).
+
+**Windows (PowerShell one-liner):**
+
+```powershell
+irm https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.ps1 | iex
+```
+
+**macOS / Linux (one-liner):**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.sh | sh
+```
+
+**Or via `npx` (works everywhere, no npm account needed):**
 
 ```sh
 npx --yes --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup
@@ -59,7 +76,7 @@ Reopen your terminal and launch the editor:
 lume start --open
 ```
 
-**Prefer a ZIP download?** [Download `lume-video.zip`](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extract the entire folder, run **`Install.cmd`** once, then **`Open.cmd`**. Both routes install the desktop UI, CLI, and agent skill across Claude Code, Codex, Cursor, Antigravity, and OpenCode.
+**Prefer a ZIP download or Docker?** [Download `lume-video.zip`](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extract the entire folder, run **`Install.cmd`** once, then **`Open.cmd`**. For headless Linux pipelines, build the included [Dockerfile](Dockerfile). Release manifest templates for Homebrew (`packaging/homebrew/lume-video.rb`) and Scoop (`packaging/scoop/lume-video.json`) are also included (populate release SHA-256 checksums before publishing to a tap/bucket).
 
 <details>
 <summary>Lite install, updates, troubleshooting, macOS &amp; Linux</summary>
@@ -121,7 +138,7 @@ lume export ./edits/demo
 | Your Setup | How to Connect |
 | --- | --- |
 | **Local coding agent** (Claude Code, Codex, Antigravity, Cursor, OpenCode) | Start a session after setup and ask it to use [lume-video/SKILL.md](lume-video/SKILL.md). The skill routes directly to the minimal guide for each goal instead of bloating context. Discover commands via `lume capabilities --json`. |
-| **MCP client** | Run `lume connect` for read-only discovery, or `lume connect PATH --share-text --share-media --write` to scope MCP access to one collection or project. Supports native JSON plan objects, `lume_formats`, `lume_listen`, `lume_moments`, and `lume_clip`. See [SECURITY.md](SECURITY.md). |
+| **MCP client** | Run `lume connect` for read-only discovery, `lume connect PATH --share-text --share-media --write` for stdio MCP, or `lume mcp PATH --http` for localhost Bearer-authenticated Streamable HTTP. Supports `resources`, `prompts`, `notifications/progress`, `lume_fillers`, `lume_reframe`, `lume_find_broll`, `lume_formats`, `lume_listen`, `lume_moments`, and `lume_clip`. See [SECURITY.md](SECURITY.md). |
 | **Web chat without local files** | In the app, click **View prompt** → **Copy prompt for AI**, attach only the preview contact sheets you choose, then paste the returned JSON into **Paste AI plan**. [Portable planner skill](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/latest/download/Lume-for-AI.txt) |
 
 ---
@@ -144,7 +161,8 @@ Full CLI reference and environment tuning flags (`LUME_ENCODER`, `LUME_WHISPER_B
 
 ---
 
-## Privacy, Security & Contributing
+## Privacy, Security, License & Contributing
 
 - **Local by default:** Media stays on your machine. External web capture, remote reference studies, paid generation quotes, and update checks are explicit opt-in actions. Read [SECURITY.md](SECURITY.md) for the full threat model and MCP permission flags.
-- **Contribute or share feedback:** Star the repo if Lume helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/lume-video/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Keep private footage, transcripts, local session URLs, and credentials out of public issues.
+- **License (GNU AGPL-3.0 + Dual Licensing):** Lume Video is free and open-source software licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0-only)](LICENSE). Modifications or hosted/networked services built on Lume Video must also be shared under AGPL-3.0. For commercial, agency, or closed-source licensing inquiries, contact the maintainer via GitHub.
+- **Contribute or share feedback:** Star the repo if Lume helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/lume-video/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Run `npm run ci` locally to verify syntax, docs, packaging, and all tests before opening a pull request. Keep private footage, transcripts, local session URLs, and credentials out of public issues.

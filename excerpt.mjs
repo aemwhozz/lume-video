@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {input,run,probe,video,media,check,read,sec,open,mkdir,renameSafe,codecArgs} from './core.mjs';
+import {input,run,probe,video,media,check,read,sec,open,mkdir,renameSafe,codecSpec} from './core.mjs';
 import {scoped} from './privacy.mjs';
 import {inventory,isCollection,original} from './inbox.mjs';
 
@@ -88,7 +88,8 @@ export function excerpt(root,opt={}){
    video(['-ss',fixed(seek),'-t',fixed(r.seconds),...input(m.file),'-map','0:'+m.stream,...(audio?['-map','0:a:0']:['-an']),'-c','copy','-avoid_negative_ts','make_zero','-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
   }else{
    const af=exact?'aresample=async=1:first_pts=0,atrim=start='+fixed(seek)+':end='+fixed(end)+',asetpts=PTS-STARTPTS':'aresample=async=1:first_pts=0,atrim=duration='+fixed(r.seconds)+',asetpts=PTS-STARTPTS';
-   video([...source,'-map','0:'+m.stream,'-vf',vf+',pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p','-fps_mode','passthrough',...codecArgs('clip'),
+   const cs=codecSpec('clip');
+   video([...cs.hwIn,...source,'-map','0:'+m.stream,'-vf',vf+',pad=ceil(iw/2)*2:ceil(ih/2)*2'+(cs.hwVf||',format=yuv420p'),'-fps_mode','passthrough',...cs.codec,
     ...(audio?['-map','0:a:0','-af',af,'-c:a','aac','-b:a','256k']:['-an']),'-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
   }
   const info=gif?JSON.parse(run(probe,['-v','error','-protocol_whitelist','file','-format_whitelist','gif','-show_streams','-show_format','-of','json',tmp])):media(tmp);

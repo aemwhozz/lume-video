@@ -20,12 +20,12 @@ export function childEnv(source=process.env,{engine=false}={}){
   REMOTION_DISABLE_TELEMETRY:'1',HYPERFRAMES_NO_TELEMETRY:'1',HYPERFRAMES_NO_UPDATE_CHECK:'1'};
 }
 export function verifyRegistry(lock){
- if(!lock.packages||lock.lockfileVersion!==3)throw Error('O ficheiro de dependências deve usar o formato 3.');
+ if(!lock.packages||lock.lockfileVersion!==3)throw Error('Lockfile must use format version 3.');
  for(const [name,spec] of Object.entries(lock.packages)){
   if(!name)continue;
   const location=new URL(spec.resolved);
   if(location.origin!=='https://registry.npmjs.org'||location.username||location.password||
-    !/^sha512-[A-Za-z0-9+/]{86}==$/.test(spec.integrity))throw Error('Origem ou integridade da dependência por confirmar.');
+    !/^sha512-[A-Za-z0-9+/]{86}==$/.test(spec.integrity))throw Error('Unverified dependency origin or integrity.');
  }
 }
 export function privateDefaults(){
@@ -38,13 +38,13 @@ export function scoped(root,...parts){
   const stat=fs.lstatSync(name,{throwIfNoEntry:false});
   if(!stat&&optional)return false;
   if(!stat||stat.isSymbolicLink()||!(stat.isDirectory()||stat.isFile())||stat.isFile()&&stat.nlink!==1)
-   throw Error('Usa ficheiros e pastas locais próprios, sem ligações.');
+   throw Error('Use regular local files and folders without symlinks or hardlinks.');
   return true;
  };
  let exists=check(current,true);
  for(const item of parts){
   if(typeof item!=='string'||!item||item==='.'||item==='..'||/[\/\\:\x00-\x1f]/.test(item)||/[. ]$/.test(item))
-   throw Error('Nome de ficheiro inválido no projeto.');
+   throw Error('Invalid project filename.');
   current=path.join(current,item);
   if(exists)exists=check(current,true);
  }
@@ -80,10 +80,10 @@ export const mediaFormats='mov,matroska,avi,mpegts,mpeg,mp3,aac,flac,ogg,wav,aif
 export const inputPolicy=['-protocol_whitelist','file','-format_whitelist',mediaFormats];
 export const maxUpload=64*1024**3;
 export function checkUploadSize(bytes){
- if(!Number.isSafeInteger(bytes)||bytes<0||bytes>maxUpload)throw Error('Máximo de 64 GiB por ficheiro na aplicação. Usa a CLI para originais maiores.');
+ if(!Number.isSafeInteger(bytes)||bytes<0||bytes>maxUpload)throw Error('Maximum 64 GiB per file in the browser app. Use the CLI for larger originals.');
 }
 export function privacyInfo(){
- return {updates:process.env.LUME_UPDATE_CHECK==='1'&&process.env.LUME_NO_UPDATE_CHECK!=='1'?'daily-on-serve':'manual',app:'127.0.0.1',mcp:{transport:'stdio',default:'metadata',permissions:['--share-text','--share-media','--write']},
+ return {updates:process.env.LUME_UPDATE_CHECK==='1'&&process.env.LUME_NO_UPDATE_CHECK!=='1'?'daily-on-serve':'manual',app:'127.0.0.1',mcp:{transport:'stdio',transports:['stdio','streamable-http'],default:'metadata',permissions:['--share-text','--share-media','--write']},
   handoff:{default:'chat',transcripts:'opt-in',local:'includes file names and local directory'},
   external:'Installation, updates, web capture, remote reference analysis, authorized provider quotes and avatar services are separate choices.',
   retained:'Copies, previews, transcripts, notes and versions remain in the project. Excluding a clip does not erase it.',

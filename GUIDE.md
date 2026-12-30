@@ -36,14 +36,17 @@ lume export PROJECT
 ```
 
 ## Canonical Edit Operations (`lume apply`)
-- `set`: update shot fields (`title`, `label`, `visual`, `asset`, `offset`, `motion`, `effect`, `placement`, `tint`, `captions`, `focus`, `grade`, `brightness`, `contrast`, `saturation`, `gamma`, `sharpen`, `gainDb`)
+- `set`: update shot fields (`title`, `label`, `visual`, `asset`, `offset`, `motion`, `effect`, `placement`, `tint`, `captions`, `focus`, `grade`, `lut`, `speed`, `transition`, `transitionDuration`, `audioLead`, `audioTrail`, `brightness`, `contrast`, `saturation`, `gamma`, `sharpen`, `gainDb`)
 - `trim`: adjust `start` and/or `end` in source seconds
 - `split`: split a shot at `at` seconds with `newId`
 - `remove`: remove a shot by `id` or `anchor`
-- `insert`: restore an unused source range `{id, start, end}`
+- `insert`: restore or duplicate a source range `{id, start, end, index?, repeat?}` (`repeat: true` allows duplicating a hook without overlap rejection)
+- `reorder`: reorder shots freely in any non-chronological sequence `{order: ["id2", "id1", ...]}`
+- `overlay`: add, update, or remove a multi-track video/image overlay `{id, asset, start, end, offset?, mode?: "pip"|"split-left"|"split-right"|"overlay", x?, y?, width?, height?, opacity?, remove?}`
+- `audio`: add, update, or remove a multi-track SFX or voiceover audio clip `{id, asset, at, start?, end?, gainDb?, duck?, remove?}`
 - `correct`: fix a transcript word `{word, text}`
 - `note`: add a review note `{id, text, at}`
-- `style`: update project typography/colors/motion/captions
+- `style`: update project typography/colors/motion/captions (`captionStyle`: `classic`, `karaoke`, `pill`, `pop`)
 - `mix`: update audio voice profile (`original`, `clean`, `dialogue`, `speech`) and target `lufs` (`-24..-12` or `null`)
 
 ## Canonical Enums
@@ -51,20 +54,30 @@ lume export PROJECT
 - `effect`: `natural`, `zoom-in`, `zoom-out`, `contrast`, `mono`
 - `placement`: `top`, `left`, `center`, `right`
 - `grade`: `original`, `natural`, `soft`, `warm`, `cool`, `silver`
-- `mix.voice`: `original`, `clean`, `dialogue`, `speech`
+- `captionStyle`: `classic`, `karaoke`, `pill`, `pop`
+- `transition`: `none`, `fade`, `dissolve`, `wipeleft`, `wiperight`, `slideleft`, `slideright`
+- `mix.voice`: `original`, `clean`, `dialogue`, `speech`, `neural` (RNNoise neural speech cleanup via FFmpeg `arnndn`)
+
+## Local AI Tools (100% Offline, Zero Cloud APIs)
+- `lume init PROJECT raw.mp4 --cut-fillers`: automatically flags and cuts vocal hesitation filler words (`um`, `uh`, `hmm`, `hum`, `eh`, etc.)
+- `lume fillers PROJECT --json`: list detected multilingual filler words in retained speech
+- `lume init PROJECT raw.mp4 --diarize [--speakers N]`: offline acoustic speaker diarization (`S1`, `S2`, ...) with automatic speaker caption tinting in `ass.mjs`
+- `lume reframe PROJECT [--apply] [--smooth 0.75] [--fps 2] --json`: local YuNet ONNX face-tracking auto-reframe (with motion/saliency fallback) generating smooth `[x, y]` focal points
+- `lume index COLLECTION_OR_PROJECT --json` & `lume find-broll COLLECTION_OR_PROJECT --query "dark warm vertical" --json`: offline visual B-roll indexer & bilingual (EN/PT) search
 
 ## Speed & Quality Flags
 - `lume clip --fast`: instant stream-copy (`-c copy`) cut without re-encoding
 - `lume render --fast`: skips Playwright pre-render layout check; caption-only beats automatically render via native FFmpeg `libass` with zero browser launches
+- `lume render --codec h264|hevc|av1`: choose output video codec (auto-probing hardware encoders including NVENC, AMF, MediaFoundation, VideoToolbox, Linux VAAPI, and Intel QSV)
 - `lume render --verify`: runs an extra full-file FFmpeg `-xerror` decode check
 - `lume approve PROJECT all --revision N`: approves both `cut` and `board` in one step
 - `lume approve PROJECT board --revision N --strict-copy`: enforces cliché copy linter as a hard gate
-- `LUME_ENCODER=libx264|h264_nvenc|h264_amf|h264_mf|h264_videotoolbox`: override auto-probed hardware encoder
+- `LUME_CODEC=h264|hevc|av1`, `LUME_ENCODER=libx264|h264_nvenc|h264_amf|h264_mf|h264_videotoolbox|h264_vaapi|h264_qsv|...`: override codec or encoder
 - `LUME_WHISPER_BEAM=1|5`, `LUME_WHISPER_THREADS=N`: tune Whisper speed vs accuracy
 
 ## Commands Discovery
 - `lume capabilities --json`: full machine-readable CLI contract
 - `lume formats --json`: native aspect ratios and safe areas
 - `lume guide [TOPIC]`: read focused reference guides (`operations`, `inbox`, `moments`, `editing`, `hooks`, `styles`, `picture`, `sound`, `movement`, `creative`, `direction`, `direction-film`, `showcase`, `watch`, `timeline`, `delivery`, `audiences`, `languages`, `assistants`, `trends`)
-- `lume connect [COLLECTION_OR_PROJECT] [--write] [--share-text] [--share-media]`: print MCP client configuration
+- `lume connect [COLLECTION_OR_PROJECT] [--write] [--share-text] [--share-media]`: print MCP client configuration (`lume mcp [DIR] --http [--port PORT]` starts a local Bearer-authenticated Streamable HTTP MCP server with `resources`, `prompts`, and `notifications/progress`)
 - `lume doctor`: verify runtime binaries, Python, Chrome/Edge, and models
