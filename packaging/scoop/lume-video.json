@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.0.0/lume-video.zip",
-      "hash": "REPLACE_WITH_RELEASE_ZIP_SHA256"
+      "hash": "c0ccce680e6fe82a0cee77292c0f0fd3fd2b90c8b87031b36532af3c0fbb30a9"
     }
   },
   "extract_dir": "lume-video",
@@ -18,7 +18,6 @@
     "uv (automatic Python 3.12)": "uv"
   },
   "notes": [
-    "Release template — replace hash with the GitHub Release SHA-256 before publishing to a Scoop bucket.",
     "Run 'lume setup' (or 'lume setup --lite') once to download pinned local FFmpeg, fonts, and Whisper speech models."
   ],
   "checkver": "github",
