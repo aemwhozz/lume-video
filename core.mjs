@@ -210,6 +210,8 @@ export function suggest(words,duration,wave,hook='',opt={}){
  if(cur.length)groups.push(cur);
  if(!groups.length){
   const clips=[]; for(let t=0;t<duration;t+=7)clips.push({id:'v'+clips.length,start:t,end:Math.min(duration,t+7)});
+  // A sliver left after the last full chunk is too short to be a valid clip.
+  if(clips.length>1&&clips.at(-1).end-clips.at(-1).start<.04){clips.pop();clips.at(-1).end=duration}
   return {clips,issues:[{at:0,label:'No speech detected. Confirm shots manually.'}]};
  }
  const keys=groups.map(g=>lang.words(g.map(w=>({...w,text:norm(w.text)}))));
@@ -299,10 +301,11 @@ export function init(root,file,opt){
  check(/^\.(mp4|mov|mkv|m4v|webm)$/.test(ext),'Unsupported video format.');
  check(!fs.existsSync(p.root)||!fs.readdirSync(p.root).length,'Choose a new or empty folder. Existing project preserved.');
  const info=media(src),v=info.streams.find(s=>s.codec_type==='video'),sound=info.streams.some(s=>s.codec_type==='audio');
- const duration=sec(+(v?.duration||info.format.duration)),fps=Number(opt.fps||30);
+ check(v,'The file has no video track.');
+ const duration=sec(+(v.duration||info.format.duration)),fps=Number(opt.fps||30);
  const rotated=Math.abs(Number(v.side_data_list?.find(x=>x.rotation!==undefined)?.rotation||v.tags?.rotate||0))%180===90;
  const [width,height]=(opt.size||(rotated?v.height+'x'+v.width:v.width+'x'+v.height)).split('x').map(Number);
- check(v&&duration>.1&&[24,25,30,50,60].includes(fps)&&[width,height].every(n=>Number.isInteger(n)&&n>=240&&n<=4096&&n%2===0),'Requires even dimensions 240-4096 and fps 24/25/30/50/60.');
+ check(duration>.1&&[24,25,30,50,60].includes(fps)&&[width,height].every(n=>Number.isInteger(n)&&n>=240&&n<=4096&&n%2===0),'Requires even dimensions 240-4096 and fps 24/25/30/50/60.');
  const style=opt.style?validStyle(read(styleFile(opt.style))):validStyle({...defaults,...(opt.profileStyle||{titleFont:'Andada Pro',captionFont:'Hanken Grotesk'})});
  for(const dir of ['raw','references','B-roll','edit','cache','exports','history'])mkdir(p.f(dir));
  const source='source'+ext,raw=p.f('raw',source);
@@ -364,6 +367,22 @@ export function board(p,e=p.edit){
   frame+=frames;return b;
  });
 }
+// Transitions overlap neighbouring shots, so the rendered film is shorter than
+// the sum of its shots. board().at and frame stay contiguous for rough cuts and NLEs.
+export function outputTimes(beats,fps){
+ const overlaps=beats.map((b,i)=>{
+  if(i===0||!b.transition||b.transition==='none')return 0;
+  const maxFrames=Math.min(Math.floor(beats[i-1].frames/2),Math.floor(b.frames/2));
+  return Math.max(0,Math.min(Math.round((b.transitionDuration||0.35)*fps),maxFrames));
+ });
+ let frames=0;
+ const starts=beats.map((b,i)=>{const start=(frames-overlaps[i])/fps;frames+=b.frames-overlaps[i];return start});
+ return {overlaps,starts,frames};
+}
+export function outputBoard(p,e=p.edit){
+ const beats=board(p,e),{starts}=outputTimes(beats,p.cfg.fps);
+ return beats.map((b,i)=>({...b,at:starts[i]}));
+}
 export function fingerprints(p,e=p.edit){
  const cut=hash([p.cfg,p.words,e.corrections||{},e.clips]);
  const seen=new Map();
@@ -382,13 +401,19 @@ export function gates(p,e=p.edit){
  const r=e.render,ready=!!(story&&r?.board===h.board&&/^[a-f0-9]{16}$/.test(r?.key)&&fs.existsSync(p.f('exports','review-'+r.key+'.mp4')));
  return {cut,board:story,render:ready,final:ready&&a.final?.hash===r.sha};
 }
+const stillArgs=(p,b,dest)=>{
+ const file=b.asset&&!b.missing?asset(p.root,'B-roll',b.asset):null;
+ // Seeking past the end yields no frame, so stay inside the B-roll.
+ const at=file?(videoAsset(file)&&b.offset?Math.max(0,Math.min(b.offset,media(file).format.duration-.12)):null):Math.max(0,Math.min(p.cfg.duration-.12,b.start+(b.end-b.start)*.35));
+ return [...(at===null?[]:['-ss',at]),...input(file||p.raw),'-frames:v',1,'-vf','scale=540:-2','-q:v',3,dest];
+};
+const videoAsset=file=>/\.(mp4|mov|mkv|webm|m4v)$/i.test(file);
 export function refresh(p){
  const beats=board(p);write(p.board,beats);
  for(const b of beats){
   const dest=p.f('cache',still(b));
   if(fs.existsSync(dest))continue;
-  const file=b.asset&&!b.missing?asset(p.root,'B-roll',b.asset):null;
-  video([...(file?[]:['-ss',Math.max(0,Math.min(p.cfg.duration-.12,b.start+(b.end-b.start)*.35))]),...input(file||p.raw),'-frames:v',1,'-vf','scale=540:-2','-q:v',3,dest]);
+  video(stillArgs(p,b,dest));
  }
 }
 export async function refreshAsync(p){
@@ -397,11 +422,10 @@ export async function refreshAsync(p){
  await mapPool(missing,workerCount,async b=>{
   const dest=p.f('cache',still(b));
   if(fs.existsSync(dest))return;
-  const file=b.asset&&!b.missing?asset(p.root,'B-roll',b.asset):null;
-  await videoAsync([...(file?[]:['-ss',Math.max(0,Math.min(p.cfg.duration-.12,b.start+(b.end-b.start)*.35))]),...input(file||p.raw),'-frames:v',1,'-vf','scale=540:-2','-q:v',3,dest]);
+  await videoAsync(stillArgs(p,b,dest));
  });
 }
-export function still(b){return 'still-'+hash([b.id,b.start,b.end,b.asset,b.missing]).slice(0,18)+'.jpg'}
+export function still(b){return 'still-'+hash([b.id,b.start,b.end,b.asset,b.missing,...(b.asset&&b.offset&&videoAsset(b.asset)?[b.offset]:[])]).slice(0,18)+'.jpg'}
 export function validate(e,p){
  validMix(e.mix);
  if(e.brand){
@@ -530,5 +554,5 @@ export function approve(p,stage,revision,opt={}){
 }
 export function summary(p){
  const beats=board(p);
- return {project:p.root,revision:p.edit.revision,source:p.cfg.duration,seconds:sec(beats.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),words:p.words.length,beats:beats.map(b=>b.id),gates:gates(p),notes:p.edit.notes.length};
+ return {project:p.root,revision:p.edit.revision,source:p.cfg.duration,seconds:sec(outputTimes(beats,p.cfg.fps).frames/p.cfg.fps),words:p.words.length,beats:beats.map(b=>b.id),gates:gates(p),notes:p.edit.notes.length};
 }

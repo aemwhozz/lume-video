@@ -1,6 +1,6 @@
 import {lang} from './language.mjs';
 import fs from 'node:fs';
-import {asset,read,board,gates,media,digest,hash,check,sec,video,input} from './core.mjs';
+import {asset,read,board,outputBoard,gates,media,digest,hash,check,sec,video,input} from './core.mjs';
 import {report,meter,isHDR} from './finish.mjs';
 import {phrases} from './motion.mjs';
 import {preview} from './preview.mjs';
@@ -71,7 +71,7 @@ export function audit(p,stage='source'){
  if(stage==='review'&&p.edit.mix?.lufs!=null&&audio?.lufs!=null&&Math.abs(audio.lufs-p.edit.mix.lufs)>1)add('LOUDNESS_TARGET',0,audio.lufs);
  if(isHDR(v))add('HDR',0,'Review colour management before SDR output');
  if(driftMs>Math.max(46,1000/p.cfg.fps))add('AV_DURATION',0,driftMs);
- const beats=board(p),opening=stage==='source'?p.words:beats.flatMap(b=>b.words.map(w=>({...w,start:sec(b.at+w.start-b.start)})));
+ const beats=stage==='review'?outputBoard(p):board(p),opening=stage==='source'?p.words:beats.flatMap(b=>b.words.map(w=>({...w,start:sec(b.at+Math.max(0,w.start-b.start)/(b.speed||1))})));
  if(opening.length&&opening[0].start>1.2)add('LATE_SPEECH',0,opening[0].start);
  const captions=[];
  if(stage!=='source')for(const b of beats){

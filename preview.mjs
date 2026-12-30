@@ -19,8 +19,8 @@ export async function measure(page,p,beat,layout,still=false){
   const failures=new Set();
   const bounds=items.map(el=>{
    const b=el.getBoundingClientRect(),t=el.className||'legenda';
-   const left=b.left-(t==='title'&&motion==='deslizar'?8:0);
-   const bottom=b.bottom+(t==='title'&&motion==='subir'?38*r:t==='legenda'?4*r:0);
+   const left=b.left-(t==='title'&&motion==='slide'?8:0);
+   const bottom=b.bottom+(t==='title'&&motion==='rise'?38*r:t==='legenda'?4*r:0);
    if(left<w*L.left/100-.5||b.top<h*L.top/100-.5||b.right>w*(100-L.right)/100+.5||bottom>h*(100-L.bottom)/100+.5)failures.add(t);
    return {left,top:b.top,right:b.right,bottom,t};
   });
@@ -32,8 +32,8 @@ export async function measure(page,p,beat,layout,still=false){
  },{L:layout,motion:x.motion,r:x.ratio});
  if(still){
   const file=shot.asset?asset(p.root,'B-roll',shot.asset):p.raw;
-  const seek=/\.(jpe?g|png|webp)$/i.test(file)?[]:['-ss',(shot.asset?shot.offset:shot.start)+Math.max(0,(shot.frames-1)*.35/x.fps)];
-  const jpeg=video([...seek,...input(file),'-frames:v',1,'-vf',layoutGraph(x.w,x.h,shot.focal)+gradeFilter(shot),'-q:v',2,'-f','image2pipe','-vcodec','mjpeg','pipe:1'],undefined,true);
+  const seek=/\.(jpe?g|png|webp)$/i.test(file)?[]:['-ss',(shot.asset?shot.offset:shot.start)+Math.max(0,(shot.frames-1)*.35/x.fps)*(shot.speed||1)];
+  const jpeg=video([...seek,...input(file),'-frames:v',1,'-vf',layoutGraph(x.w,x.h,shot.focal)+gradeFilter(shot,p.root),'-q:v',2,'-f','image2pipe','-vcodec','mjpeg','pipe:1'],undefined,true);
   check(jpeg.length,'O plano escolhido não cobre este ponto da montagem.');
   await page.evaluate(async({base,L})=>{
    const pic=new Image();pic.src='data:image/jpeg;base64,'+base;await pic.decode();

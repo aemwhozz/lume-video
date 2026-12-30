@@ -42,7 +42,7 @@ Use `lume` (or `node <repo>/lume.mjs` when running from source). Check capabilit
   - `grade`: `original`, `natural`, `soft`, `warm`, `cool`, `silver`
   - `mix.voice`: `original`, `clean`, `dialogue`, `speech`, `neural` (offline RNNoise)
   - `style.captionStyle`: `classic`, `karaoke`, `pill`, `pop`
-  - `transition`: `cut`, `fade`, `dissolve`, `wipeleft`, `wiperight`, `slideleft`, `slideright`
+  - `transition`: `none`, `fade`, `dissolve`, `wipeleft`, `wiperight`, `slideleft`, `slideright`
 - **Performance:** Use `lume clip --fast` for stream-copy cuts. Run `lume listen` once per clip (`lume assemble` remaps cached transcripts). Caption-only beats use native FFmpeg `libass` (zero Chromium overhead). Use `lume render PROJECT --fast` for quick reviews.
 - **Approvals:** Human approvals (`cut`, `board`, `final`, or `all`) stay with the user — never self-approve without explicit confirmation.
 - **MCP:** Respect `--share-text`, `--share-media`, `--write`; never bypass via shell. Always `lume_preview` → `lume_apply` with `changeToken`.

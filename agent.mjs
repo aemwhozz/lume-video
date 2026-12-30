@@ -2,7 +2,7 @@ import {lang} from './language.mjs';
 import {typography} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,audioAsset,nameOK,media,still,defaults,fonts,motions,effects,captionStyles,transitions,overlayModes,findFillers} from './core.mjs';
+import {app,read,board,outputBoard,outputTimes,check,gates,prepare,commit,hash,sec,selected,asset,audioAsset,nameOK,media,still,defaults,fonts,motions,effects,captionStyles,transitions,overlayModes,findFillers} from './core.mjs';
 import {design,profiles} from './layouts.mjs';
 import {grades,numeric,voices} from './finish.mjs';
 
@@ -138,7 +138,9 @@ function action(p,e,o){
  c.end=o.at;e.clips.splice(i+1,0,{id:o.newId,start:o.at,end:b.end,...(c.repeat?{repeat:true}:{})});
  const {transition:_tr,transitionDuration:_td,audioLead:_al,audioTrail:_at,...inherited}=d;
  const isVidAsset=b.asset&&/\.(mp4|mov|webm|mkv|m4v)$/i.test(b.asset);
- e.designs[o.newId]={...inherited,title:'',label:'',...(isVidAsset?{offset:sec(b.offset+(o.at-b.start))}:{})};
+ e.designs[o.newId]={...inherited,title:'',label:'',...(_at!==undefined?{audioTrail:_at}:{}),...(isVidAsset?{offset:sec(b.offset+(o.at-b.start))}:{})};
+ // The L-cut tail follows the shot's end, which now belongs to the new half.
+ if(_at!==undefined){e.designs[id]={...d};delete e.designs[id].audioTrail}
  for(const n of e.notes)if(n.beat===id&&n.source>=o.at)n.beat=o.newId;
 }
 const state=(p,e=p.edit)=>{
@@ -174,12 +176,12 @@ export function apply(p,spec,dryRun=true){
   try{action(p,e,o)}catch(err){throw Error('Operation '+(i+1)+' · '+err.message)}
  }
  const clean=prepare(p,e);
- const before=board(p),after=board(p,clean),old=new Map(before.map(b=>[b.id,b]));
+ const before=outputBoard(p),after=outputBoard(p,clean),old=new Map(before.map(b=>[b.id,b]));
  const changed=after.filter(b=>hash(b)!==hash(old.get(b.id)??null)).map(b=>({...short(b),fields:clean.designs[b.id]}));
  const removed=before.filter(x=>!after.some(y=>x.id===y.id)).map(short);
  const issues=problems(p,after,clean);
  const noop=hash(p.edit)===hash(clean);
- const preview={dryRun,copy:boardCopy(after,p.cfg.profile),revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,overlays:(clean.overlays||[]).length,audioTracks:(clean.audioTracks||[]).length,mix:clean.mix||null,style:clean.style,seconds:sec(after.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),...state(p,clean)};
+ const preview={dryRun,copy:boardCopy(after,p.cfg.profile),revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,overlays:(clean.overlays||[]).length,audioTracks:(clean.audioTracks||[]).length,mix:clean.mix||null,style:clean.style,seconds:sec(outputTimes(after,p.cfg.fps).frames/p.cfg.fps),...state(p,clean)};
  if(!dryRun&&!noop){
   check(!issues.some(x=>['MISSING_ASSET','SHORT_ASSET','MISSING_LUT','MISSING_OVERLAY','MISSING_AUDIO'].includes(x.code)),'Fix missing or short assets/LUTs/overlays/audio reported by --dry-run.');
   preview.revision=commit(p,clean).edit.revision;
@@ -218,7 +220,7 @@ export function hooks(p){
 export function fillers(p){
  const langCode=p.language||p.cfg.lang||'auto';
  const retained=[];
- for(const b of board(p)){
+ for(const b of outputBoard(p)){
   for(const w of findFillers(b.words,langCode)){
    retained.push({...w,beat:b.id,at:sec(b.at+Math.max(0,w.start-b.start)/(b.speed||1))});
   }
@@ -228,13 +230,13 @@ export function fillers(p){
 export function inspect(p,opt={}){
  const {query,beat}=opt,limit=Number(opt.limit??20),offset=Number(opt.offset??0);
  check(Number.isInteger(limit)&&limit>=1&&limit<=100&&Number.isInteger(offset)&&offset>=0,'Use limit 1..100 and offset >= 0.');
- const all=board(p),results=all.filter(b=>(!beat||b.id===beat)&&(!query||match(b,query)));
+ const all=outputBoard(p),results=all.filter(b=>(!beat||b.id===beat)&&(!query||match(b,query)));
  const portion=results.slice(offset,offset+limit),s=state(p);
  const file=p.f('edit','request.txt');
  const allWords=opt.includeWords?p.words.filter(w=>!query||w.id===query||normal(w.text).includes(normal(query))):[];
  return {version:1,typography:typography(p.edit.style,all.flatMap(b=>[b.title,b.label,b.line]),p.language),profile:p.cfg.profile||null,copy:boardCopy(all,p.cfg.profile),project:p.root,revision:p.edit.revision,...s,brief:fs.existsSync(file)?fs.readFileSync(file,'utf8').slice(0,10000):null,
   canvas:{width:p.cfg.width,height:p.cfg.height,fps:p.cfg.fps,target:p.cfg.target||null},original:{file:p.raw,seconds:p.cfg.duration,audio:p.cfg.sound},
-  seconds:sec(all.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),beats:all.length,matches:results.length,nextOffset:offset+limit<results.length?offset+limit:null,
+  seconds:sec(outputTimes(all,p.cfg.fps).frames/p.cfg.fps),beats:all.length,matches:results.length,nextOffset:offset+limit<results.length?offset+limit:null,
   shots:portion.map(b=>({...short(b),anchor:b.anchor,frames:b.frames,missing:b.missing,design:p.edit.designs[b.id]||{},still:p.f('cache',still(b)),...(opt.includeWords?{words:b.words}:{})})),
   ...(opt.includeWords?{sourceWords:allWords.slice(offset,offset+limit).map(w=>({...w,kept:all.some(b=>selected(b,w)),corrected:p.edit.corrections?.[w.id]})),wordCount:allWords.length}:{}),
   notes:p.edit.notes,assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpe?g|webp|png|mp4|mov|mkv|webm|m4v)$/i.test(n)),references:fs.readdirSync(p.f('references')).filter(nameOK),

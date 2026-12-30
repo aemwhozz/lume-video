@@ -1,4 +1,4 @@
-# Lume Video 2.0.0
+# Lume Video 2.1.0
 
 Lume Video combines a local browser-based video editor, a deterministic CLI, a scoped local MCP server, and a multi-agent skill. The primary tested platform is **Windows x64**, with experimental support on **Linux x64** and **Apple Silicon (macOS arm64)**. On Windows, the installer places the engine under `%LOCALAPPDATA%\LumeVideo` (and `~/.local/share/lume-video` on Linux/macOS). The `.agents/skills` folder is also discovered by Gemini CLI. Lume never installs background daemons or requires an account.
 
@@ -33,6 +33,7 @@ Integration verification (`tests/workflow.mjs`) uses synthetic inputs: a recordi
 
 See [CHANGELOG.md](CHANGELOG.md) for the full structured changelog.
 
+- **2.1.0** — Timelines that match the render's timing and layout: transitions, positioned transparent overlays, J/L-cuts and crossfades now travel to Resolve, Premiere, Final Cut and OTIO. Fixes across timing with transitions, audio limiting, captions, B-roll sync, the editor and the local server, with 18 new regression tests.
 - **2.0.0** — Major AGPL-3.0 open-source release: editorial engine v2 (non-chronological clip reordering, `repeat: true` hooks, word-by-word karaoke ASS captions, per-shot `speed` with `atempo`, automatic HDR → SDR tone-mapping, 3D `.cube` LUTs, `xfade`/`acrossfade` transitions, J/L-cuts, H.264/HEVC/AV1 + Linux VAAPI/QSV), 100% offline local AI (multilingual filler-word detection/cutting, RNNoise neural voice denoising, YuNet ONNX face-tracking auto-reframe, local speaker diarization, bilingual visual B-roll search), multi-track overlays (`pip`/`split-left`/`split-right`/`overlay`) & ducked SFX/voiceover `audioTracks`, WYSIWYG browser preview stage + NLE shortcuts, advanced MCP (`notifications/progress`, `resources`, `prompts`, localhost Bearer-authenticated Streamable HTTP), TypeScript definitions (`types/lume.d.ts`), zero-cost local CI (`npm run ci`), Dockerfile, and free one-line installers.
 - **1.8.0** — 15x faster pipeline: auto-probed hardware H.264 encoding (`nvenc`, `amf`, `h264_mf`, `videotoolbox`), single-pass native FFmpeg `libass` captions, parallel beat rendering, `--fast` stream-copy clips, Whisper CUDA/VAD/beam defaults, transcript timestamp remapping across multi-clip assemblies, SSE live browser sync (`/events`), combined `approve all`, full English standardization, and lean goal-routed `SKILL.md`.
 - **1.7.0** — Moment suggestions, phrase search, frame-exact MP4/GIF clips, granular MCP privacy flags (`--share-text`, `--share-media`, `--write`), manual update checks, supply-chain hash verification, portable web-chat planner (`agent_bundle.py`), and offline film gallery.
