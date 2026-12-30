@@ -2,16 +2,20 @@
   <a href="docs/GALLERY.md"><img src="docs/films/lume.jpg" width="100%" alt="Lume Video"></a>
 </p>
 
+<h1 align="center">Lume Video</h1>
+
 <p align="center">
-  <strong>Local video editing for you and your AI agent.</strong><br>
-  Find a line in a recording, cut on the exact frame, and turn the same edit into a Reel or a widescreen film.
+  <strong>Local, private video editing built for you and your AI coding agent.</strong><br>
+  Transcribe locally, cut on exact timestamps or frames, burn native captions, reframe for every social platform, and export editable timelines — with zero cloud uploads.
 </p>
 
 <p align="center">
   <a href="#install"><strong>Install</strong></a> &nbsp; · &nbsp;
-  <a href="docs/GALLERY.md">Watch the films</a> &nbsp; · &nbsp;
-  <a href="lume-video/SKILL.md">Agent skill</a> &nbsp; · &nbsp;
-  <a href="CONTRIBUTING.md">Contribute</a> &nbsp; · &nbsp;
+  <a href="#quickstart"><strong>Quickstart</strong></a> &nbsp; · &nbsp;
+  <a href="#work-with-an-ai-agent"><strong>AI Agents &amp; MCP</strong></a> &nbsp; · &nbsp;
+  <a href="docs/GALLERY.md"><strong>Watch the Films</strong></a> &nbsp; · &nbsp;
+  <a href="lume-video/SKILL.md"><strong>Agent Skill</strong></a> &nbsp; · &nbsp;
+  <a href="GUIDE.md"><strong>CLI Guide</strong></a> &nbsp; · &nbsp;
   <a href="README.pt-PT.md">Português</a>
 </p>
 
@@ -25,69 +29,122 @@
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/orbita.mp4">Órbita · Motion</a><br>
-  <sub>Choose a title for the full MP4. <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">Download all six films with an offline player</a>.</sub>
+  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">download all six films with an offline player</a>.</sub>
 </p>
+
+---
+
+## Why Lume Video?
+
+- **Built for AI coding agents & humans together:** One clean JSON operation contract (`lume apply`), a lean goal-routed [SKILL.md](lume-video/SKILL.md), a scoped local MCP server (`lume connect`), and real-time browser sync (SSE) so agent edits appear immediately in the editor.
+- **Fast local rendering pipeline:** Auto-probed hardware H.264 encoding (`nvenc`, `amf`, `h264_mf` / Intel Arc, `videotoolbox`, with `libx264` fallback), parallel multi-beat rendering, instant `--fast` stream-copy clips, and single-pass native FFmpeg `libass` captions with zero headless-browser overhead on caption-only shots.
+- **Fast local speech transcription:** Offline `faster-whisper` with automatic CUDA detection, multi-core CPU threading, Silero VAD silence skipping, and automatic timestamp remapping across multi-clip assemblies so clips are never transcribed twice.
+- **Non-destructive & private by default:** Original files stay untouched. Runs strictly on `127.0.0.1` with scoped filesystem containment, no telemetry, no subscriptions, and explicit opt-in before sharing text, previews, or write access with an assistant.
+- **Pro handoff when you need an NLE:** Export editable timelines with ProRes 422 HQ media, 24-bit WAV audio, markers, and SRT captions for **DaVinci Resolve (`.otioz`)**, **Premiere Pro (`.xml`)**, **Final Cut Pro (`.fcpxml`)**, or **OpenTimelineIO (`.otio`)**.
+
+---
 
 ## Install
 
-**Windows x64** is the tested platform. Have [Node.js 22.19+ with npm](https://nodejs.org/en/download), [Python 3.12 x64 with the Python launcher](https://www.python.org/downloads/windows/), Chrome or Edge and several GB of free space ready.
+**Windows x64** is the primary tested platform (experimental support on **Linux x64** and **Apple Silicon**).  
+Prerequisites: [Node.js 22.19+ with npm](https://nodejs.org/en/download), [Python 3.12 x64](https://www.python.org/downloads/windows/) (`py` launcher on Windows), Chrome or Edge, and free disk space for FFmpeg, fonts, and speech models.
 
 ```sh
 npx --yes --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup
 ```
 
-Reopen your terminal and start the editor. Keep the terminal open during the session.
+Reopen your terminal and launch the editor:
 
 ```sh
 lume start --open
 ```
 
-**Prefer a download?** [Get the Windows ZIP](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extract the entire folder, run **Install.cmd** once, then **Open.cmd**. Both routes install the same CLI and agent skill. No npm account or paid video model is required.
+**Prefer a ZIP download?** [Download `lume-video.zip`](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extract the entire folder, run **`Install.cmd`** once, then **`Open.cmd`**. Both routes install the desktop UI, CLI, and agent skill across Claude Code, Codex, Cursor, Antigravity, and OpenCode.
 
 <details>
-<summary>Smaller install, troubleshooting, updates, macOS and Linux</summary>
+<summary>Lite install, updates, troubleshooting, macOS &amp; Linux</summary>
 
-- Append `--lite` to the setup command to skip the 1.62 GB Turbo speech model. Installation downloads tools, fonts and speech models. Check the [Remotion terms](https://www.remotion.dev/license) before using that renderer.
-- In PowerShell, use `npx.cmd` if the PowerShell shim is blocked. If `lume` is missing, reopen your terminal or use the launcher path printed by the installer. Run `lume doctor` to check dependencies.
-- Run `lume check-update` to inspect a release, then `lume update` to install it. [Releases and checksums](https://github.com/aemwhozz/lume-video/releases).
-- **Experimental** on Linux x64 and Apple Silicon. Install Node with npm, Python 3.12 with venv, FFmpeg with libx264, ffprobe, curl and Chrome or Chromium. Use the same setup command. Add `~/.local/bin` to PATH if needed.
+- **Smaller download (`--lite`):** Append `--lite` to `lume setup` (or `Install.cmd --lite`) to skip the 1.62 GB Whisper Turbo model and use the compact `base` model.
+- **PowerShell note:** Use `npx.cmd` if PowerShell blocks the `npx` shim. Run `lume doctor` to verify FFmpeg, Python, Chrome/Edge, and models.
+- **Updates:** Run `lume check-update` to check for a new release, then `lume update` to apply it with SHA-256 verification.
+- **Linux x64 &amp; Apple Silicon (experimental):** Install Node 22.19+, Python 3.12 with `venv`, FFmpeg (`libx264` + `libass`), `ffprobe`, `curl`, and Chrome/Chromium, then run the same setup command above. Add `~/.local/bin` to `PATH` if needed.
+- **Licensing:** Remotion is optional; review the [Remotion license](https://www.remotion.dev/license) before rendering with `--engine remotion`.
 
 </details>
 
-## Make the first cut
+---
 
-1. Drop a video into **Media**. For dialogue, select **Transcribe** to get word timings.
-2. Choose **Cut · MP4 or GIF**. Mark the boundaries, search the transcript or try **Suggest moments** to locate visual changes and sound cues.
-3. Play **Preview cut**, then choose **Create MP4** or **Create GIF**. The new file goes into the project's `exports` folder. The original stays intact.
+## Quickstart
 
-[See the cut controls](docs/films/cut.png) · [Precise timing and highlights](lume-video/references/moments.md)
+### In the Local Editor
+1. Run `lume start --open` (or double-click **`Open.cmd`**) and drop footage, photos, or audio into **Media**.
+2. Click **Transcribe** for word-level timestamps, or **Cut · MP4 or GIF** to mark boundaries, search dialogue, or run **Suggest moments**.
+3. Preview the cut, then save a clean MP4 or looping GIF into `exports/`. Your original recording is never modified.
 
-Try this with [model-01.mp4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4). The middle command takes frames 74 through 121, a 1.6-second shot at 30 fps.
+### From the Command Line
+
+**Instant clip or GIF** (try with [model-01.mp4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4)):
 
 ```sh
+# Find visual changes & sound cues
 lume moments model-01.mp4 --limit 3 --duration 2 --json
+
+# Fast stream-copy cut (instant, no re-encode)
+lume clip model-01.mp4 --start 2.4 --end 4.1 --fast --output dial-fast.mp4
+
+# Frame-exact cut (frames 74..121 at 30 fps) + looping GIF
 lume clip model-01.mp4 --from-frame 74 --to-frame 122 --output dial.mp4
 lume gif dial.mp4 --width 480 --fps 20 --output dial.gif
 ```
 
-## Work with an agent
+**Full speech edit with captions & fast render:**
 
-> Find the point where the dial starts turning. Keep a little of the click before the movement. Show me three possible cuts with timecodes. Once I choose, make a vertical MP4 with sound and a short silent GIF.
+```sh
+lume init ./edits/demo ./recording.mp4 --target instagram-reels --lang en
+lume inspect ./edits/demo --include-words --json
+lume apply ./edits/demo ops.json --dry-run --json
+lume apply ./edits/demo ops.json --json
+lume rough ./edits/demo
+lume serve ./edits/demo --open            # Live-reloads via SSE on agent edits
+lume approve ./edits/demo all --revision 2
+lume render ./edits/demo --fast           # Parallel HW-accelerated render + native ASS captions
+lume approve ./edits/demo final --revision 3
+lume export ./edits/demo
+```
 
-| Your setup | Start here |
+---
+
+## Work with an AI Agent
+
+> *"Find where the dial starts turning, keep a brief beat of the click before it moves, cut dead air, add clean captions, and export a vertical Reel plus a short silent GIF."*
+
+| Your Setup | How to Connect |
 | --- | --- |
-| A chat with no file access | Use **View prompt** to check the text, then **Copy prompt for AI**. Attach only the previews you choose. Paste the returned plan into **Paste AI plan**. [Portable skill](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-video-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/Lume-for-AI.txt) |
-| A local agent with a terminal | Start a fresh session after setup. Ask it to use [lume-video](lume-video/SKILL.md). It can discover the installed commands with `lume capabilities --json`. |
-| A client that supports MCP | Run `lume connect` for a catalog without projects. `lume connect FOLDER` scopes the configuration to one collection or edit. [Permissions](SECURITY.md) |
+| **Local coding agent** (Claude Code, Codex, Antigravity, Cursor, OpenCode) | Start a session after setup and ask it to use [lume-video/SKILL.md](lume-video/SKILL.md). The skill routes directly to the minimal guide for each goal instead of bloating context. Discover commands via `lume capabilities --json`. |
+| **MCP client** | Run `lume connect` for read-only discovery, or `lume connect PATH --share-text --share-media --write` to scope MCP access to one collection or project. Supports native JSON plan objects, `lume_formats`, `lume_listen`, `lume_moments`, and `lume_clip`. See [SECURITY.md](SECURITY.md). |
+| **Web chat without local files** | In the app, click **View prompt** → **Copy prompt for AI**, attach only the preview contact sheets you choose, then paste the returned JSON into **Paste AI plan**. [Portable planner skill](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/latest/download/Lume-for-AI.txt) |
 
-**Starting from an idea?** Choose **Direção e som** to set the light, camera, sound and style. Ask for one difficult shot first. Save approved choices for a project or brand. Actual generation depends on the tools available to your agent. Hosted providers use your own account and require separate permission.
+---
 
-**Finishing a longer edit?** Review the rough cut, storyboard and final film. Adapt framing and captions for each destination, then export the [editable timeline](lume-video/references/timeline.md) for another editor. [Product walkthroughs](lume-video/references/showcase.md) · [Sound and 3D](lume-video/references/creative.md) · [Language support](lume-video/references/languages.md)
+## Key Workflows & Guides
 
-## Help shape Lume
+| Workflow | Command / Guide |
+| --- | --- |
+| **Editing operations (`apply`)** | `lume guide operations` · [operations.md](lume-video/references/operations.md) |
+| **Multi-clip collections & AI handoff** | `lume guide inbox` · [inbox.md](lume-video/references/inbox.md) |
+| **Clips, GIFs & highlight detection** | `lume guide moments` · [moments.md](lume-video/references/moments.md) |
+| **Native social framing & safe areas** | `lume formats --json` · `lume social PROJECT --targets ...` · [delivery.md](lume-video/references/delivery.md) |
+| **Creative direction, brand kits, 3D & sound** | `lume direct` · `lume cues` · `lume guide creative` · [creative.md](lume-video/references/creative.md) |
+| **Product demos & walkthroughs** | `lume showcase` · [showcase.md](lume-video/references/showcase.md) |
+| **Reference video analysis** | `lume watch` · [watch.md](lume-video/references/watch.md) |
+| **Editable NLE timelines** | `lume timeline PROJECT --format resolve\|premiere\|finalcut\|otio\|all` · [timeline.md](lume-video/references/timeline.md) |
+| **Multilingual scripts, RTL & typography** | `lume fonts --title TEXT --lang TAG --json` · [languages.md](lume-video/references/languages.md) |
 
-If you used Lume to finish a film, **click ☆ Star** at the top of this repository. We would love to see the cut you chose and hear why.
+Full CLI reference and environment tuning flags (`LUME_ENCODER`, `LUME_WHISPER_BEAM`, `LUME_WHISPER_THREADS`, `--fast`, `--verify`) are documented in [GUIDE.md](GUIDE.md).
 
-[Share an example or report an issue](https://github.com/aemwhozz/lume-video/issues/new/choose) · [Contribute a change](CONTRIBUTING.md) · [Report a security concern privately](SECURITY.md)
+---
 
-Keep private footage, transcripts, local session URLs and credentials out of public issues. The editor runs locally. A chat receives the material you paste or attach, and providers have their own data handling rules. [Privacy and installation details](SECURITY.md)
+## Privacy, Security & Contributing
+
+- **Local by default:** Media stays on your machine. External web capture, remote reference studies, paid generation quotes, and update checks are explicit opt-in actions. Read [SECURITY.md](SECURITY.md) for the full threat model and MCP permission flags.
+- **Contribute or share feedback:** Star the repo if Lume helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/lume-video/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Keep private footage, transcripts, local session URLs, and credentials out of public issues.
