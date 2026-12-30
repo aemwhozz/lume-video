@@ -27,7 +27,9 @@ export async function frame(p,opt){
   const picture=/\.(png|webp|jpe?g)$/i.test(opt.asset);
   check(Number.isFinite(time)&&time>=0&&(picture?time===0:time<+media(source).format.duration),'Posição fora do plano.');
   const file=p.f('cache','asset-'+hash([opt.asset,time,fs.statSync(source).mtimeMs]).slice(0,20)+'.jpg');
-  video([...(picture?[]:['-ss',time]),...input(source),'-frames:v',1,'-vf','scale=960:960:force_original_aspect_ratio=decrease','-q:v',2,file]);
+  if(!fs.existsSync(file)||!fs.statSync(file).size){
+   video([...(picture?[]:['-ss',time]),...input(source),'-frames:v',1,'-vf','scale=960:960:force_original_aspect_ratio=decrease','-q:v',2,file]);
+  }
   check(fs.existsSync(file)&&fs.statSync(file).size>0,'Sem fotograma neste tempo.');
   return {file,asset:opt.asset,time,kind:'B-roll'};
  }
@@ -45,7 +47,9 @@ export async function frame(p,opt){
  const [n,d]=String(v.avg_frame_rate).split('/').map(Number);
  const time=Math.min(t,Math.max(0,duration-(d/n||.04)));
  const file=p.f('cache','inspect-'+hash([stage,time,p.edit.revision]).slice(0,20)+'.jpg');
- video(['-ss',time,...input(source),'-frames:v',1,'-vf','scale=960:960:force_original_aspect_ratio=decrease','-q:v',2,file]);
+ if(!fs.existsSync(file)||!fs.statSync(file).size){
+  video(['-ss',time,...input(source),'-frames:v',1,'-vf','scale=960:960:force_original_aspect_ratio=decrease','-q:v',2,file]);
+ }
  check(fs.existsSync(file)&&fs.statSync(file).size>0,'Sem fotograma nesse tempo.');
  return {kind:stage,time,file};
 }

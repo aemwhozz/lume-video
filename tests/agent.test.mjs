@@ -34,11 +34,11 @@ test('inspect, reversible dry run, unique anchors, rollback on malformed batch',
  assert.equal(inspect(p,{query:'camara nova'}).shots[0].id,'a');
  const spec={revision:1,operations:[{op:'set',anchor:'nova',fields:{title:'Lente',grade:'warm'}},{op:'mix',fields:{voice:'clean',lufs:-16}}]};
  assert.equal(apply(p,spec).changed[0].fields.title,'Lente');
- assert.throws(()=>apply(p,{...spec,operations:[...spec.operations,{op:'remove',anchor:'Câmara'}]},false),/ambígua/);
+ assert.throws(()=>apply(p,{...spec,operations:[...spec.operations,{op:'remove',anchor:'Câmara'}]},false),/ambiguous/i);
  for(const fields of [{brightness:.55},{grade:'nope'},{fade:false},{asset:'../bad.mp4'}])assert.throws(()=>apply(p,{revision:1,operations:[{op:'set',id:'a',fields}]}));
  assert.deepEqual(read(p.editPath),prior);
  assert.equal(apply(p,spec,false).revision,2);
- assert.throws(()=>apply(open(p.root),spec,false),/desatualizada/);
+ assert.throws(()=>apply(open(p.root),spec,false),/stale revision/i);
  assert.deepEqual(read(p.f('history','00001.json')),prior);
  assert.equal(open(p.root).edit.mix.voice,'clean');
 });

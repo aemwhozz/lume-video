@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {input,run,probe,video,media,check,read,sec,open,mkdir} from './core.mjs';
+import {input,run,probe,video,media,check,read,sec,open,mkdir,renameSafe,codecArgs} from './core.mjs';
 import {scoped} from './privacy.mjs';
 import {inventory,isCollection,original} from './inbox.mjs';
 
@@ -84,9 +84,11 @@ export function excerpt(root,opt={}){
    video([...source,'-map','0:'+m.stream,'-an','-vf',filter+',palettegen=stats_mode=full:reserve_transparent=0','-frames:v',1,'-update',1,pal]);
    check(fs.existsSync(pal),'Sem fotogramas para o GIF. Aumenta o intervalo.');
    video([...source,...input(pal),'-filter_complex','[0:'+m.stream+']'+filter+'[rgb];[rgb][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle[out]','-map','[out]','-an','-map_metadata','-1','-loop','0',tmp]);
+  }else if(opt.fast&&!exact){
+   video(['-ss',fixed(seek),'-t',fixed(r.seconds),...input(m.file),'-map','0:'+m.stream,...(audio?['-map','0:a:0']:['-an']),'-c','copy','-avoid_negative_ts','make_zero','-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
   }else{
    const af=exact?'aresample=async=1:first_pts=0,atrim=start='+fixed(seek)+':end='+fixed(end)+',asetpts=PTS-STARTPTS':'aresample=async=1:first_pts=0,atrim=duration='+fixed(r.seconds)+',asetpts=PTS-STARTPTS';
-   video([...source,'-map','0:'+m.stream,'-vf',vf+',pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p','-fps_mode','passthrough','-c:v','libx264','-crf','15','-preset','medium',
+   video([...source,'-map','0:'+m.stream,'-vf',vf+',pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p','-fps_mode','passthrough',...codecArgs('clip'),
     ...(audio?['-map','0:a:0','-af',af,'-c:a','aac','-b:a','256k']:['-an']),'-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
   }
   const info=gif?JSON.parse(run(probe,['-v','error','-protocol_whitelist','file','-format_whitelist','gif','-show_streams','-show_format','-of','json',tmp])):media(tmp);
@@ -95,7 +97,7 @@ export function excerpt(root,opt={}){
   if(exact&&!gif)check(+v.nb_frames===r.last-r.first,'A contagem de fotogramas mudou.');
   const sound=info.streams.find(s=>s.codec_type==='audio');
   if(exact&&audio&&sound&&Number.isFinite(+sound.duration))check(Math.abs(+sound.duration-r.seconds)<.055,'O som não cobre o intervalo pedido. Revê o áudio ou exporta em silêncio.');
-  fs.copyFileSync(tmp,dest,fs.constants.COPYFILE_EXCL);
+  renameSafe(tmp,dest);
   return {file:dest,format,start:r.from,end:r.to,frames:+v.nb_frames,width:v.width,height:v.height,seconds:+info.format.duration,audio:info.streams.some(s=>s.codec_type==='audio'),bytes:fs.statSync(dest).size};
  }finally{
   for(const f of [tmp,pal])if(fs.existsSync(f))fs.unlinkSync(f);

@@ -1,3 +1,3 @@
 @echo off
-node "%~dp0abrir.mjs" "%~1"
+node "%~dp0open.mjs" "%~1"
 if errorlevel 1 pause

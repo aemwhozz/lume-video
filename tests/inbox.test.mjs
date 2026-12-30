@@ -59,11 +59,11 @@ test('an old selection or a different collection cannot be silently substituted'
  const {parent,root,plan,img}=fixture(t);
  assert.equal(locate(parent,plan.project),root);
  const other=createCollection(parent,'Outro');
- assert.throws(()=>prepareAssembly(other,plan),/outro projeto/);
+ assert.throws(()=>prepareAssembly(other,plan),/another collection/i);
  include(root,img,false);
- assert.throws(()=>original(root,img),/excluído/);
+ assert.throws(()=>original(root,img),/excluded/i);
  assert.doesNotMatch(handoff(root),new RegExp(img));
- assert.throws(()=>prepareAssembly(root,plan),/seleção mudou/);
+ assert.throws(()=>prepareAssembly(root,plan),/selection changed/i);
  assert.throws(()=>prepareAssembly(root,{...plan,revision:inventory(root).revision}),/desativado/);
  include(root,img,true);
  assert.equal(prepareAssembly(root,plan).frames,105);

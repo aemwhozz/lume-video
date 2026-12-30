@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {app,py,open,asset,hash,digest,check,read,write,run,input,video,media,board,gates,sec} from './core.mjs';
+import {app,py,open,asset,hash,digest,renameSafe,check,read,write,run,input,video,media,board,gates,sec} from './core.mjs';
 import {primaryLayout,layoutGraph} from './layouts.mjs';
 import {isHDR} from './finish.mjs';
 import {phrases,overlay} from './motion.mjs';
@@ -256,11 +256,11 @@ export function timeline(folder,opt={}){
    if(t.format==='resolve')fs.rmSync(path.join(tmp,'media'),{recursive:true,force:true});
    files.unshift('Lume.otioz');
   }
-  if(srt?.trim()){write(path.join(tmp,'Legendas.srt'),srt);files.push('Legendas.srt')}
-  if(!p.showcase)check(hash(open(p.root).edit)===hash(p.edit),'O projeto mudou durante a exportação.');
+  if(srt?.trim()){write(path.join(tmp,'Captions.srt'),srt);files.push('Captions.srt')}
+  if(!p.showcase)check(hash(open(p.root).edit)===hash(p.edit),'Project changed during timeline export.');
   write(path.join(tmp,'timeline.json'),{schema:'lume.timeline.1',...t});
-  write(path.join(tmp,'LEIA-ME.txt'),guide(t,files));
-  fs.renameSync(tmp,dest);
+  write(path.join(tmp,'README.txt'),guide(t,files));
+  renameSafe(tmp,dest);
   return {folder:dest,file:path.join(dest,files[0]),files,revision:t.revision,fps:t.fps,frames:t.frames,seconds:t.seconds,tracks:t.tracks.map(tr=>({name:tr.name,clips:tr.clips.length})),warnings:t.warnings};
  }finally{if(fs.existsSync(tmp))fs.rmSync(tmp,{recursive:true,force:true})}
 }

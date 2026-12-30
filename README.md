@@ -33,7 +33,7 @@
 **Windows x64** is the tested platform. Have [Node.js 22.19+ with npm](https://nodejs.org/en/download), [Python 3.12 x64 with the Python launcher](https://www.python.org/downloads/windows/), Chrome or Edge and several GB of free space ready.
 
 ```sh
-npx --yes --allow-remote=root --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup
+npx --yes --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup
 ```
 
 Reopen your terminal and start the editor. Keep the terminal open during the session.
@@ -42,7 +42,7 @@ Reopen your terminal and start the editor. Keep the terminal open during the ses
 lume start --open
 ```
 
-**Prefer a download?** [Get the Windows ZIP](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extract the entire folder, run **Instalar.cmd** once, then **Abrir.cmd**. The app currently uses Portuguese labels. Both routes install the same CLI and agent skill. No npm account or paid video model is required.
+**Prefer a download?** [Get the Windows ZIP](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extract the entire folder, run **Install.cmd** once, then **Open.cmd**. Both routes install the same CLI and agent skill. No npm account or paid video model is required.
 
 <details>
 <summary>Smaller install, troubleshooting, updates, macOS and Linux</summary>
@@ -56,9 +56,9 @@ lume start --open
 
 ## Make the first cut
 
-1. Drop a video into **Material**. For dialogue, select **Transcrever** to get word timings.
-2. Choose **Cortar · MP4 ou GIF**. Mark the boundaries, search the transcript or try **Sugerir momentos** to locate visual changes and sound cues.
-3. Play **Ver corte**, then choose **Criar MP4** or **Criar GIF**. The new file goes into the project's `exports` folder. The original stays intact.
+1. Drop a video into **Media**. For dialogue, select **Transcribe** to get word timings.
+2. Choose **Cut · MP4 or GIF**. Mark the boundaries, search the transcript or try **Suggest moments** to locate visual changes and sound cues.
+3. Play **Preview cut**, then choose **Create MP4** or **Create GIF**. The new file goes into the project's `exports` folder. The original stays intact.
 
 [See the cut controls](docs/films/cut.png) · [Precise timing and highlights](lume-video/references/moments.md)
 
@@ -76,7 +76,7 @@ lume gif dial.mp4 --width 480 --fps 20 --output dial.gif
 
 | Your setup | Start here |
 | --- | --- |
-| A chat with no file access | Use **Ver pedido** to check the text, then **Copiar pedido para a IA**. Attach only the previews you choose. Paste the returned plan into **Colar plano da IA**. [Portable skill](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-video-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/Lume-para-IA.txt) |
+| A chat with no file access | Use **View prompt** to check the text, then **Copy prompt for AI**. Attach only the previews you choose. Paste the returned plan into **Paste AI plan**. [Portable skill](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-video-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/Lume-for-AI.txt) |
 | A local agent with a terminal | Start a fresh session after setup. Ask it to use [lume-video](lume-video/SKILL.md). It can discover the installed commands with `lume capabilities --json`. |
 | A client that supports MCP | Run `lume connect` for a catalog without projects. `lume connect FOLDER` scopes the configuration to one collection or edit. [Permissions](SECURITY.md) |
 

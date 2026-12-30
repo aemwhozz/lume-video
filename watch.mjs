@@ -93,6 +93,11 @@ export async function watch(root,value,opt={}){
  const folder=path.resolve(root,'references','lume-watch',stamp),file=path.join(folder,'contact.jpg');
  mkdir(folder);
  if(opt.gemini)return gemini(src,folder,opt,start,duration);
+ const studyPath=path.join(folder,'study.json'),stylePath=path.join(folder,'style.json');
+ if(fs.existsSync(studyPath)&&fs.existsSync(stylePath)&&fs.existsSync(file)){
+  const evidence=read(studyPath),recipe=read(stylePath);
+  return {folder,file,method:evidence.method,window:evidence.window,candidateCount:evidence.cutCandidates?.length||0,speech:evidence.speech||null,recipe,limits:evidence.limits,cached:true};
+ }
  let window;
  if(remote)window=await visiblePlayer(src,folder,start,duration,limit);
  else{

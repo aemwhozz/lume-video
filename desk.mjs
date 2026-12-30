@@ -54,7 +54,7 @@ export function desk(directory,opt={}){
     if(route==='heading.ttf'||route==='body.ttf')return stream(req,res,typeFile(route==='body.ttf'?'hankengrotesk':'bacasimeantique'));
     if(route==='planner.txt'){
      const file=Buffer.from(plannerText());
-     res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Content-Disposition':'attachment; filename="Lume-para-IA.txt"','Content-Length':file.length});
+     res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Content-Disposition':'attachment; filename="Lume-for-AI.txt"','Content-Length':file.length});
      return res.end(req.method==='HEAD'?undefined:file);
     }
     if(route==='skill.zip'){

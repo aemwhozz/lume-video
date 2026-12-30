@@ -2,7 +2,7 @@ import {lang} from './language.mjs';
 import {typeCSS,typography,fallbacks,stack} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {app,rt,run,hf,gsap,write,check,sec} from './core.mjs';
+import {app,rt,run,runAsync,hf,gsap,write,check,sec,defaultThreads,normalizeMotion} from './core.mjs';
 const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function phrases(b,fps){
  const out=[];let group=[];
@@ -71,32 +71,52 @@ export function composition(x){
  if(logo)body+='<img class="logo" alt="" src="'+logo+'">';
  for(const [i,c] of captions.entries())body+='<div id="sub'+i+'" class="clip cap" data-start="'+c.startMs/1000+'" data-duration="'+(c.endMs-c.startMs)/1000+'" data-track-index="2" style="font-size:'+c.size+'px"><span dir="auto">'+esc(c.text)+'</span></div>';
  let tween='window.__timelines={};const tl=gsap.timeline({paused:true});window.__timelines["shot"]=tl;';
- if(motion!=='fixo'&&(title||label)){
+ const mot=normalizeMotion(motion);
+ if(mot!=='static'&&(title||label)){
   const k=Math.min(1,duration/1.3);
   tween+='tl.from(".rule",{scaleX:0,duration:'+(.53*k)+',ease:"power2.out"},'+(.10*k)+');';
   if(label)tween+='tl.from(".label",{opacity:0,x:'+(box?0:-16*r)+',duration:'+(.55*k)+',ease:"sine.out"},'+(.14*k)+');';
-  if(title)tween+='tl.from(".title",{opacity:0,x:'+(motion==='deslizar'?(box?-8:-54*r):0)+',y:'+(motion==='subir'?38*r:0)+',duration:'+(.83*k)+',ease:"power4.out"},'+(.21*k)+');';
+  if(title)tween+='tl.from(".title",{opacity:0,x:'+(mot==='slide'?(box?-8:-54*r):0)+',y:'+(mot==='rise'?38*r:0)+',duration:'+(.83*k)+',ease:"power4.out"},'+(.21*k)+');';
  }
  for(const [i,c] of captions.entries())tween+='tl.from("#sub'+i+' span",{opacity:0,y:'+4*r+',duration:'+Math.min(.08,(c.endMs-c.startMs)/3000)+',ease:"sine.out"},'+c.startMs/1000+');';
  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><title>Lume</title><style>'+css+'</style><script src="gsap.min.js"></script></head><body><div id="scene" data-composition-id="shot" data-start="0" data-width="'+w+'" data-height="'+h+'" data-duration="'+duration+'" data-fps="'+fps+'">'+body+'</div><script>'+tween+'</script></body></html>';
 }
-export function overlay(p,b,dir,engine){
- const x=props(p,b);
- if(!x.title&&!x.label&&!x.logo&&!x.captions.length)return false;
+export function needsBrowserOverlay(x){
+ return Boolean(x&&(x.title||x.label||x.logo));
+}
+function overlaySpec(x,dir,engine){
  const file=path.join(dir,'overlay.mov');
  if(engine==='hyperframes'){
   fs.copyFileSync(gsap,path.join(dir,'gsap.min.js'));
   write(path.join(dir,'index.html'),composition(x));
-  const a=['render','.', '--fps',x.fps,'--workers','1','--format','mov','--output',file,'--no-browser-gpu','--refuse-outside-files','--quiet'];
-  run(process.execPath,[hf,...a],dir);
- }else{
-  check(engine==='remotion','Motor desconhecido');
-  const fileProps=path.join(dir,'props.json');write(fileProps,x);
-  const script=path.join(rt,'lume-scene.jsx');
-  check(fs.existsSync(script),'Falta o módulo Remotion. Executa a instalação.');
-  run(process.execPath,[path.join(rt,'node_modules/@remotion/cli/remotion-cli.js'),'render',script,'Lume',file,
-   '--props='+fileProps,'--codec=prores','--prores-profile=4444','--image-format=png','--pixel-format=yuva444p10le','--concurrency=2',
-   ...(process.env.LUME_TEST==='1'?['--is-production=false']:[])],rt);
+  const workers=String(Math.min(4,Math.max(1,Math.floor(defaultThreads/2))));
+  const a=['render','.','--fps',x.fps,'--workers',workers,'--format','mov','--output',file,'--refuse-outside-files','--quiet',...(process.env.LUME_NO_GPU==='1'?['--no-browser-gpu']:[])];
+  return {bin:process.execPath,args:[hf,...a],cwd:dir,file};
  }
- check(fs.existsSync(file),'Sem camada de grafismo');return true;
+ check(engine==='remotion','Motor desconhecido');
+ const fileProps=path.join(dir,'props.json');write(fileProps,x);
+ const script=path.join(rt,'lume-scene.jsx');
+ check(fs.existsSync(script),'Falta o módulo Remotion. Executa a instalação.');
+ const conc=String(Math.min(4,defaultThreads));
+ return {
+  bin:process.execPath,
+  args:[path.join(rt,'node_modules/@remotion/cli/remotion-cli.js'),'render',script,'Lume',file,
+   '--props='+fileProps,'--codec=prores','--prores-profile=4444','--image-format=png','--pixel-format=yuva444p10le','--concurrency='+conc,
+   ...(process.env.LUME_TEST==='1'?['--is-production=false']:[])],
+  cwd:rt,file
+ };
+}
+export function overlay(p,b,dir,engine){
+ const x=props(p,b);
+ if(!x.title&&!x.label&&!x.logo&&!x.captions.length)return false;
+ const spec=overlaySpec(x,dir,engine);
+ run(spec.bin,spec.args,spec.cwd);
+ check(fs.existsSync(spec.file),'Sem camada de grafismo');return true;
+}
+export async function overlayAsync(p,b,dir,engine,precomputed=null){
+ const x=precomputed||props(p,b);
+ if(!x.title&&!x.label&&!x.logo&&!x.captions.length)return false;
+ const spec=overlaySpec(x,dir,engine);
+ await runAsync(spec.bin,spec.args,spec.cwd);
+ check(fs.existsSync(spec.file),'Sem camada de grafismo');return true;
 }

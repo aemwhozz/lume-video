@@ -2,16 +2,16 @@ import {lang} from './language.mjs';
 import {typography} from './type.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,nameOK,media,still,defaults,fonts,motions} from './core.mjs';
+import {app,read,board,check,gates,prepare,commit,hash,sec,selected,asset,nameOK,media,still,defaults,fonts,motions,effects} from './core.mjs';
 import {design,profiles} from './layouts.mjs';
 import {grades,numeric,voices} from './finish.mjs';
 
 import {boardCopy} from './copy.mjs';
 import {audiences} from './audiences.mjs';
-export const topics=['moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction-film'];
+export const topics=['moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction','direction-film'];
 export function guide(topic){
  if(!topic)return {topics,usage:'lume guide hooks'};
- check(topics.includes(topic),'Tema desconhecido. Usa lume guide.');
+ check(topics.includes(topic),'Unknown topic. Run lume guide.');
  const dir=fs.existsSync(path.join(app,'lume-video','SKILL.md'))?path.join(app,'lume-video'):path.resolve(app,'../..');
  return fs.readFileSync(path.join(dir,'references',topic+'.md'),'utf8');
 }
@@ -24,7 +24,7 @@ export const contract={
  version:1,transport:'UTF-8 JSON · lume apply PROJECT FILE or stdin (-)',clock:'seconds in source, end exclusive. inspect.at is output time.',
  revision:'Use the current revision from inspect. Dry-run first. Reload after any edit or approval.',
  actions,selectors:'Use exactly one of id (stable) or anchor (unique text or word ID). Operations run in order.',
- shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:['natural','aproximar','afastar','contraste','mono'],placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',focus:'[x,y] in 0..1',grade:Object.keys(grades),...numeric},
+ shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:effects,placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',focus:'[x,y] in 0..1',grade:Object.keys(grades),...numeric},
  style:{...defaults,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
@@ -40,15 +40,15 @@ export const contract={
  },topics,audiences:audiences.map(a=>a.id),approvals:['cut','board','final'],network:'Local by default. Explicit web capture, reference analysis, external avatar service, provider estimates, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
 };
 export function requireFields(obj,keys){
- check(obj&&typeof obj==='object'&&!Array.isArray(obj),'Esperado um objeto JSON.');
- for(const key of Object.keys(obj))check(keys.includes(key),'Campo desconhecido '+key);
+ check(obj&&typeof obj==='object'&&!Array.isArray(obj),'Expected a JSON object.');
+ for(const key of Object.keys(obj))check(keys.includes(key),'Unknown field '+key);
 }
 const normal=lang.search;
 const match=(b,q)=>b.id===q||b.words.some(w=>w.id===q)||!!normal(q)&&normal(b.line).includes(normal(q));
 function resolve(p,e,o){
- check(!!o.id!==!!o.anchor,'Usa id ou anchor.');
+ check(!!o.id!==!!o.anchor,'Provide either id or anchor.');
  const list=board(p,e).filter(b=>o.id?b.id===o.id:typeof o.anchor==='string'&&match(b,o.anchor));
- check(list.length===1,'Âncora inexistente ou ambígua. Usa o ID exato do plano.');
+ check(list.length===1,'Anchor not found or ambiguous. Use exact shot ID.');
  return [list[0],e.clips.findIndex(b=>b.id===list[0].id)];
 }
 const idOK=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(id)&&!(id in Object.prototype);
@@ -112,11 +112,11 @@ function problems(p,shots){
 }
 export function apply(p,spec,dryRun=true){
  requireFields(spec,['revision','operations']);
- check(spec.revision===p.edit.revision,'Revisão desatualizada. Executa inspect.');
- check(Array.isArray(spec.operations)&&spec.operations.length>0&&spec.operations.length<=500,'Envia entre 1 e 500 operações.');
+ check(spec.revision===p.edit.revision,'Stale revision. Run inspect.');
+ check(Array.isArray(spec.operations)&&spec.operations.length>0&&spec.operations.length<=500,'Send between 1 and 500 operations.');
  const e=structuredClone(p.edit);
  for(const [i,o] of spec.operations.entries()){
-  try{action(p,e,o)}catch(err){throw Error('Operação '+(i+1)+' · '+err.message)}
+  try{action(p,e,o)}catch(err){throw Error('Operation '+(i+1)+' · '+err.message)}
  }
  const clean=prepare(p,e);
  const before=board(p),after=board(p,clean),old=new Map(before.map(b=>[b.id,b]));
@@ -126,7 +126,7 @@ export function apply(p,spec,dryRun=true){
  const noop=hash(p.edit)===hash(clean);
  const preview={dryRun,copy:boardCopy(after,p.cfg.profile),revision:p.edit.revision,noop,changed,removed,issues,notes:clean.notes.length,mix:clean.mix||null,style:clean.style,seconds:sec(after.reduce((n,b)=>n+b.frames,0)/p.cfg.fps),...state(p,clean)};
  if(!dryRun&&!noop){
-  check(!issues.some(x=>['MISSING_ASSET','SHORT_ASSET'].includes(x.code)),'Corrige os planos em falta ou curtos indicados por --dry-run.');
+  check(!issues.some(x=>['MISSING_ASSET','SHORT_ASSET'].includes(x.code)),'Fix missing or short assets reported by --dry-run.');
   preview.revision=commit(p,clean).edit.revision;
  }
  return preview;
@@ -179,6 +179,12 @@ export function inspect(p,opt={}){
 }
 export function agentError(err){
  const message=String(err.message||err);
- const match=[[/revisão desatualizada|outra sessão|projeto mudou/i,'STALE_REVISION','inspect'],[/aprova|aprovação/i,'APPROVAL_REQUIRED','inspect'],[/âncora|ID exato/i,'AMBIGUOUS_SELECTION','inspect'],[/plano.*(curto|falta)|falta material/i,'MEDIA_REQUIRED','inspect'],[/ENOENT/,'NOT_FOUND','inspect']].find(([r])=>r.test(message));
+ const match=[
+  [/stale revision|revisão desatualizada|another session|outra sessão|project changed|projeto mudou/i,'STALE_REVISION','inspect'],
+  [/approv|aprova|aprovação/i,'APPROVAL_REQUIRED','inspect'],
+  [/anchor|exact shot id|âncora|ID exato/i,'AMBIGUOUS_SELECTION','inspect'],
+  [/missing.*(asset|media|b-roll)|short asset|plano.*(curto|falta)|falta material/i,'MEDIA_REQUIRED','inspect'],
+  [/ENOENT|not found|não encontrad/i,'NOT_FOUND','inspect']
+ ].find(([r])=>r.test(message));
  return {code:match?.[1]||'INVALID_REQUEST',message,hint:match?.[2]||'capabilities'};
 }

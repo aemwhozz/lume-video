@@ -35,25 +35,26 @@ function locate(){
  if(!value)return;
  const norm=tx.search;
  const list=beats().filter(b=>b.id===value||(norm(value)&&norm(line(b)).includes(norm(value)))||data.words.some(w=>w.id===value&&selected(b,w)));
- if(!list.length)return show('Sem correspondências na montagem.');
+ if(!list.length)return show('No matches in the current edit.');
  const b=list.find(b=>b.start>e.clips[index].start)||list[0];
  const w=data.words.find(w=>selected(b,w)&&(w.id===value||norm(w.text).includes(norm(value))))||data.words.find(w=>selected(b,w));
  v.pause();jump(w?.start??b.start);
  const target=tab==='cut'&&w?$(w.id):[...$('side').querySelectorAll('[data-beat]')].find(x=>x.dataset.beat===b.id);
  if(target){target.scrollIntoView({block:'center'});target.animate([{background:'#806848'},{}],{duration:960})}
- show(b.id+' · '+list.length+' resultado(s)');
+ show(b.id+' · '+list.length+' match(es)');
 }
 $('findNext').onclick=locate;
 $('findShot').onkeydown=event=>{if(event.key==='Enter')locate()};
 function highlight(){
  document.body.dataset.beat=e.clips[index]?.id||'';document.body.dataset.stage=tab;
- $('mode').textContent=validReview()?'Revisão':source?'Original':'Montagem';
- $('switch').textContent=source?'Ver montagem':'Ver original';$('switch').disabled=validReview();
- $('selection').textContent='Plano '+digits(index+1)+' / '+digits(e.clips.length);
+ $('mode').textContent=validReview()?'Review':source?'Original':'Edit';
+ $('switch').textContent=source?'View edit':'View original';$('switch').disabled=validReview();
+ $('selection').textContent='Shot '+digits(index+1)+' / '+digits(e.clips.length);
  document.querySelectorAll('.clip').forEach((n,i)=>{n.classList.toggle('selected',i===index);n.setAttribute('aria-pressed',String(i===index))});
 }
-function tick(){
- requestAnimationFrame(tick);if(!e)return;
+let rafId=0;
+function renderFrame(){
+ if(!e)return;
  let t=toSource(v.currentTime);
  if(!source&&!drag&&!validReview()&&!v.paused){
   let c=e.clips[index];
@@ -72,9 +73,14 @@ function tick(){
  const id=data.words.find(w=>w.start<=t&&w.end>t)?.id;
  if(active!==id){if(active)$(active)?.classList.remove('active');if(id)$(id)?.classList.add('active');active=id}
 }
+function tick(){
+ renderFrame();
+ if(!v.paused&&!v.ended){rafId=requestAnimationFrame(tick)}else{rafId=0}
+}
+function startTick(){if(!rafId)rafId=requestAnimationFrame(tick)}
 function play(){if(!v.paused)return v.pause();if(v.ended||(!source&&toSource(v.currentTime)>=e.clips.at(-1).end-.01))jump(source?0:e.clips[0].start);v.play().catch(err=>show(err.message))}
 function remember(){undo.push(clone(e));if(undo.length>75)undo.shift();redo=[]}
-function mark(){dirty=true;$('saved').textContent='Por guardar';$('save').disabled=false;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
+function mark(){dirty=true;$('saved').textContent='Unsaved';$('save').disabled=false;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
 function after(){index=Math.min(index,e.clips.length-1);mark();paint();panel()}
 function travel(from,to){if(!from.length||locked)return;to.push(clone(e));e=from.pop();e.revision=data.edit.revision;after()}
 function draw(){
@@ -99,7 +105,7 @@ function paint(){
  e.clips.forEach((c,i)=>{
   const div=el('div',null,'clip');div.style.left=c.start/d*100+'%';div.style.width=(c.end-c.start)/d*100+'%';
   div.tabIndex=0;div.setAttribute('role','button');div.dataset.beat=c.id;
-  div.setAttribute('aria-label','Plano '+c.id+' · '+(line(c)||clock(c.start)));
+  div.setAttribute('aria-label','Shot '+c.id+' · '+(line(c)||clock(c.start)));
   div.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();ev.stopPropagation();v.pause();jump(c.start)}};
   div.title=clock(c.start)+' – '+clock(c.end);div.append(el('span',digits(i+1)+'   '+(line(c)||c.id)));
   for(const edge of ['left','right']){
@@ -110,8 +116,8 @@ function paint(){
   }
   cs.append(div);
  });
- $('summary').textContent=d.toFixed(2)+' s  →  '+edited().toFixed(2)+' s   ·   '+e.clips.length+' planos';
- $('hint').textContent=tab==='cut'?'Arrasta as extremidades para ajustar cada plano. Espaço para ouvir.':'Seleciona um plano para saltar para a respetiva fala.';
+ $('summary').textContent=d.toFixed(2)+' s  →  '+edited().toFixed(2)+' s   ·   '+e.clips.length+' shots';
+ $('hint').textContent=tab==='cut'?'Drag handles to trim each shot. Press Space to play.':'Select a shot to jump to its speech.';
  draw();highlight();
 }
 $('track').onpointerdown=ev=>{if(e&&!locked){v.pause();jump(pos(ev),source)}};
@@ -124,13 +130,13 @@ $('track').onpointermove=ev=>{
 $('track').onpointerup=$('track').onpointercancel=()=>{if(drag){drag=null;after()}};
 const fresh=()=> 'm'+crypto.randomUUID().slice(0,10);
 function split(){
- const c=e.clips[index],t=sec(v.currentTime);if(t-c.start<.08||c.end-t<.08)return show('Escolhe um ponto dentro do plano.');
+ const c=e.clips[index],t=sec(v.currentTime);if(t-c.start<.08||c.end-t<.08)return show('Pick a point inside the shot.');
  remember();const id=fresh();e.clips.splice(index+1,0,{start:t,end:c.end,id});c.end=t;
  const d=e.designs[c.id];if(d)e.designs[id]={...d,label:'',title:'',offset:(d.offset||0)+t-c.start};
  index++;after();
 }
 function remove(){
- if(e.clips.length===1)return show('Mantém pelo menos um plano.');
+ if(e.clips.length===1)return show('Keep at least one shot.');
  remember();e.clips.splice(index,1);after();jump(e.clips[index].start);
 }
 function toggle(w){
@@ -256,11 +262,11 @@ function socialPanel(side){
 function panel(){
  const side=$('side'),actions=$('actions'),scroll=side.scrollTop;
  side.replaceChildren();actions.replaceChildren();
- $('heading').textContent=({cut:'Transcrição',board:'Direção visual',review:'Revisão e notas'})[tab];
- $('count').textContent=tab==='cut'?data.words.length+' palavras':tab==='board'?e.clips.length+' planos':e.notes.length+' notas';
+ $('heading').textContent=({cut:'Transcript',board:'Visual direction',review:'Review & notes'})[tab];
+ $('count').textContent=tab==='cut'?data.words.length+' words':tab==='board'?e.clips.length+' shots':e.notes.length+' notes';
  for(const id of ['split','remove'])$(id).disabled=tab!=='cut';
  if(tab==='cut'){
-  side.append(el('p','Seleciona uma palavra para a retirar ou recuperar. O tempo à esquerda abre o original.','guide'));
+  side.append(el('p','Click a word to remove or restore it. Timestamps on the left jump to the original recording.','guide'));
   let group,prev;
   for(const [pos,w] of data.words.entries()){
    if(!prev||w.start-prev.end>.42||tx.sentence(e.corrections?.[prev.id]||prev.text)){
@@ -272,10 +278,13 @@ function panel(){
    b.id=w.id;b.title=clock(w.start)+' · '+Math.round(w.confidence*100)+'%';group.append(b);prev=w;
   }
   const issues=data.suggest.issues,details=el('details');
-  details.append(el('summary',issues.length+' pontos para confirmar'));
+  details.append(el('summary',issues.length+' item(s) to check'));
   for(const item of issues)details.append(button(clock(item.at)+'   '+item.label,()=>jump(item.at,true),'issue'));
-  side.append(details,button('Repor proposta inicial',()=>{remember();e.clips=clone(data.suggest.clips);after()}));
-  actions.append(button(data.gates.cut&&!dirty?'Abrir storyboard':'Aprovar corte',()=>data.gates.cut&&!dirty?go('board'):approveStage('cut'),'white'));
+  side.append(details,button('Reset initial suggestion',()=>{remember();e.clips=clone(data.suggest.clips);after()}));
+  actions.append(
+   button(data.gates.cut&&!dirty?'Open storyboard':'Approve cut',()=>data.gates.cut&&!dirty?go('board'):approveStage('cut'),'white'),
+   ...(!data.gates.board?[button('Approve cut & board',()=>approveStage('all'))]:[])
+  );
  }else if(tab==='board'){
   if(data.cfg.reference){const ref=el('img',null,'reference');ref.src='reference';side.append(el('p','Referência','guide'),ref)}
   const st=e.style;
@@ -315,8 +324,8 @@ function panel(){
    if(saved?.missing)wrap.append(el('p','Falta o ficheiro '+saved.asset,'warn'));
    wrap.append(row(field('Título',d.title||'','text',x=>{set('title',x);t.textContent=x}),field('Rótulo',d.label||'','text',x=>set('label',x))),
     row(field('Visual',d.visual||saved?.visual||'','text',x=>set('visual',x))),
-    row(field('B-roll',d.asset||'',['',...new Set([...data.assets,...(d.asset?[d.asset]:[])])],x=>set('asset',x)),field('Efeito',d.effect||'natural',['natural','aproximar','afastar','mono','contraste'],x=>set('effect',x))),
-    row(field('Movimento',d.motion||st.motion,data.motions,x=>set('motion',x)),field('Destaque',d.tint||st.accent,'color',x=>set('tint',x)),field('Legendar',d.captions??st.captions,'checkbox',x=>set('captions',x))));
+    row(field('B-roll',d.asset||'',['',...new Set([...data.assets,...(d.asset?[d.asset]:[])])],x=>set('asset',x)),field('Effect',d.effect||'natural',['natural','zoom-in','zoom-out','mono','contrast'],x=>set('effect',x))),
+    row(field('Motion',d.motion||st.motion,data.motions,x=>set('motion',x)),field('Accent',d.tint||st.accent,'color',x=>set('tint',x)),field('Captions',d.captions??st.captions,'checkbox',x=>set('captions',x))));
    const finish=el('details',null,'studio');finish.append(el('summary','Cor, nitidez e ganho'));
    const grade=field('Cor',d.grade||'original',['original','natural','soft','warm','cool','silver'],x=>set('grade',x));
    ['Original','Natural','Suave','Quente','Fria','Prata'].forEach((x,i)=>grade.lastChild.options[i].text=x);
@@ -356,10 +365,10 @@ function panel(){
   }
   if(!data.gates.render){
    const choice=el('select');choice.append(new Option('HyperFrames','hyperframes'),new Option('Remotion','remotion'));
-   const master=el('input');master.type='checkbox';const toggleMaster=el('label','Incluir master ProRes 422 HQ (ficheiro grande) ');toggleMaster.append(master);side.append(row(toggleMaster));
-   const btn=button('Renderizar',()=>operate('render',{engine:choice.value,master:master.checked},'A renderizar os planos…'),'white');btn.disabled=!data.gates.board;actions.append(choice,btn);
-  }else if(!data.gates.final||dirty)actions.append(button('Aprovar versão final',()=>approveStage('final'),'white'));
-  else {socialPanel(side);actions.append(button(e.render?.master?'Exportar MP4 + MOV + SRT':'Exportar MP4 + SRT',()=>operate('export',{}),'white'))}
+   const master=el('input');master.type='checkbox';const toggleMaster=el('label','Include ProRes 422 HQ master (large file) ');toggleMaster.append(master);side.append(row(toggleMaster));
+   const btn=button('Render',()=>operate('render',{engine:choice.value,master:master.checked},'Rendering shots…'),'white');btn.disabled=!data.gates.board;actions.append(choice,btn);
+  }else if(!data.gates.final||dirty)actions.append(button('Approve final video',()=>approveStage('final'),'white'));
+  else {socialPanel(side);actions.append(button(e.render?.master?'Export MP4 + MOV + SRT':'Export MP4 + SRT',()=>operate('export',{}),'white'))}
  }
  side.scrollTop=scroll;
 }
@@ -373,7 +382,7 @@ function go(name){
 async function load(){
  data=await api('state');e=clone(data.edit);dirty=false;document.body.dataset.revision=e.revision;
  $('project').textContent=data.cfg.name;$('format').textContent=data.cfg.width+' × '+data.cfg.height+'  ·  '+data.cfg.fps+' fps';
- $('saved').textContent='Guardado  ·  v'+e.revision;$('save').disabled=true;
+ $('saved').textContent='Saved  ·  v'+e.revision;$('save').disabled=true;
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  if(e.brand?.font){const f=new FontFace('Marca','url(font)');f.load().then(x=>document.fonts.add(x))}
  go(tab);paint();
@@ -383,18 +392,18 @@ async function operate(op,opts,text){
  if(locked)return;locked=true;v.pause();document.querySelector('main').inert=true;document.querySelector('header').inert=true;
  try{
   await save();
-  if(op==='save')return show('Alterações guardadas.');
+  if(op==='save')return show('Changes saved.');
   if(text)show(text,true);
   const r=await api(op,{...opts,revision:e.revision});
   if(op==='social')lastDelivery=r;
   await load();
   if(op==='approve')go(opts.stage==='cut'?'board':'review');
   if(op==='social')$('side').scrollTop=$('side').scrollHeight;
-  show(op==='social'?r.ready+' formatos exportados.':op==='export'?'Exportado · '+r.file:op==='approve'?'Aprovação registada.':'Renderização concluída.');
+  show(op==='social'?r.ready+' format(s) exported.':op==='export'?'Exported · '+r.file:op==='approve'?'Approval saved.':'Render complete.');
  }catch(err){show(err.message)}finally{locked=false;document.querySelector('main').inert=false;document.querySelector('header').inert=false}
 }
-function approveStage(stage){if(confirm('Confirmas a aprovação '+({cut:'do corte',board:'do storyboard',final:'da versão final'})[stage]+'?'))operate('approve',{stage})}
-$('save').onclick=()=>operate('save');$('play').onclick=play;v.onclick=play;v.onplay=()=>$('play').textContent='Ⅱ';v.onpause=()=>$('play').textContent='▶';
+function approveStage(stage){if(confirm('Confirm approval for '+({cut:'the cut',board:'the storyboard',final:'the final version',all:'cut & storyboard'})[stage]+'?'))operate('approve',{stage})}
+$('save').onclick=()=>operate('save');$('play').onclick=play;v.onclick=play;v.onplay=()=>{$('play').textContent='Ⅱ';startTick()};v.onpause=()=>{$('play').textContent='▶';renderFrame()};v.onseeked=renderFrame;v.ontimeupdate=renderFrame;
 $('prev').onclick=()=>jump(e.clips[Math.max(0,index-1)].start);$('next').onclick=()=>jump(e.clips[Math.min(index+1,e.clips.length-1)].start);
 $('full').onclick=()=>v.requestFullscreen();$('split').onclick=split;$('remove').onclick=remove;
 $('undo').onclick=()=>travel(undo,redo);$('redo').onclick=()=>travel(redo,undo);
@@ -452,4 +461,17 @@ $('tlCreate').onclick=async()=>{
  }catch(err){$('tlStatus').textContent=err.message}
  finally{locked=false;$('tlForm').inert=false;$('tlClose').disabled=false}
 };
-load().then(tick).catch(err=>show(err.message,true));
+function connectEvents(){
+ if(typeof EventSource==='undefined')return;
+ const es=new EventSource('events');
+ es.addEventListener('revision',ev=>{
+  if(locked||!e)return;
+  try{
+   const {revision}=JSON.parse(ev.data);
+   if(revision===e.revision)return;
+   if(!dirty){load().then(()=>{renderFrame();show('Project updated externally (rev '+revision+').')}).catch(()=>{})}
+   else{show('Project updated externally (rev '+revision+'). Save or reload to sync.',true)}
+  }catch{}
+ });
+}
+load().then(()=>{renderFrame();connectEvents()}).catch(err=>show(err.message,true));

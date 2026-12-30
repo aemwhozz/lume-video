@@ -5,9 +5,9 @@ const btn=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.oncl
 let library,agent='',project=null,busy=false,excluded=false,stamp='',last='';
 let ideaDirection={},provider='native';
 const active=()=>project?.items.filter(i=>!i.removed)||[];
-const duration=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:2})+' s';
+const duration=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})+' s';
 const size=bytes=>bytes>=1e9?(bytes/1e9).toFixed(2)+' GB':bytes>=1e6?(bytes/1e6).toFixed(1)+' MB':Math.ceil(bytes/1e3)+' KB';
-const type={image:'Imagem',video:'Vídeo',audio:'Áudio'};
+const type={image:'Image',video:'Video',audio:'Audio'};
 const mode=()=>document.querySelector('[name=mode]:checked').value;
 const draft=()=>({mode:mode(),agent,provider,brief:$('brief').value,target:$('target').value,speech:$('speech').checked});
 function error(e){$('error').textContent=e?.message||e||'';$('error').hidden=!$('error').textContent}
@@ -16,12 +16,12 @@ function refreshDirection(){
  const d=project?.direction||ideaDirection;
  const summary=['subject','source','light','camera','sound'].flatMap(k=>d[k]?[library.creative.choices[k][1][d[k]]]:[]);
  if(provider!=='native')summary.push(provider==='higgsfield'?'Avaliar Higgsfield':'Avaliar outro serviço');
- $('lookSummary').textContent=summary.join(' · ')||(Object.keys(d).length?'Direção personalizada':'A IA pode ajudar-te a escolher.');
+ $('lookSummary').textContent=summary.join(' · ')||(Object.keys(d).length?'Custom direction':'AI can help you choose.');
  const idea=!active().length,canStart=!idea||!!$('brief').value.trim()||!!Object.keys(d).length;
  $('show').disabled=$('copy').disabled=!canStart;
  if(idea){
-  $('modehelp').textContent='Podes começar só com uma ideia. Quando tiveres imagens ou som, adiciona-os aqui para montar o vídeo.';
-  $('returnHelp').textContent='Junta os materiais antes de pedir à IA o plano de montagem.';
+  $('modehelp').textContent='Start with just an idea. Add videos, photos, or audio here when ready to assemble.';
+  $('returnHelp').textContent='Add media files before asking AI for an edit plan.';
  }
 }
 $('creative').onclick=async()=>{
@@ -158,7 +158,7 @@ $('endSession').onclick=()=>{
 function assistantUI(){
  const selected=library?.assistants?.find(a=>a.id===agent);
  const local=document.querySelector('[name=mode][value=local]');
- $('assistant').textContent=selected?.name||'Escolher assistente';
+ $('assistant').textContent=selected?.name||'Choose assistant';
  local.disabled=!!selected&&!selected.local;
  if(local.disabled)document.querySelector('[name=mode][value=chat]').checked=true;
  return selected;
@@ -166,10 +166,10 @@ function assistantUI(){
 function explain(){
  if(!library)return;
  const selected=assistantUI(),local=mode()==='local';
- $('modehelp').textContent=local?'Para uma IA com acesso aos teus ficheiros. O pedido inclui o caminho da pasta e os nomes dos ficheiros.':'Para um chat sem acesso à pasta. O pedido leva IDs e tempos, sem nomes de ficheiros. Anexa as prévias só se quiseres partilhá-las.';
- if(selected&&local)$('modehelp').textContent=(selected.id==='dot'?'Só com acesso ao computador autorizado no Dot. ':selected.id==='duet'?'Só para uma sessão local autorizada do Claude Code. ':'')+$('modehelp').textContent;
- if(selected?.id==='muse')$('modehelp').textContent='Cola o pedido no Muse. Os nomes e caminhos dos ficheiros ficam de fora. Partilha só as prévias e os excertos de fala que escolheres.';
- $('returnHelp').textContent=local?'O primeiro corte aparece em Montagens. Se a IA não conseguir abrir a pasta, copia o pedido em Chat na web.':'Pede ao chat o plano em JSON. Confirma a ordem dos planos antes de criar a montagem.';
+ $('modehelp').textContent=local?'For a local AI agent with file access. The prompt includes folder path and filenames.':'For a web chat without folder access. The prompt shares IDs and timings, without filenames. Attach previews only if you choose.';
+ if(selected&&local)$('modehelp').textContent=(selected.id==='dot'?'Requires authorized computer access in Dot. ':selected.id==='duet'?'For an authorized local Claude Code session. ':'')+$('modehelp').textContent;
+ if(selected?.id==='muse')$('modehelp').textContent='Paste the prompt into Muse. Filenames and paths stay private. Share only the previews and speech excerpts you choose.';
+ $('returnHelp').textContent=local?'The rough cut appears under Edits. If the AI cannot access the folder, switch to Web chat mode.':'Ask chat for the JSON plan. Review the shot order before assembling.';
  $('status').textContent='';refreshDirection();
 }
 function lock(message){
@@ -273,21 +273,21 @@ function previewMedia(p,f){
 function fail(err){lock();error(err)}
 async function getLibrary(){
  library=await api('library');$('files').accept=library.accept;
- $('projects').replaceChildren(new Option('Projeto sem título',''),...library.collections.map(c=>new Option(c.name,c.id)));
- $('target').replaceChildren(new Option('Decidir com a IA',''),...library.targets.map(([id,name])=>new Option(name,id)));
+ $('projects').replaceChildren(new Option('Untitled collection',''),...library.collections.map(c=>new Option(c.name,c.id)));
+ $('target').replaceChildren(new Option('Decide with AI',''),...library.targets.map(([id,name])=>new Option(name,id)));
 }
 function display(p){
  const change=p?.id!==project?.id;
  project=p;
  if(change){provider='native';ideaDirection={};excluded=false;$('brief').value=p?.request?.brief||'';$('target').value=p?.request?.target||'';explain()}
  $('projects').value=p?.id||'';
- $('where').textContent='Ficheiros locais  ·  '+library.parent+(p?'  /  '+p.id:'');
+ $('where').textContent='Local files  ·  '+library.parent+(p?'  /  '+p.id:'');
  const selected=active(),removed=p?.items.filter(f=>f.removed)||[];
- $('count').textContent=selected.length?selected.length+(selected.length===1?' ficheiro':' ficheiros'):'';
- $('size').textContent=selected.length?size(selected.reduce((n,x)=>n+x.bytes,0))+' em cópias locais':'Os originais ficam intactos.';
+ $('count').textContent=selected.length?selected.length+(selected.length===1?' file':' files'):'';
+ $('size').textContent=selected.length?size(selected.reduce((n,x)=>n+x.bytes,0))+' in local copies':'Originals stay untouched.';
  $('drop').hidden=!!p?.items.length&&(!!selected.length||excluded);
  $('excluded').hidden=!removed.length;
- $('excluded').textContent=excluded?'Ocultar excluídos':'Ver excluídos ('+removed.length+')';
+ $('excluded').textContent=excluded?'Hide excluded':'Show excluded ('+removed.length+')';
  $('withSpeech').hidden=!selected.some(f=>f.transcribed);
  if(change||!selected.some(f=>f.transcribed))$('speech').checked=false;
  $('grid').replaceChildren();
@@ -304,11 +304,11 @@ function display(p){
   remove.title=f.removed?'Voltar a incluir':'Excluir da seleção';remove.setAttribute('aria-label',remove.title+' · '+f.name);
   cap.append(name,remove);
   meta.append(el('span',type[f.kind]+' · '+(f.duration?duration(f.duration):f.width+' × '+f.height)));
-  if(f.hasAudio&&!f.removed)meta.append(btn(f.transcribed?'Ver fala':'Transcrever',()=>transcribe(f),'link'));
+  if(f.hasAudio&&!f.removed)meta.append(btn(f.transcribed?'View transcript':'Transcribe',()=>transcribe(f),'link'));
   const thumb=btn('',()=>previewMedia(p,f),'thumb');
-  thumb.setAttribute('aria-label','Abrir prévia · '+f.name);thumb.append(img);thumb.disabled=f.removed;
+  thumb.setAttribute('aria-label','Open preview · '+f.name);thumb.append(img);thumb.disabled=f.removed;
   item.append(thumb,cap,meta);
-  if(!f.removed&&f.kind==='video')item.append(btn('Cortar · MP4 ou GIF',()=>excerptDialog(p,f),'link cutVideo'));
+  if(!f.removed&&f.kind==='video')item.append(btn('Cut · MP4 or GIF',()=>excerptDialog(p,f),'link cutVideo'));
   $('grid').append(item);
  }
  for(const key of ['copy','show','map','paste'])$(key).disabled=!selected.length;
@@ -317,13 +317,13 @@ function display(p){
 function versions(list){
  $('out').hidden=!list.length;$('versions').replaceChildren();$('nversions').textContent=list.length||'';
  for(const [index,v] of list.entries()){
-  const div=el('div',null,'version'),info=el('div'),review=el('a','Abrir editor','btn');
+  const div=el('div',null,'version'),info=el('div'),review=el('a','Open editor','btn');
   const name=library.targets.find(t=>t[0]===v.target)?.[1]||v.target;
-  info.append(el('strong','Versão '+(list.length-index)+' · '+name),el('span',duration(v.seconds)+' · '+v.shots+(v.shots===1?' plano':' planos'),'small'));
+  info.append(el('strong','Version '+(list.length-index)+' · '+name),el('span',duration(v.seconds)+' · '+v.shots+(v.shots===1?' shot':' shots'),'small'));
   review.href='editor/'+project.id+'/'+v.id;review.target='_blank';review.rel='noopener';
-  div.append(info,btn('Ver corte',()=>{
+  div.append(info,btn('Preview cut',()=>{
    const player=el('video');player.src='rough/'+project.id+'/'+v.id;player.controls=true;player.playsInline=true;
-   modal('Primeiro corte',player,el('p','Revê o ritmo e o som. Os títulos e efeitos ficam no storyboard para aprovação.','note'));
+   modal('Rough cut',player,el('p','Review pacing and sound. Titles and effects are staged in the storyboard for approval.','note'));
   }),review);$('versions').append(div);
  }
  last=list[0]?.id||'';
@@ -343,9 +343,9 @@ async function create(name){
 }
 $('projects').onchange=async()=>{lock('A abrir…');try{error();await reload($('projects').value);explain();lock()}catch(e){fail(e)}};
 $('new').onclick=()=>{
- const field=el('input'),msg=el('p','','alert');field.placeholder='Nome do projeto';field.setAttribute('aria-label','Nome do projeto');field.maxLength=90;
- const action=btn('Criar projeto',async()=>{try{action.disabled=true;await create(field.value.trim());popup.close();error()}catch(e){msg.textContent=e.message;action.disabled=false}},'primary');
- field.onkeydown=e=>{if(e.key==='Enter')action.click()};modal('Novo projeto',field,msg,action);field.focus();
+ const field=el('input'),msg=el('p','','alert');field.placeholder='Collection name';field.setAttribute('aria-label','Collection name');field.maxLength=90;
+ const action=btn('Create collection',async()=>{try{action.disabled=true;await create(field.value.trim());popup.close();error()}catch(e){msg.textContent=e.message;action.disabled=false}},'primary');
+ field.onkeydown=e=>{if(e.key==='Enter')action.click()};modal('New collection',field,msg,action);field.focus();
 };
 $('excluded').onclick=()=>{excluded=!excluded;display(project)};
 function send(file){
@@ -505,7 +505,7 @@ async function refresh(){
 }
 async function boot(){
  try{
-  lock('A abrir o Lume…');await getLibrary();
+  lock('Opening Lume…');await getLibrary();
   const id=location.hash.slice(1);
   await reload(library.collections.some(c=>c.id===id)?id:null);explain();lock();
   setInterval(refresh,3000);document.addEventListener('visibilitychange',refresh);

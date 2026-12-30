@@ -25,8 +25,8 @@ test('direction is optional, questions are bounded and a proof grants no approva
  assert.match(ready.picture,/geometry/);
  assert.match(creativePlan({direction:{subject:'screen'}}).intent,/working flow/);
  assert.match(creativePlan({direction:{sound:'silent'}}).sound,/silent/);
- assert.match(startPrompt({direction:d,provider:'other'}),/não autoriza/);
- assert.match(startPrompt({direction:d}),/Sem serviços externos/);
+ assert.match(startPrompt({direction:d,provider:'other'}),/does not authorize/i);
+ assert.match(startPrompt({direction:d}),/No external paid services/i);
  assert.throws(()=>startPrompt({provider:'something'}));
  assert.equal(editStyle(d).captions,false);assert.equal(editStyle(d).titleFont,'Yrsa');
  for(const item of [{camera:'random'},{accent:'red'},{subject:'constructor'},{sound:'abc'},{prompt:'text'},{provider:'other'},{titleFont:'Not a font'},null,[]])assert.throws(()=>treatment(item));
@@ -64,7 +64,7 @@ test('ideas and active material both carry direction, edits revoke stale plans a
  const spec=prepareAssembly(root,plan);
  assert.equal(spec.designs.s0001.grade,'cool');assert.equal(spec.designs.s0002.grade,'warm');
  const text=handoff(root,{provider:'higgsfield'});
- assert.match(text,/Cena em 3D/);assert.match(text,/Higgsfield/);assert.doesNotMatch(text,/private.jpg/);
+ assert.match(text,/3D scene/);assert.match(text,/Higgsfield/);assert.doesNotMatch(text,/private.jpg/);
  setDirection(root,{},state.revision);
  assert.equal(inventory(root).revision,before.revision);
  setDirection(root,{sound:'silent'},before.directionRevision);

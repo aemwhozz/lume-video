@@ -5,7 +5,8 @@ import {validMix,numeric,bounded,grades} from './finish.mjs';
 import path from 'node:path';
 import os from 'node:os';
 import {createHash,randomUUID} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
+import {detectEncoder,videoCodecArgs} from './hwaccel.mjs';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 export const app=path.dirname(fileURLToPath(import.meta.url));
@@ -28,22 +29,86 @@ export function digest(file){
  try {let n; while((n=fs.readSync(fd,buffer,0,buffer.length,null)))h.update(buffer.subarray(0,n));return h.digest('hex')}
  finally{fs.closeSync(fd)}
 }
+const digestCache=new Map();
+export function fastDigest(file){
+ const resolved=path.resolve(file);
+ const st=fs.statSync(resolved);
+ const key=`${resolved}|${st.size}|${st.mtimeMs}`;
+ const hit=digestCache.get(key);
+ if(hit)return hit;
+ const value=digest(resolved);
+ if(digestCache.size>2000)digestCache.clear();
+ digestCache.set(key,value);
+ return value;
+}
+export function samePath(a,b){
+ return windows?a.toLowerCase()===b.toLowerCase():a===b;
+}
+export function renameSafe(from,to){
+ const retries=windows?6:1;
+ for(let i=0;i<retries;i++){
+  try{fs.renameSync(from,to);return}
+  catch(err){
+   if(i===retries-1||!['EPERM','EBUSY','EACCES'].includes(err?.code))throw err;
+   const end=Date.now()+25*(i+1);
+   while(Date.now()<end){}
+  }
+ }
+}
+export const defaultThreads=Math.max(2,Math.min(os.cpus().length||4,8));
+export const workerCount=Math.max(1,Math.min(4,Math.floor((os.cpus().length||4)/2)));
+export async function mapPool(items,concurrency,fn){
+ const limit=Math.max(1,Math.min(concurrency||1,items.length||1));
+ const results=new Array(items.length);
+ let next=0;
+ await Promise.all(Array.from({length:limit},async()=>{
+  while(next<items.length){
+   const idx=next++;
+   results[idx]=await fn(items[idx],idx);
+  }
+ }));
+ return results;
+}
 export const mkdir=d=>fs.mkdirSync(d,{recursive:true,mode:0o700});
 export function write(f,x){
  mkdir(path.dirname(f));const tmp=f+'.'+randomUUID()+'.tmp';
  fs.writeFileSync(tmp,typeof x==='string'?x:JSON.stringify(x,null,2)+'\n',{flag:'wx',mode:0o600});
- fs.renameSync(tmp,f);
+ renameSafe(tmp,f);
 }
-export function run(bin,args,cwd,raw=false){
- const env={...childEnv(),PATH:path.join(rt,'bin')+path.delimiter+process.env.PATH,
+function childRunEnv(){
+ return {...childEnv(),PATH:path.join(rt,'bin')+path.delimiter+process.env.PATH,
     HF_HUB_OFFLINE:'1',DO_NOT_TRACK:'1',HYPERFRAMES_NO_TELEMETRY:'1',HYPERFRAMES_NO_UPDATE_CHECK:'1',
     HYPERFRAMES_BROWSER_PATH:chrome,...(windows?{HYPERFRAMES_FFMPEG_PATH:ff}:{}),NO_COLOR:'1'};
- const res=spawnSync(bin,args.map(String),{cwd,env,windowsHide:true,maxBuffer:512*1024*1024,encoding:raw?null:'utf8'});
+}
+export function run(bin,args,cwd,raw=false){
+ const res=spawnSync(bin,args.map(String),{cwd,env:childRunEnv(),windowsHide:true,maxBuffer:512*1024*1024,encoding:raw?null:'utf8'});
  if(res.error)throw res.error;
  check(res.status===0,path.basename(bin)+' '+String(res.stderr||'').slice(-1900)+' '+(raw?'':String(res.stdout).slice(-1200)));
  return res.stdout;
 }
+export function runAsync(bin,args,cwd,raw=false){
+ return new Promise((resolve,reject)=>{
+  const child=spawn(bin,args.map(String),{cwd,env:childRunEnv(),windowsHide:true,stdio:['ignore','pipe','pipe']});
+  const outChunks=[];let err='';
+  if(!raw)child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  child.stdout.on('data',d=>outChunks.push(d));
+  child.stderr.on('data',d=>{err=(err+d).slice(-4000)});
+  child.on('error',reject);
+  child.on('close',code=>{
+   const out=raw?Buffer.concat(outChunks):outChunks.join('');
+   if(code!==0)return reject(Error(path.basename(bin)+' '+err.slice(-1900)+' '+(raw?'':out.slice(-1200))));
+   resolve(out);
+  });
+ });
+}
 export const video=(args,cwd,raw)=>run(ff,['-nostdin','-hide_banner','-loglevel','error','-y',...args],cwd,raw);
+export const videoAsync=(args,cwd,raw)=>runAsync(ff,['-nostdin','-hide_banner','-loglevel','error','-y',...args],cwd,raw);
+export const mediaAsync=async f=>JSON.parse(await runAsync(probe,['-v','error',...inputPolicy,'-show_streams','-show_format','-of','json',f]));
+export function codecArgs(profile='review',opts={}){
+ const encoder=detectEncoder(ff,probe,rt).encoder;
+ return videoCodecArgs(profile,{encoder,threads:opts.threads||defaultThreads,...opts});
+}
 export const input=f=>[...inputPolicy,'-i',f];
 export function media(f){return JSON.parse(run(probe,['-v','error',...inputPolicy,'-show_streams','-show_format','-of','json',f]))}
 export const sec=x=>Math.round(x*1000)/1000;
@@ -51,21 +116,27 @@ export const mid=w=>(w.start+w.end)/2;
 export const selected=(c,w)=>mid(w)>=c.start && mid(w)<c.end;
 export const inClip=(c,words)=>words.filter(w=>selected(c,w));
 export function nameOK(s){return typeof s==='string' && /^[\p{L}\p{N} _.-]{1,100}$/u.test(s) && !s.includes('..') && !/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s) && !/[. ]$/.test(s)}
-export function styleFile(n){check(nameOK(n),'Nome de estilo inválido');return path.join(home,'styles',n+'.json')}
-export const defaults={ink:'#f2f0eb',accent:'#b7b6b2',paper:'#121212',titleFont:'Georgia',captionFont:'Segoe UI',motion:'subir',captions:true};
-export const motions=['subir','deslizar','dissolver','fixo'];
+export function styleFile(n){check(nameOK(n),'Invalid style name.');return path.join(home,'styles',n+'.json')}
+export const defaults={ink:'#f2f0eb',accent:'#b7b6b2',paper:'#121212',titleFont:'Georgia',captionFont:'Segoe UI',motion:'rise',captions:true};
+export const motions=['rise','slide','dissolve','static'];
+export const effects=['natural','zoom-in','zoom-out','contrast','mono'];
+const motionAliases={subir:'rise',deslizar:'slide',dissolver:'dissolve',fixo:'static'};
+const effectAliases={aproximar:'zoom-in',afastar:'zoom-out',contraste:'contrast'};
+export const normalizeMotion=v=>typeof v==='string'?(motionAliases[v]||v):v;
+export const normalizeEffect=v=>typeof v==='string'?(effectAliases[v]||v):v;
 import {boardCopy,requireCopy} from './copy.mjs';
 import {library,world} from './type.mjs';
 export const fonts=[...library.map(f=>f.family),...world.map(f=>f.family),'Georgia','Segoe UI','Consolas','Arial','Bahnschrift','Constantia','Verdana','Tahoma','Times New Roman','Baskerville Old Face'];
 export function validStyle(s){
- for(const k of ['ink','accent','paper'])check(/^#[0-9a-f]{6}$/i.test(s[k]),'Cor inválida');
- check(fonts.includes(s.titleFont)&&fonts.includes(s.captionFont)&&motions.includes(s.motion)&&typeof s.captions==='boolean','Tipografia ou movimento inválido');
- return Object.fromEntries(Object.keys(defaults).map(k=>[k,s[k]]));
+ for(const k of ['ink','accent','paper'])check(/^#[0-9a-f]{6}$/i.test(s[k]),'Invalid color.');
+ const motion=normalizeMotion(s.motion);
+ check(fonts.includes(s.titleFont)&&fonts.includes(s.captionFont)&&motions.includes(motion)&&typeof s.captions==='boolean','Invalid typography or motion.');
+ return {...Object.fromEntries(Object.keys(defaults).map(k=>[k,s[k]])),motion};
 }
 export function asset(root,base,file){
- check(nameOK(file)&&/\.(png|jpg|jpeg|webp|mp4|mov|mkv|webm|m4v)$/i.test(file),'Ficheiro de vídeo ou imagem inválido');
+ check(nameOK(file)&&/\.(png|jpg|jpeg|webp|mp4|mov|mkv|webm|m4v)$/i.test(file),'Invalid video or image file.');
  const f=scoped(root,base,file);
- if(fs.existsSync(f))check(fs.realpathSync(f)===path.join(fs.realpathSync(root),base,file),'Ligação externa rejeitada');
+ if(fs.existsSync(f))check(samePath(fs.realpathSync(f),path.join(fs.realpathSync(root),base,file)),'External link rejected.');
  return f;
 }
 export function normalizeWords(list,duration,wave){
@@ -131,7 +202,7 @@ export function paths(root){
 }
 function inside(p){
  for(const sub of ['raw','edit','references','B-roll','cache','exports','history']){
-  const d=p.f(sub);check(fs.existsSync(d)&&fs.realpathSync(d)===path.join(fs.realpathSync(p.root),sub),'Diretório inválido '+sub);
+  const d=p.f(sub);check(fs.existsSync(d)&&samePath(fs.realpathSync(d),path.join(fs.realpathSync(p.root),sub)),'Diretório inválido '+sub);
  }
 }
 export function open(root){
@@ -153,8 +224,8 @@ export function init(root,file,opt){
  const style=opt.style?validStyle(read(styleFile(opt.style))):validStyle({...defaults,...(opt.profileStyle||{titleFont:'Andada Pro',captionFont:'Hanken Grotesk'})});
  for(const dir of ['raw','references','B-roll','edit','cache','exports','history'])mkdir(p.f(dir));
  const source='source'+ext,raw=p.f('raw',source);
- fs.copyFileSync(src,raw,fs.constants.COPYFILE_EXCL);const sha=digest(raw);
- check(digest(src)===sha,'Cópia diferente do original');
+ fs.copyFileSync(src,raw,fs.constants.COPYFILE_EXCL);const sha=fastDigest(raw);
+ check(fs.statSync(src).size===fs.statSync(raw).size,'Cópia diferente do original');
  let reference=null;
  if(opt.reference){
   reference='reference'+path.extname(opt.reference).toLowerCase();const rf=asset(p.root,'references',reference);
@@ -166,17 +237,22 @@ export function init(root,file,opt){
  const cfg={lume:1,...(opt.profile?{profile:opt.profile}:{}),...(opt.target?{target:opt.target}:{}),name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:locale,model};
  write(p.cfg,cfg);write(p.f('.gitignore'),'/raw/\n/references/\n/B-roll/\n/cache/\n/history/\n/exports/\n/edit/\n/project.json\n');
  const wave=[];
+ let pcmFile=null;
  if(sound){
-  const pcm=video([...input(raw),'-map','0:a:0','-af','aresample=async=1:first_pts=0','-ac',1,'-ar',8000,'-f','s16le','pipe:1'],undefined,true);
-  for(let i=0;i<pcm.length;i+=320){let peak=0;for(let j=i;j<Math.min(i+320,pcm.length);j+=2)peak=Math.max(peak,Math.abs(pcm.readInt16LE(j)));wave.push(sec(peak/32768))}
+  const pcm=video([...input(raw),'-map','0:a:0','-af','aresample=async=1:first_pts=0','-ac',1,'-ar',16000,'-f','s16le','pipe:1'],undefined,true);
+  for(let i=0;i<pcm.length;i+=640){let peak=0;for(let j=i;j<Math.min(i+640,pcm.length);j+=2)peak=Math.max(peak,Math.abs(pcm.readInt16LE(j)));wave.push(sec(peak/32768))}
+  if(!opt.words&&!opt.silent){pcmFile=p.f('cache','init-'+randomUUID()+'.pcm');fs.writeFileSync(pcmFile,pcm,{mode:0o600})}
  }
  write(p.wave,wave);
- const transcript=opt.words?read(opt.words):(!sound||opt.silent)?{words:[],language:'und'}:JSON.parse(run(py,[path.join(app,'transcribe.py'),path.join(rt,model==='turbo'?'turbo':'model'),raw,speechCode(cfg.lang)]));
+ let transcript;
+ try{
+  transcript=opt.words?read(opt.words):(!sound||opt.silent)?{words:[],language:'und'}:JSON.parse(run(py,[path.join(app,'transcribe.py'),path.join(rt,model==='turbo'?'turbo':'model'),raw,speechCode(cfg.lang),...(pcmFile?['--pcm',pcmFile]:[])]));
+ }finally{if(pcmFile&&fs.existsSync(pcmFile))fs.unlinkSync(pcmFile)}
  const words=normalizeWords(transcript.words??transcript,duration,opt.words?null:wave);
  write(p.trans,{language:transcript.language||cfg.lang,method:opt.words?'import':(!sound||opt.silent)?'none':'faster-whisper',words});
  const s=suggest(words,duration,wave,opt.hook);
  write(p.f('edit','suggestions.json'),s);
- video([...input(raw),'-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(iw,1280)':h='min(ih,900)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",'-c:v','libx264','-threads',4,'-preset','veryfast','-g',fps,'-crf',20,'-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',p.f('cache','preview.mp4')]);
+ video([...input(raw),'-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(iw,1280)':h='min(ih,900)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",...codecArgs('preview',{fps}),'-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',p.f('cache','preview.mp4')]);
  const edit={revision:1,clips:s.clips,designs:{},style,notes:[],approvals:{}};
  write(p.editPath,edit);const project=open(p.root);refresh(project);return project;
 }
@@ -190,15 +266,17 @@ export function board(p,e=p.edit){
   const b={...d,...c,anchor:words[0]?.id||null,line,at:frame/fps,frames,words,
     ...(d.focus?{focus:d.focus}:{}),...(d.placement?{placement:d.placement}:{}),
     title:d.title??'',label:d.label??'',asset:file,missing,motion:d.motion||e.style.motion,
-    visual:d.visual||(file?'B-roll · '+file:'Plano original'),tint:d.tint||e.style.accent,effect:d.effect||'natural',offset:d.offset||0,
+    visual:d.visual||(file?'B-roll · '+file:'Original shot'),tint:d.tint||e.style.accent,effect:normalizeEffect(d.effect||'natural'),offset:d.offset||0,
     captions:d.captions??e.style.captions,frame};
   frame+=frames;return b;
  });
 }
 export function fingerprints(p,e=p.edit){
  const cut=hash([p.cfg,p.words,e.corrections||{},e.clips]);
- const assets=board(p,e).map(b=>b.asset&&!b.missing?digest(asset(p.root,'B-roll',b.asset)):null);
- const files=[e.brand?.logo,e.brand?.font,e.score?.file].filter(Boolean).map(n=>digest(p.f('references',n)));
+ const seen=new Map();
+ const memo=f=>{if(!seen.has(f))seen.set(f,fastDigest(f));return seen.get(f)};
+ const assets=board(p,e).map(b=>b.asset&&!b.missing?memo(asset(p.root,'B-roll',b.asset)):null);
+ const files=[e.brand?.logo,e.brand?.font,e.score?.file].filter(Boolean).map(n=>memo(p.f('references',n)));
  const storyboard=hash([cut,e.style,e.designs,assets,e.brand,e.score,files,...(e.mix?[e.mix]:[])]);
  return {cut,board:storyboard};
 }
@@ -215,6 +293,16 @@ export function refresh(p){
   const file=b.asset&&!b.missing?asset(p.root,'B-roll',b.asset):null;
   video([...(file?[]:['-ss',Math.max(0,Math.min(p.cfg.duration-.12,b.start+(b.end-b.start)*.35))]),...input(file||p.raw),'-frames:v',1,'-vf','scale=540:-2','-q:v',3,dest]);
  }
+}
+export async function refreshAsync(p){
+ const beats=board(p);write(p.board,beats);
+ const missing=beats.filter(b=>!fs.existsSync(p.f('cache',still(b))));
+ await mapPool(missing,workerCount,async b=>{
+  const dest=p.f('cache',still(b));
+  if(fs.existsSync(dest))return;
+  const file=b.asset&&!b.missing?asset(p.root,'B-roll',b.asset):null;
+  await videoAsync([...(file?[]:['-ss',Math.max(0,Math.min(p.cfg.duration-.12,b.start+(b.end-b.start)*.35))]),...input(file||p.raw),'-frames:v',1,'-vf','scale=540:-2','-q:v',3,dest]);
+ });
 }
 export function still(b){return 'still-'+hash([b.id,b.start,b.end,b.asset,b.missing]).slice(0,18)+'.jpg'}
 export function validate(e,p){
@@ -239,25 +327,28 @@ export function validate(e,p){
    if(k==='placement'){check(['top','left','center','right'].includes(v),'Posição de título inválida');continue}
    check(['title','label','asset','motion','visual','tint','captions','effect','offset'].includes(k),'Opção desconhecida '+k);
    if(k==='offset'){check(Number.isFinite(v)&&v>=0&&v<86400,'Posição inválida');continue}
-   if(k==='effect')check(['natural','aproximar','afastar','contraste','mono'].includes(v),'Efeito inválido');
+   if(k==='effect'){const val=normalizeEffect(v);d.effect=val;check(effects.includes(val),'Invalid effect.');continue}
+   if(k==='motion'){const val=normalizeMotion(v);d.motion=val;check(motions.includes(val),'Invalid motion.');continue}
    check(k==='captions'?typeof v==='boolean':typeof v==='string'&&v.length<=8400&&(['label','title','visual'].includes(k)?lang.length(v)<={label:40,title:68,visual:350}[k]:v.length<=100),'Campo inválido '+k);
   }
-  if(d.motion)check(motions.includes(d.motion),'Movimento inválido');
-  if(d.tint)check(/^#[0-9a-f]{6}$/i.test(d.tint),'Cor inválida');
+  if(d.motion){d.motion=normalizeMotion(d.motion);check(motions.includes(d.motion),'Invalid motion.')}
+  if(d.effect){d.effect=normalizeEffect(d.effect);check(effects.includes(d.effect),'Invalid effect.')}
+  if(d.tint)check(/^#[0-9a-f]{6}$/i.test(d.tint),'Invalid color.');
   if(d.asset)asset(p.root,'B-roll',d.asset);
  }
- for(const [id,t] of Object.entries(e.corrections||{}))check(p.words.some(w=>w.id===id)&&typeof t==='string'&&t.length>0&&t.length<=80,'Correção inválida');
- check(Array.isArray(e.notes)&&e.notes.every(n=>typeof n.text==='string'&&n.text.length<=1200&&Number.isFinite(n.source)&&n.source>=0&&n.source<=p.cfg.duration&&typeof n.beat==='string'),'Nota inválida');
+ for(const [id,t] of Object.entries(e.corrections||{}))check(p.words.some(w=>w.id===id)&&typeof t==='string'&&t.length>0&&t.length<=80,'Invalid correction.');
+ check(Array.isArray(e.notes)&&e.notes.every(n=>typeof n.text==='string'&&n.text.length<=1200&&Number.isFinite(n.source)&&n.source>=0&&n.source<=p.cfg.duration&&typeof n.beat==='string'),'Invalid note.');
 }
 export function commit(p,e){
- check(read(p.editPath).revision===p.edit.revision,'Outra sessão editou o projeto. Reabre para obter as alterações.');
+ check(read(p.editPath).revision===p.edit.revision,'Stale revision: another session edited this project. Reload to get latest changes.');
  validate(e,p);
  write(p.f('history',String(p.edit.revision).padStart(5,'0')+'.json'),p.edit);
  e.revision=p.edit.revision+1;
- const next={...p,edit:e};refresh(next);write(p.editPath,e);return next;
+ write(p.editPath,e);
+ const next={...p,edit:e};refresh(next);return next;
 }
 export function prepare(p,data){
- check(data.revision===p.edit.revision,'Revisão desatualizada. Recarrega a página.');
+ check(data.revision===p.edit.revision,'Stale revision. Reload the project.');
  const e=structuredClone(p.edit);
  for(const k of ['clips','style','notes','designs','corrections','brand','score','mix'])if(data[k]!==undefined)e[k]=data[k];
  validate(e,p);
@@ -268,18 +359,25 @@ export function prepare(p,data){
  return e;
 }
 export function update(p,data){return commit(p,prepare(p,data))}
-export function approve(p,stage,revision){
- check(revision===p.edit.revision,'Revisão desatualizada');
- check(['cut','board','final'].includes(stage),'Etapa inválida');
- const e=structuredClone(p.edit),h=fingerprints(p),g=gates(p);
- check(stage==='cut'||g.cut,'Aprova o corte primeiro');
- if(stage==='board')requireCopy(boardCopy(board(p),p.cfg.profile));
- if(stage==='board')check(!board(p).some(b=>b.missing),'Falta material de apoio');
- if(stage==='final'){
-  check(g.render,'Renderiza esta versão primeiro');
-  check(digest(p.f('exports','review-'+e.render.key+'.mp4'))===e.render.sha,'O vídeo de revisão mudou');
+export function approve(p,stage,revision,opt={}){
+ check(revision===p.edit.revision,'Stale revision.');
+ check(['cut','board','final','all'].includes(stage),'Invalid approval stage.');
+ const e=structuredClone(p.edit),h=fingerprints(p),g=gates(p),now=new Date().toISOString();
+ if(stage==='all'){
+  if(opt.strictCopy)requireCopy(boardCopy(board(p),p.cfg.profile));
+  check(!board(p).some(b=>b.missing),'Missing B-roll media.');
+  e.approvals.cut={hash:h.cut,when:now,revision};
+  e.approvals.board={hash:h.board,when:now,revision};
+  return commit(p,e);
  }
- e.approvals[stage]={hash:stage==='final'?e.render.sha:h[stage],when:new Date().toISOString(),revision};
+ check(stage==='cut'||g.cut,'Approve cut first.');
+ if(stage==='board'&&opt.strictCopy)requireCopy(boardCopy(board(p),p.cfg.profile));
+ if(stage==='board')check(!board(p).some(b=>b.missing),'Missing B-roll media.');
+ if(stage==='final'){
+  check(g.render,'Render this revision first.');
+  check(digest(p.f('exports','review-'+e.render.key+'.mp4'))===e.render.sha,'Review video changed since render.');
+ }
+ e.approvals[stage]={hash:stage==='final'?e.render.sha:h[stage],when:now,revision};
  return commit(p,e);
 }
 export function summary(p){

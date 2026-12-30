@@ -15,7 +15,7 @@ export const presets={
  'instagram-reels':{name:'Instagram Reels',shape:'reels'},
  'instagram-stories':{name:'Instagram Stories',shape:'story',limit:60},
  'instagram-feed':{name:'Instagram Feed',shape:'feed'},
- 'instagram-square':{name:'Instagram quadrado',shape:'square'},
+ 'instagram-square':{name:'Instagram Square',shape:'square'},
  'facebook-reels':{name:'Facebook Reels',shape:'reels'},
  'facebook-stories':{name:'Facebook Stories',shape:'story',limit:60},
  'facebook-feed':{name:'Facebook Feed',shape:'feed'},
@@ -23,7 +23,7 @@ export const presets={
  'youtube-shorts':{name:'YouTube Shorts',shape:'vertical',limit:180},
  'youtube':{name:'YouTube',shape:'wide'},
  'linkedin':{name:'LinkedIn Feed',shape:'feed'},
- 'linkedin-wide':{name:'LinkedIn horizontal',shape:'wide'},
+ 'linkedin-wide':{name:'LinkedIn Wide',shape:'wide'},
  'x':{name:'X',shape:'wide',limit:140,maxBytes:512000000},
  'pinterest':{name:'Pinterest',shape:'pin'}
 };

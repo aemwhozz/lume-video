@@ -58,7 +58,7 @@ test('editorial review distinguishes verbatim recording, draft, voice, target-sp
  assert.equal(boardCopy([source]).checked,0);
  assert.equal(source.line,'Num mundo em que tudo muda');
  for(const text of ['Leva a tua ideia ao próximo nível.', 'Um game-changer.','[Marca]','Unlock your potential!','O futuro é agora','É mais do que um projeto, é uma viagem.']){
-  assert.throws(()=>requireCopy(checkCopy({text})),/Revê/);
+  assert.throws(()=>requireCopy(checkCopy({text})),/Review/);
  }
  const layers=[{targets:{tiktok:{text:'Cura garantida'}},wide:{text:'Como um modelo de linguagem'}}];
  const result=checkCopy({profile:'health',scenes:[{id:'demo',layers}]});

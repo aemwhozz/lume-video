@@ -75,12 +75,12 @@ test('assistant-specific requests share no paths, names or timed speech by defau
   assert.doesNotMatch(chat,privateInfo);
   assert.match(handoff(root,{mode:'chat',agent:id,speech:true}),/Confidencial/);
   if(local)assert(handoff(root,{mode:'local',agent:id}).includes(JSON.stringify(root)));
-  else assert.throws(()=>handoff(root,{mode:'local',agent:id}),/Chat na web/);
+  else assert.throws(()=>handoff(root,{mode:'local',agent:id}),/Web chat/i);
  }
  const {connector}=assistants('muse');
  assert.match(connector,/GET https:\/\/api.github.com\/repos\/aemwhozz\/lume-video\/releases\/latest/);
  assert(!connector.includes(plan.project)&&!connector.includes(plan.revision));
- assert.throws(()=>handoff(root,{agent:'x'}),/Escolhe/);
+ assert.throws(()=>handoff(root,{agent:'x'}),/Choose/i);
 });
 test('collection reads expose only active item metadata and preview timing',async t=>{
  const {root,plan,id}=fixture(t),{tools,call}=await start(root);

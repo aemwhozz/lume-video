@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import {gradeFilter} from './finish.mjs';
 import {playwright,chrome,board,asset,video,input,check,hash} from './core.mjs';
 import {composition,props} from './motion.mjs';
@@ -72,9 +73,17 @@ export async function preview(p,id,beat,primary=false){
  const b=board(p).find(b=>b.id===beat);check(b,'Plano inválido.');
  const [plan]=blueprint(p,[id],undefined,primary),layout=plan.layout;
  const filename='social-'+hash([p.edit.revision,layout,beat]).slice(0,20)+'.jpg';
+ const dest=p.f('cache',filename),metaFile=dest+'.json';
+ if(fs.existsSync(dest)&&fs.existsSync(metaFile)){
+  try{
+   const cached=JSON.parse(fs.readFileSync(metaFile,'utf8'));
+   return {filename,issues:cached.issues||[],review:plan.review.includes(beat),cached:true};
+  }catch{}
+ }
  const browser=await playwright().launch({executablePath:chrome});
  try{
-  const issues=await measure(await browser.newPage(),p,b,layout,p.f('cache',filename));
+  const issues=await measure(await browser.newPage(),p,b,layout,dest);
+  fs.writeFileSync(metaFile,JSON.stringify({issues}));
   return {filename,issues,review:plan.review.includes(beat)};
  }finally{await browser.close()}
 }

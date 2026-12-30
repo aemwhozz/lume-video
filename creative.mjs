@@ -1,36 +1,37 @@
 import path from 'node:path';
 import fs from 'node:fs';
-import {defaults,nameOK,fonts,validStyle,hash,check,home,read,write,mkdir} from './core.mjs';
+import {defaults,nameOK,fonts,validStyle,normalizeMotion,hash,check,home,read,write,mkdir} from './core.mjs';
 import {scoped} from './privacy.mjs';
 
 // Only these structured choices travel between projects. No free-form brief or media.
 export const choices={
- subject:['Assunto',{object:'Produto físico',screen:'Aplicação ou site',human:'Pessoas e histórias',stage:'Arte e performance',concept:'Ideia ou universo visual'}],
- source:['Matéria visual',{real:'Imagens reais',geometry:'Cena em 3D',mixed:'Filmagem e 3D',graphics:'Motion design',screen:'Captura fiel da aplicação'}],
- light:['Luz',{softbox:'Estúdio com luz suave',strip:'Luz lateral em movimento',natural:'Luz natural',practical:'Luzes do cenário',contrast:'Contraste forte'}],
- camera:['Câmara',{macro:'Macro e revelação',orbit:'Órbita com paralaxe',hand:'À mão',follow:'Acompanhar o gesto',locked:'Enquadramento fixo'}],
- rhythm:['Ritmo',{speech:'Guiado pela fala',beat:'Guiado pela música',action:'Guiado pela ação',quiet:'Pausas e planos longos'}],
- sound:['Som',{original:'Música original e efeitos',voice:'Narração em primeiro plano',live:'Som direto e ambiente',provided:'Faixa fornecida',silent:'Sem som'}],
- grade:['Cor',{original:'Manter a imagem',natural:'Natural',soft:'Suave',warm:'Quente',cool:'Fria',silver:'Prateada'}],
- motion:['Entrada dos títulos',{fixo:'Fixa',subir:'Subida',deslizar:'Deslize',dissolver:'Dissolução'}],
- captions:['Legendas',{on:'Ativas',off:'Desativadas'}],
- titleFont:['Fonte dos títulos',Object.fromEntries(fonts.map(v=>[v,v]))],
- captionFont:['Fonte das legendas',Object.fromEntries(fonts.map(v=>[v,v]))]
+ subject:['Subject',{object:'Physical product',screen:'App or website',human:'People & stories',stage:'Art & performance',concept:'Idea or visual world'}],
+ source:['Visual source',{real:'Real footage',geometry:'3D scene',mixed:'Footage & 3D',graphics:'Motion design',screen:'Authentic screen capture'}],
+ light:['Lighting',{softbox:'Soft studio light',strip:'Moving edge light',natural:'Natural daylight',practical:'Practical set lights',contrast:'High contrast'}],
+ camera:['Camera',{macro:'Macro & reveal',orbit:'Parallax orbit',hand:'Handheld',follow:'Follow gesture',locked:'Locked frame'}],
+ rhythm:['Rhythm',{speech:'Speech-led',beat:'Music-led',action:'Action-led',quiet:'Pauses & long takes'}],
+ sound:['Sound',{original:'Original music & SFX',voice:'Voiceover-led',live:'Live location sound',provided:'Supplied track',silent:'Silent'}],
+ grade:['Color grade',{original:'Keep original',natural:'Natural',soft:'Soft',warm:'Warm',cool:'Cool',silver:'Silver'}],
+ motion:['Title motion',{static:'Static',rise:'Rise',slide:'Slide',dissolve:'Dissolve'}],
+ captions:['Captions',{on:'On',off:'Off'}],
+ titleFont:['Title font',Object.fromEntries(fonts.map(v=>[v,v]))],
+ captionFont:['Caption font',Object.fromEntries(fonts.map(v=>[v,v]))]
 };
-export const colors={ink:'Texto',paper:'Fundo',accent:'Destaque'};
+export const colors={ink:'Text',paper:'Background',accent:'Accent'};
 const subjects={
- object:['Que detalhe distingue este produto e conseguimos vê-lo em uso?','Prove the silhouette, controls, surface finish and physical scale. Choose a macro interaction, show its consequence and reveal the whole object.'],
- screen:['Que tarefa real deve ficar concluída no ecrã?','Capture a working flow in a safe demo. Keep real content legible. Follow the gesture through the result and hold the evidence.'],
- human:['Qual é a fala ou o gesto da pessoa que não podemos perder?','Use authorized takes. Preserve intention and gesture continuity. Match eye lines, skin tones, room tone and word boundaries.'],
- stage:['Onde muda a energia da atuação?','Listen for a physical attack or breath. Relate moving light or particles to that moment. Retain the performer and natural space.'],
- concept:['O que deve mudar entre o primeiro e o último segundo?','Prove an actual transformation. Keep consistent geometry, direction of light, scale and time across close and wide views.']
+ object:['What detail distinguishes this product and can we show it in use?','Prove the silhouette, controls, surface finish and physical scale. Choose a macro interaction, show its consequence and reveal the whole object.'],
+ screen:['What real task should be completed on screen?','Capture a working flow in a safe demo. Keep real content legible. Follow the gesture through the result and hold the evidence.'],
+ human:['Which spoken line or gesture cannot be missed?','Use authorized takes. Preserve intention and gesture continuity. Match eye lines, skin tones, room tone and word boundaries.'],
+ stage:['Where does the energy of the performance shift?','Listen for a physical attack or breath. Relate moving light or particles to that moment. Retain the performer and natural space.'],
+ concept:['What should transform between the first and last second?','Prove an actual transformation. Keep consistent geometry, direction of light, scale and time across close and wide views.']
 };
 export function treatment(input={}){
- check(input&&typeof input==='object'&&!Array.isArray(input),'Direção inválida.');
+ check(input&&typeof input==='object'&&!Array.isArray(input),'Invalid direction.');
  const result={};
- for(const [k,v] of Object.entries(input)){
+ for(const [k,raw] of Object.entries(input)){
+  const v=k==='motion'?normalizeMotion(raw):raw;
   const valid=typeof v==='string'&&(Object.hasOwn(choices,k)?Object.hasOwn(choices[k][1],v):Object.hasOwn(colors,k)&&/^#[0-9a-fA-F]{6}$/.test(v));
-  check(valid,'Escolhe apenas opções de direção disponíveis.');result[k]=v;
+  check(valid,'Choose only supported direction options.');result[k]=v;
  }
  return result;
 }
@@ -45,15 +46,15 @@ export function creativePlan(request={}){
  if(seconds!==undefined)check(Number.isFinite(seconds)&&seconds>0&&seconds<=86400,'Duração inválida.');
  const d=treatment(direction),q=[];
  check(typeof subjectKnown==='boolean','Indica se a ação está definida.');
- if(!brief.trim()&&!subjectKnown)q.push('Quem vai ver o vídeo e o que queremos que perceba ou faça?');
+ if(!brief.trim()&&!subjectKnown)q.push('Who is the audience and what should they understand or do?');
  const subject=subjects[d.subject]||subjects.concept;
  if(!subjectKnown)q.push(subject[0]);
- if(!target.trim()||!seconds)q.push(!target.trim()&&!seconds?'Onde vai passar e quanto tempo temos?':!target.trim()?'Onde vai passar?':'Quanto tempo temos?');
- if(!d.source)q.push('Que elementos precisam de ser reais e onde posso inventar?');
- if(!d.sound)q.push('O que conduz o vídeo, a voz, a música, o som do espaço ou o silêncio?');
- if(!d.light&&!d.camera)q.push('Tens uma referência do ambiente, da luz ou do movimento que procuras?');
- if(d.sound==='silent'&&['speech','beat'].includes(d.rhythm))q.unshift('Queres usar a fala ou música só como guia de montagem e entregar em silêncio?');
- if(d.subject==='human'&&d.source==='geometry')q.unshift('Queres uma personagem inventada ou tens uma referência autorizada para representar a pessoa?');
+ if(!target.trim()||!seconds)q.push(!target.trim()&&!seconds?'Where will this be published and how long should it be?':!target.trim()?'Where will this be published?':'How long should it be?');
+ if(!d.source)q.push('Which elements must be real footage and where can we design or synthesize?');
+ if(!d.sound)q.push('What drives the cut: voice, music, location sound, or silence?');
+ if(!d.light&&!d.camera)q.push('Do you have a reference for the lighting, mood, or camera movement?');
+ if(d.sound==='silent'&&['speech','beat'].includes(d.rhythm))q.unshift('Should speech or music guide the edit rhythm while delivering a silent video?');
+ if(d.subject==='human'&&d.source==='geometry')q.unshift('Do you want an original character or do you have an authorized reference?');
  const geometry=['mixed','geometry'].includes(d.source);
  return {direction:d,questions:q.slice(0,3),rule:'Skip decisions the user has already made, including in the brief and references. Ask only consequential questions, in their language.',
   intent:subject[1],picture:geometry?'Use real geometry, camera and lights with WebGL, Blender or equivalent. Keep a model sheet, set material roughness and contact shadows. For a changing scene animate physical state over time.':d.source==='screen'||d.subject==='screen'?'Use authorized capture, then animate camera and callouts around the real result.':'Use supplied sources and the host’s available creation tools. Confirm which parts are observed, reconstructed or conceptual.',
@@ -67,23 +68,23 @@ export function creativePlan(request={}){
 }
 export function directionPrompt(direction={},provider='native'){
  const d=treatment(direction);
- check(['native','higgsfield','other'].includes(provider),'Fornecedor desconhecido.');
+ check(['native','higgsfield','other'].includes(provider),'Unknown provider.');
  const values=Object.entries(d).map(([k,v])=>Object.hasOwn(choices,k)?choices[k][0]+' — '+choices[k][1][v]:colors[k]+' '+v);
  return [
-  'Trabalha como realizador e montador na minha língua. Confere o que o teu agente consegue fazer com os recursos disponíveis. Usa primeiro material autorizado, código, composição e ferramentas de imagem e som já disponíveis. Distingue o que consegues executar do que estás a propor.',
-  ...(values.length?['Direção escolhida · '+values.join(' · ')+'.']:[]),
-  'Lê as minhas indicações e referências. Se faltarem decisões, faz no máximo três perguntas juntas sobre a ação decisiva, o que tem de ser real, o destino ou o ritmo. Evita perguntar de novo o que já sabes. Propõe uma ideia filmável, com ação, câmara, luz e som sincronizados. Para 3D usa volume e perspetiva reais. Para apps mostra o fluxo real.',
-  ...(d.subject?['Se a resposta ainda não estiver clara, adapta esta pergunta ao meu caso e à minha língua. '+subjects[d.subject][0]]:[]),
-  ...(d.rhythm==='beat'&&d.sound!=='silent'?['Mede os ataques da faixa e confirma ao ouvido quais justificam um corte ou gesto. Mantém espaço entre os acentos.']:[]),
-  ...(['mixed','geometry'].includes(d.source)?['Cria uma cena com geometria, materiais e sombras de contacto. Mantém o objeto consistente ao mover a luz e a câmara. Indica qualquer reconstrução.']:[]),
-  ...(d.sound==='silent'?['Entrega sem áudio. Omite voz, música e transcrição do plano de montagem.']:d.sound==='original'?['Cria música original e efeitos com as ferramentas de som disponíveis. Escuta o resultado antes de sincronizar os cortes.']:[]),
-  'Antes de produzir tudo, mostra o momento mais difícil numa prova curta, se autorizado. Se eu rejeitar a prova, pergunta qual o momento e o que falhou. Preserva o que funcionou e testa uma mudança de cada vez. Pede-me uma avaliação concreta. Se só puderes devolver texto, dá o plano e identifica o que falta. Mantém separados o corte, storyboard e revisão final. No fim oferece guardar a direção por projeto ou marca.',
-  provider==='native'?'Sem serviços externos adicionais, compras ou envios.':'Quero avaliar '+(provider==='higgsfield'?'o Higgsfield':'um fornecedor à minha escolha')+'. Mostra o modelo real e o que será partilhado. Pede autorização antes de enviar dados para estimativas. Confirma a conta e o custo total antes de pedir autorização para uma geração. Esta preferência não autoriza nenhum envio ou despesa.'
+  'Work as a director and editor. Check your available tools first. Prefer authorized media, code, compositing, and built-in audio/image tools. Clearly separate what you executed from what you are proposing.',
+  ...(values.length?['Selected direction · '+values.join(' · ')+'.']:[]),
+  'Read my brief and references. Ask at most three consequential questions together if key decisions are missing. Avoid repeating answered choices. Propose a filmable shot plan with synchronized action, camera, light, and sound.',
+  ...(d.subject?['If still unclear, adapt this question to my case: '+subjects[d.subject][0]]:[]),
+  ...(d.rhythm==='beat'&&d.sound!=='silent'?['Measure audio transients and confirm by ear which beats justify a cut or motion accent.']:[]),
+  ...(['mixed','geometry'].includes(d.source)?['Build a 3D scene with real geometry, materials, and contact shadows. Keep object scale consistent across camera moves.']:[]),
+  ...(d.sound==='silent'?['Deliver silent. Omit voice, music, and transcription from the edit plan.']:d.sound==='original'?['Create original music and SFX with available audio tools and listen before locking cuts.']:[]),
+  'Prove the hardest moment in a short test before expanding when helpful. Keep cut, storyboard, and final review clear. Offer to save approved direction as a project or brand template.',
+  provider==='native'?'No external paid services, purchases, or uploads.':'I want to evaluate '+(provider==='higgsfield'?'Higgsfield':'another external provider')+'. Show the exact model and data to be shared. Ask permission before sending data for estimates and confirm account and total cost before any generation. This preference does not authorize any upload or spend.'
  ].join('\n\n');
 }
 export function startPrompt({direction,provider,brief='',target=''}={}){
- check(typeof brief==='string'&&brief.length<=5000&&typeof target==='string'&&target.length<=100,'Pedido inválido.');
- return ['Quero criar um vídeo no Lume a partir de uma ideia.',brief.trim(),target?'Destino · '+target:'',directionPrompt(direction,provider),'Ainda não te dei imagens nem ficheiros. Não inventes IDs. Quando houver materiais reais posso enviar a seleção do Lume.'].filter(Boolean).join('\n\n');
+ check(typeof brief==='string'&&brief.length<=5000&&typeof target==='string'&&target.length<=100,'Invalid request.');
+ return ['I want to create a video in Lume from an idea.',brief.trim(),target?'Target · '+target:'',directionPrompt(direction,provider),'No media files have been attached yet. Do not invent media IDs. Once real assets are added, I will share the Lume collection selection.'].filter(Boolean).join('\n\n');
 }
 function area(root){
  const collection=fs.existsSync(scoped(root,'lume-inbox.json'));

@@ -43,12 +43,12 @@ export function checkCopy(plan){
    for(const [name,v] of Object.entries(l.targets||{}))inspect(location+'.'+name,v?.text);
   }
  }
- return {pass:!findings.some(f=>f.severity==='revise'),checked:seen.size,findings,scope:'Texto de edição. A revisão humana continua necessária para confirmar voz, contexto e factos.'};
+ return {pass:!findings.some(f=>f.severity==='revise'),checked:seen.size,findings,scope:'Editorial copy check. Human review is still required for voice, context, and facts.'};
 }
 export function boardCopy(beats,profile){
  return checkCopy({profile,scenes:beats.map(({id,title,label})=>({id,title,label}))});
 }
 export function requireCopy(result){
  const issue=result.findings.find(f=>f.severity==='revise');
- if(issue)throw Error('Revê '+issue.where+' · «'+issue.excerpt+'». '+issue.advice);
+ if(issue)throw Error('Review '+issue.where+' · "'+issue.excerpt+'". '+issue.advice);
 }

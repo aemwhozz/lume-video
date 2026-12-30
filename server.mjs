@@ -8,7 +8,7 @@ import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {audiences} from './audiences.mjs';
 import {boardCopy} from './copy.mjs';
-import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,nameOK,refresh} from './core.mjs';
+import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,nameOK,refreshAsync} from './core.mjs';
 import {publish} from './render.mjs';
 import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
@@ -34,9 +34,21 @@ export function stream(req,res,f){
  const file=fs.createReadStream(f,{start,end});file.on('error',()=>res.destroy());res.on('close',()=>file.destroy());file.pipe(res);
 }
 export function serve(project,opt={}){
- const folders=new Set();
+ const folders=new Set(),clients=new Set();
  const prefix='/'+randomBytes(24).toString('hex')+'/';
- let origin,busy=false;
+ let origin,busy=false,watcher=null,watchTimer=null;
+ const notify=()=>{
+  if(!clients.size)return;
+  try{
+   const rev=read(path.join(project.root,'edit','cuts.json')).revision;
+   const msg='event: revision\ndata: '+JSON.stringify({revision:rev})+'\n\n';
+   for(const res of clients)try{res.write(msg)}catch{clients.delete(res)}
+  }catch{}
+ };
+ try{
+  watcher=fs.watch(path.join(project.root,'edit'),()=>{clearTimeout(watchTimer);watchTimer=setTimeout(notify,120)});
+  watcher.unref?.();
+ }catch{}
  const server=http.createServer(async(req,res)=>{
   localHeaders(res);
   res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
@@ -44,17 +56,24 @@ export function serve(project,opt={}){
   try{
    if(!requestAllowed(req,origin,prefix))return json({error:'Endereço inválido'},404);
    const route=req.url.slice(prefix.length).split('?')[0];
+   if(req.method==='GET'&&route==='events'){
+    res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','Connection':'keep-alive'});
+    clients.add(res);
+    req.on('close',()=>clients.delete(res));
+    try{const rev=read(path.join(project.root,'edit','cuts.json')).revision;res.write('event: revision\ndata: '+JSON.stringify({revision:rev})+'\n\n')}catch{}
+    return;
+   }
    let p=open(project.root);
    if(req.method==='POST'){
     check(!busy,'A renderizar. Aguarda.');
     check(req.headers.origin===origin&&req.headers['content-type']==='application/json','Origem inválida');
     let data='';req.setEncoding('utf8');for await(const chunk of req){data+=chunk;check(data.length<3000000,'Pedido demasiado grande')}
     const body=JSON.parse(data);
-    p=open(project.root);check(body.revision===p.edit.revision,'O projeto mudou. Recarrega a página.');
+    check(body.revision===p.edit.revision,'O projeto mudou. Recarrega a página.');
     if(route==='save'){
      const {revision,clips,notes,designs,style,corrections,mix}=body;
      p=update(p,{revision,clips,notes,designs,style,corrections,mix});
-    }else if(route==='approve')p=approve(p,body.stage,body.revision);
+    }else if(route==='approve')p=approve(p,body.stage,body.revision,{strictCopy:body.strictCopy===true});
     else if(route==='export')return json(publish(p));
     else if(route==='timeline'){
      check(['resolve','premiere','finalcut','otio','all'].includes(body.format)&&[0,.5,1,2].includes(body.handles),'Formato ou margem inválida.');
@@ -133,9 +152,10 @@ export function serve(project,opt={}){
    if(route==='reference'&&p.cfg.reference)return stream(req,res,p.f('edit','reference.jpg'));
    if(['font','logo'].includes(route)&&p.edit.brand?.[route])return stream(req,res,p.f('references',p.edit.brand[route]));
    if(route==='state'){
-    refresh(p);
-    const type=typography(p.edit.style,[...p.words.map(w=>w.text),...board(p).flatMap(b=>[b.title,b.label,b.line])],p.language);
-    return json({cfg:p.cfg,typography:type,stack:stack(type),audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(board(p),p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:board(p).map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
+    await refreshAsync(p);
+    const currentBoard=board(p);
+    const type=typography(p.edit.style,[...p.words.map(w=>w.text),...currentBoard.flatMap(b=>[b.title,b.label,b.line])],p.language);
+    return json({cfg:p.cfg,typography:type,stack:stack(type),audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(currentBoard,p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:currentBoard.map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
      profiles:profiles(),plan:design(p),base:hash(design(p)),assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpg|webp|jpeg|png|mp4|mov|mkv|webm|m4v)$/i.test(n))});
    }
    if(/^social-[0-9a-f]{20}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));
@@ -144,6 +164,7 @@ export function serve(project,opt={}){
   }catch(err){if(!res.headersSent)json({error:publicError(err)},409);else res.destroy()}
  });
  server.isBusy=()=>busy;
+ server.on('close',()=>{watcher?.close();clearTimeout(watchTimer);for(const c of clients)try{c.end()}catch{}clients.clear()});
  server.listen(Number(opt.port||0),'127.0.0.1',()=>{
   origin='http://127.0.0.1:'+server.address().port;
   server.localURL=origin+prefix;if(!opt.quiet)console.log(origin+prefix);

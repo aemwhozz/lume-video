@@ -69,12 +69,12 @@ export function localHeaders(res){
 }
 export function publicError(err){
  const msg=String(err?.message||'');
- if(err?.code==='ENOSPC')return 'Espaço insuficiente. Verifica o disco local.';
- if(err?.code==='ENOENT')return 'Ficheiro indisponível. Volta a abrir o projeto.';
- if(err?.code||err instanceof SyntaxError||err instanceof TypeError||msg.length>400||
-  /[\r\n]|(?:[a-z]:[\\/]|\\\\|\/(?:home|Users|tmp|var|private|opt)\/)|https?:\/\/|(?:authorization|bearer|password|api[_-]?key|token)\b/i.test(msg))
-  return 'Não foi possível concluir a operação. Verifica o projeto no Lume local.';
- return msg||'Operação indisponível.';
+ if(err?.code==='ENOSPC')return 'Insufficient local disk space.';
+ if(err?.code==='ENOENT')return 'File unavailable. Reopen the project.';
+ const sensitive=/(?:[a-z]:[\\/]|\\\\|\/(?:home|Users|tmp|var|private|opt)\/)|https?:\/\/|(?:authorization|bearer|password|api[_-]?key|token)\b/i;
+ if(err?.code||err instanceof SyntaxError||err instanceof TypeError||msg.length>400||/[\r\n]/.test(msg)||sensitive.test(msg))
+  return 'Could not complete the operation. Check the project in local Lume.';
+ return msg||'Operation unavailable.';
 }
 export const mediaFormats='mov,matroska,avi,mpegts,mpeg,mp3,aac,flac,ogg,wav,aiff,image2,jpeg_pipe,png_pipe,webp_pipe,tiff_pipe,bmp_pipe';
 export const inputPolicy=['-protocol_whitelist','file','-format_whitelist',mediaFormats];

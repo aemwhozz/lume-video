@@ -39,13 +39,13 @@ options.model={type:'string'};options.version={type:'boolean'};
 for(const k of ['end','from-frame','to-frame','width','output','cli','scope','provider','agent','format','handles','target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url'])options[k]={type:'string'};
 for(const k of ['subject-known','dry-run','include-words','json','write','capture','preview','render','share-text','share-media','allow-web','allow-writes','scan','speech','gemini'])options[k]={type:'boolean'};
 const payload=file=>file==='-'?JSON.parse(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,'')):read(file);
-for(const k of ['notes','graphics','open','list-support','silent','consent','paid','help','master'])options[k]={type:'boolean'};
+for(const k of ['notes','graphics','open','list-support','silent','consent','paid','help','master','fast','verify','strict-copy'])options[k]={type:'boolean'};
 async function main(){
  const {positionals:[cmd,root,a,b],values:opt}=parseArgs({options,allowPositionals:true});
  const rev=Number(opt.revision);
- if(opt['dry-run'])check(['edit','plan','apply','social','showcase','assemble','timeline'].includes(cmd),'Este comando não admite --dry-run. Nenhuma alteração aplicada.');
- if(opt.write)check(['mcp','connect'].includes(cmd),'--write só é válido em mcp e connect.');
- if(opt['share-text']||opt['share-media'])check(root&&['connect','mcp'].includes(cmd),'A partilha exige uma ligação MCP a um projeto ou coleção.');
+ if(opt['dry-run'])check(['edit','plan','apply','social','showcase','assemble','timeline'].includes(cmd),'This command does not support --dry-run. No changes applied.');
+ if(opt.write)check(['mcp','connect'].includes(cmd),'--write is only valid with mcp and connect.');
+ if(opt['share-text']||opt['share-media'])check(root&&['connect','mcp'].includes(cmd),'Sharing flags require an MCP connection to a project or collection.');
  if(cmd==='privacy')return privacyInfo();
  if(cmd==='capabilities')return contract;
  if(cmd==='profiles')return root?audience(root):audiences;
@@ -79,7 +79,7 @@ async function main(){
  const release=read(path.join(app,'release.json'));
  const marker=path.join(home,'.lume-install');
  if(cmd==='version'||opt.version)return {version:release.version,build:release.build,app,source:fs.existsSync(marker)?read(marker).source:app};
- if(!cmd||cmd==='help'||opt.help)return fs.readFileSync(path.join(app,'GUIA.md'),'utf8');
+ if(!cmd||cmd==='help'||opt.help)return fs.readFileSync(path.join(app,'GUIDE.md'),'utf8');
  const feedback=path.join(home,'ideas');
  if(cmd==='ideas')return fs.existsSync(feedback)?fs.readdirSync(feedback).filter(f=>/^[a-f0-9-]{36}\.json$/.test(f)).map(f=>read(path.join(feedback,f))).sort((a,b)=>a.date.localeCompare(b.date)):[];
  if(cmd==='idea'){
@@ -166,9 +166,9 @@ async function main(){
   case 'frame':return frame(p,opt);
   case 'hooks':return hooks(p);
   case 'serve':return serve(p,opt);
-  case 'rough':return render(p,'rough');
-  case 'approve':next=approve(p,a,rev);break;
-  case 'render':return checkedRender(p,opt.engine,!!opt.master);
+  case 'rough':return await render(p,'rough',false,null,{verify:!!opt.verify});
+  case 'approve':next=approve(p,a,rev,{strictCopy:!!opt['strict-copy']});break;
+  case 'render':return await checkedRender(p,opt.engine,!!opt.master,{fast:!!opt.fast,verify:!!opt.verify});
   case 'export':return publish(p);
   case 'edit':{
    const data=payload(a); if(opt['dry-run'])return {...summary({...p,edit:prepare(p,data)}),dryRun:true};
@@ -191,7 +191,7 @@ async function main(){
    write(dest,validStyle(p.edit.style));return {style:dest};
   }
   case 'use-style':next=update(p,{revision:rev,style:read(styleFile(a))});break;
-  default:throw Error('Comando desconhecido. Consulta lume help');
+  default:throw Error('Unknown command. Run lume help');
  }
  return summary(next);
 }

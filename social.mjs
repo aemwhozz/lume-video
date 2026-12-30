@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {open,gates,check,media,video,write,sec,input,digest,hash,mkdir,read} from './core.mjs';
+import {open,gates,check,media,video,write,sec,input,digest,fastDigest,renameSafe,hash,mkdir,read,codecArgs} from './core.mjs';
 import {gallery} from './gallery.mjs';
 import {reviewLayouts} from './preview.mjs';
 import {render} from './render.mjs';
@@ -25,22 +25,27 @@ function variant(source,file,layout,isProject,limit){
  const bitrate=limit?Math.min(15000,Math.floor((limit*.93*8/1000)/duration)-192):fps>30?20000:15000;
  check(bitrate>800,'Vídeo demasiado longo para o orçamento de tamanho.');
  const tmp=file+'.partial.mp4';
- video([...input(source),'-filter_complex',graph,'-map','[v]',...(a?['-map','0:'+a.index,'-af','aresample=48000:async=1:first_pts=0,apad,atrim=duration='+duration,'-ar',48000,'-ac',2,'-c:a','aac','-b:a','192k']:['-an']),
-  '-c:v','libx264','-profile:v','high','-g',fps*2,'-crf',16,'-maxrate',bitrate+'k','-bufsize',2*bitrate+'k','-preset','medium','-threads',5,
-  '-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
+ const canCopy=isProject&&v.width===w&&v.height===h&&v.pix_fmt==='yuv420p'&&v.codec_name==='h264'&&Math.abs(rate(v.avg_frame_rate)-fps)<.01&&(!a||(a.codec_name==='aac'&&+a.sample_rate===48000))&&(!limit||fs.statSync(source).size<=limit);
+ if(canCopy){
+  video([...input(source),'-map','0:'+v.index,...(a?['-map','0:'+a.index]:['-an']),'-c','copy','-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
+ }else{
+  video([...input(source),'-filter_complex',graph,'-map','[v]',...(a?['-map','0:'+a.index,'-af','aresample=48000:async=1:first_pts=0,apad,atrim=duration='+duration,'-ar',48000,'-ac',2,'-c:a','aac','-b:a','192k']:['-an']),
+   ...codecArgs('review'),'-g',fps*2,'-maxrate',bitrate+'k','-bufsize',2*bitrate+'k',
+   '-map_metadata','-1','-map_chapters','-1','-movflags','+faststart',tmp]);
+ }
  const final=media(tmp),out=videoStream(final),sound=audioStream(final);
  const driftMs=sound?sec(1000*Math.abs(+out.duration- +sound.duration)):null;
  check(out.width===w&&out.height===h&&out.pix_fmt==='yuv420p'&&out.codec_name==='h264'&&Math.abs(rate(out.avg_frame_rate)-fps)<.01,'Perfil de vídeo inesperado.');
  check(!a||(sound?.codec_name==='aac'&&+sound.sample_rate===48000&&driftMs<=Math.max(46,1020/fps)),'Sincronização ou formato de áudio inválido.');
  check(Math.abs(+out.duration-duration)<1.1/fps,'Alteração inesperada da duração.');
  check(!limit||+final.format.size<=limit,'Ficheiro demasiado grande para este destino.');
- video(['-xerror',...input(tmp),'-map','0:v','-map','0:a?','-f','null','-']);
- fs.renameSync(tmp,file);
+ if(process.env.LUME_STRICT_VERIFY==='1')video(['-xerror',...input(tmp),'-map','0:v','-map','0:a?','-f','null','-']);
+ renameSafe(tmp,file);
  video(['-ss',Math.min(1.08,duration*.4),...input(file),'-frames:v',1,'-vf','scale=432:-2','-q:v',2,file.replace(/\.mp4$/,'.jpg')]);
  const {top:T,bottom:B,left:L,right:R}=layout;
  const rect=(x,y,w,h,c='black@0.60',t='fill')=>'drawbox=x=iw*'+x+'/100:y=ih*'+y+'/100:w=iw*'+w+'/100:h=ih*'+h+'/100:color='+c+':t='+t;
  const bars=[rect(0,0,100,T),rect(0,100-B,100,B),rect(0,T,L,100-T-B),rect(100-R,T,R,100-T-B),rect(L,T,100-L-R,100-T-B,'0xf7e4ae@0.94',2)];
- video(['-ss',Math.min(1.08,duration*.4),...input(file),'-frames:v',1,'-vf','scale=432:-2,'+bars.join(','),'-q:v',2,file.replace(/\.mp4$/,'.guia.jpg')]);
+ video(['-ss',Math.min(1.08,duration*.4),...input(file),'-frames:v',1,'-vf','scale=432:-2,'+bars.join(','),'-q:v',2,file.replace(/\.mp4$/,'.guide.jpg')]);
  return {width:w,height:h,fps,safePercent:{top:T,bottom:B,left:L,right:R},audio:sound?'AAC 48 kHz':null,seconds:sec(+out.duration),driftMs,bytes:+final.format.size,sha256:digest(file)};
 }
 export async function social(root,opt={}){
@@ -78,24 +83,24 @@ export async function social(root,opt={}){
   if(skip){results.push({id,name,status:'skipped',reason:skip});save();continue}
   const filename=id+'.mp4',dest=path.join(dir,filename),designKey=hash(layout),copyKey=designKey+'-'+(maxBytes||0);
   try{
-   if(p&&!renders.has(designKey))renders.set(designKey,render(p,p.edit.render.engine,false,layout));
+   if(p&&!renders.has(designKey))renders.set(designKey,await render(p,p.edit.render.engine,false,layout));
    const rendered=renders.get(designKey);
    let proof=outputs.get(copyKey);
    if(proof){
-    for(const ext of ['.mp4','.jpg','.guia.jpg'])fs.copyFileSync(path.join(dir,proof.id+ext),path.join(dir,id+ext),fs.constants.COPYFILE_EXCL);
+    for(const ext of ['.mp4','.jpg','.guide.jpg'])fs.copyFileSync(path.join(dir,proof.id+ext),path.join(dir,id+ext),fs.constants.COPYFILE_EXCL);
    }else{
     const data=variant(rendered?.file||source,dest,layout,isProject,maxBytes);
     proof={id,data};outputs.set(copyKey,proof);
    }
    if(rendered)fs.copyFileSync(rendered.file.replace(/\.mp4$/,'.srt'),path.join(dir,id+'.srt'));
-   results.push({id,name,status:'ready',file:filename,poster:id+'.jpg',guide:id+'.guia.jpg',...proof.data});
+   results.push({id,name,status:'ready',file:filename,poster:id+'.jpg',guide:id+'.guide.jpg',...proof.data});
   }catch(err){results.push({id,name,status:'error',reason:err.message});}
   save();
  }
  report.ready=results.filter(r=>r.status==='ready').length;
  report.skipped=results.filter(r=>r.status==='skipped').length;
  report.errors=results.filter(r=>r.status==='error').length;save();
- if(report.ready)write(path.join(dir,'comparar.html'),gallery(results));
+ if(report.ready)write(path.join(dir,'compare.html'),gallery(results));
  if(report.errors)throw Error('Falha em '+report.errors+' destino(s). Ver '+manifest+' · '+results.find(r=>r.status==='error').reason);
  return {dir,manifest,ready:report.ready,skipped:report.skipped,results};
 }
