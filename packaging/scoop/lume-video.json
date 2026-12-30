@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.0.0/lume-video.zip",
-      "hash": "c0ccce680e6fe82a0cee77292c0f0fd3fd2b90c8b87031b36532af3c0fbb30a9"
+      "hash": "17682e3a44c135e05bf1d206c0793d9ea7d0d6d9eff09a7e050a6b9b10782083"
     }
   },
   "extract_dir": "lume-video",

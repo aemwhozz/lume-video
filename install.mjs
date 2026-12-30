@@ -107,7 +107,7 @@ function install(){
  safeCopy(path.join(src,'lume-scene.jsx'),path.join(rt,'lume-scene.jsx'));
  for(const name of shipped.files){
   const from=scoped(src,name),to=scoped(target,name);
-  if(['ui','tests','typefaces','agent-kit','models'].includes(name))installDir(from,to);
+  if(fs.statSync(from).isDirectory())installDir(from,to);
   else safeCopy(from,to);
  }
  function register(dest){

@@ -62,6 +62,7 @@ test('free distribution assets (installers, Dockerfile, Homebrew, Scoop) exist a
 
   const installer = fs.readFileSync(path.join(app, 'install.mjs'), 'utf8');
   assert.ok(installer.indexOf("hasBin('python3.12')") < installer.indexOf('hasBin(uvBin)'), 'local Python 3.12 should be checked before uv fallback');
+  assert.match(installer, /fs\.statSync\(from\)\.isDirectory\(\)/, 'install.mjs must detect directories in release.json dynamically');
 });
 
 test('silent multi-beat video render stays frame-accurate with zero A/V drift', {skip: !fs.existsSync(ff)}, async t => {
