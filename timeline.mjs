@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {app,py,open,asset,audioAsset,hash,digest,renameSafe,check,read,write,run,input,video,media,board,gates,sec} from './core.mjs';
+import {app,py,open,outputTimes,asset,audioAsset,hash,digest,renameSafe,check,read,write,run,input,video,media,board,gates,sec} from './core.mjs';
 import {primaryLayout,layoutGraph} from './layouts.mjs';
 import {isHDR,atempoChain} from './finish.mjs';
 import {phrases,overlay} from './motion.mjs';
+import {overlayBox} from './render.mjs';
 import {itemInfo,original} from './inbox.mjs';
 import {validateTimeline,otio,fcpxml,premiere} from './interchange.mjs';
 
@@ -55,14 +56,25 @@ function prepare(p,opt){
  check(Number.isFinite(padding)&&padding>=0&&padding<=2,'Escolhe uma margem entre 0 e 2 segundos.');
  check(opt.revision===undefined||String(opt.revision)===String(p.edit.revision),'Revisão desatualizada.');
  const layout=p.showcase?null:primaryLayout(p);
- const beats=p.showcase?p.beats:board(p).map(b=>({...b,...layout?.layout.shots[b.id]}));
- const frames=beats.reduce((n,b)=>n+b.frames,0);
+ const shots=p.showcase?p.beats:board(p).map(b=>({...b,...layout?.layout.shots[b.id]}));
+ // Shots start where the render puts them, so overlays, extra audio and music land on the same picture.
+ const times=p.showcase?null:outputTimes(shots,fps);
+ const beats=times?shots.map((b,i)=>({...b,frame:Math.round(times.starts[i]*fps)})):shots;
+ const frames=times?times.frames:shots.reduce((n,b)=>n+b.frames,0);
  const graphics=opt.graphics===true,engine=opt.engine||p.edit.render?.engine||'hyperframes';
  if(graphics){
   check(!p.showcase,'O showcase já inclui o grafismo nas cenas.');
   check(gates(p).board,'Aprova o corte e o storyboard antes de criar os grafismos.');
   check(!layout?.skip,layout?.skip);
   check(['hyperframes','remotion'].includes(engine),'Motor inválido.');
+ }
+ // A plain dissolve stays editable. Wipes, slides and joins that involve several
+ // layers have no portable equivalent, so they travel as a rendered clip above a hard cut.
+ const transitions=[];
+ if(times)for(const [i,b] of beats.entries()){
+  const length=times.overlaps[i];if(!length)continue;
+  const rendered=!['fade','dissolve'].includes(b.transition)||!!b.asset||!!beats[i-1].asset||graphics;
+  transitions.push({id:b.id,kind:b.transition,frame:b.frame,frames:length,before:Math.floor(length/2),rendered});
  }
  const warnings=[];
  if(p.showcase)warnings.push('Showcase renderizado. Cada cena inclui os gráficos. O som disponível é a mistura da revisão.');
@@ -72,15 +84,19 @@ function prepare(p,opt){
   if(p.edit.score||p.edit.mix)warnings.push('A mistura dinâmica e a normalização ficam para o editor de destino. Confirma os níveis.');
   warnings.push('A pista principal inclui a imagem por baixo do B-roll. A cor criativa e o zoom ficam descritos em timeline.json.');
  }
+ if(transitions.some(x=>x.rendered))warnings.push('Some transitions are rendered on their own track because they use a wipe, a slide, B-roll or graphics. Disable a clip there to reach the cut underneath and apply your own.');
+ if(transitions.some(x=>x.kind==='dissolve'&&!x.rendered))warnings.push('The grainy Lume dissolve becomes a standard cross dissolve.');
+ if(p.edit.overlays?.length)warnings.push('Overlays keep their position, size and opacity as transparent clips. Areas outside the Lume box are cropped.');
+ if(beats.some(b=>(b.audioLead||0)>0||(b.audioTrail||0)>0)||transitions.length)warnings.push('Overlapping dialogue alternates between two tracks, with its fades included in the WAV files.');
  if(padding)warnings.push('As margens podem conter imagem e som fora do corte.');
  const name='Lume '+(p.showcase?'showcase ':'v')+p.edit.revision;
  const markers=beats.filter(b=>b.title||b.label).map(b=>({frame:b.frame,text:[b.label,b.title].filter(Boolean).join(' · ')}));
  if(opt.notes)for(const n of p.edit.notes){
-  const b=beats.find(x=>x.id===n.beat)||beats.find(x=>n.source>=x.start&&n.source<x.end);
+  const b=beats.find(x=>x.id===n.beat&&n.source>=x.start&&n.source<x.end)||beats.find(x=>n.source>=x.start&&n.source<x.end);
   if(b)markers.push({frame:b.frame+Math.min(b.frames-1,Math.max(0,Math.round(((n.source-b.start)/(b.speed||1))*fps))),text:n.text});
  }
  markers.sort((a,b)=>a.frame-b.frame);
- const stats={name,revision:p.edit.revision,format,width,height,fps,frames,seconds:sec(frames/fps),shots:beats.length,graphics,handleFrames:Math.round(padding*fps),markers,warnings};
+ const stats={name,revision:p.edit.revision,format,width,height,fps,frames,seconds:sec(frames/fps),shots:beats.length,graphics,handleFrames:Math.round(padding*fps),markers,transitions,warnings};
  return {stats,beats,engine,layout};
 }
 
@@ -121,7 +137,7 @@ function sources(p,warnings){
   }catch{return fallback(b)}
  };
 }
-function picture(src,b,ctx,dest,fit){
+function picture(src,b,ctx,dest,fit,alpha=false){
  const {fps,width:w,height:h,handleFrames}=ctx;
  const speed=b.speed||1;
  const photo=still(src.file);
@@ -133,16 +149,16 @@ function picture(src,b,ctx,dest,fit){
  const outInPoint=speed!==1?0:margin.inPoint;
  const args=photo?['-loop','1','-framerate',fps]:['-ss',margin.seek];
  const speedV=speed!==1&&!photo?'setpts=(PTS-STARTPTS)/'+speed+',':'';
- const filter=speedV+'fps='+fps+','+fit+',setsar=1,tpad=stop_mode=clone:stop_duration='+Math.ceil(outLength/fps+1)+',format=yuv422p10le';
- video([...args,...input(src.file),'-map','0:v:0','-vf',filter,'-an','-frames:v',outLength,'-c:v','prores_ks','-profile:v','3','-threads',4,'-map_metadata','-1','-video_track_timescale',60000,dest]);
+ const filter=speedV+'fps='+fps+','+fit+',setsar=1,tpad=stop_mode=clone:stop_duration='+Math.ceil(outLength/fps+1)+',format='+(alpha?'yuva444p10le':'yuv422p10le');
+ video([...args,...input(src.file),'-map','0:v:0','-vf',filter,'-an','-frames:v',outLength,'-c:v','prores_ks','-profile:v',alpha?'4444':'3','-threads',4,'-map_metadata','-1','-video_track_timescale',60000,dest]);
  const v=media(dest).streams[0];
  check(v.codec_name==='prores'&&+v.nb_frames===outLength&&v.width===w&&v.height===h,'Unexpected video frame count in '+b.id);
  return {seek:margin.seek,inPoint:outInPoint,length:outLength};
 }
-function soundFile(src,b,ctx,dest,db=0){
+function soundFile(src,b,ctx,dest,db=0,fades=null){
  const {fps,handleFrames}=ctx;
  const speed=b.speed||1;
- const pad=speed!==1?0:handleFrames;
+ const pad=speed!==1||fades?0:handleFrames;
  const srcFramesNeeded=Math.max(1,Math.round(b.frames*speed));
  const margin=handles(src.at,srcFramesNeeded,src.duration,fps,pad);
  const outLength=speed!==1?b.frames:margin.length;
@@ -150,11 +166,30 @@ function soundFile(src,b,ctx,dest,db=0){
  const samples=Math.round(outLength*(48000/fps));
  check(src.at<src.duration,'Audio start is outside source duration.');
  const speedA=speed!==1?atempoChain(speed)+',':'';
- const fx='aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,'+speedA+'apad=whole_len='+samples+',atrim=end_sample='+samples+(db?',volume='+db+'dB':'');
+ const fx='aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,'+speedA+'apad=whole_len='+samples+',atrim=end_sample='+samples+(db?',volume='+db+'dB':'')+
+  (fades?.in?',afade=t=in:d='+fades.in.toFixed(6):'')+(fades?.out?',afade=t=out:st='+(outLength/fps-fades.out).toFixed(6)+':d='+fades.out.toFixed(6):'');
  video(['-ss',margin.seek,...input(src.file),'-map','0:a:0','-af',fx,'-ar','48000','-ac','2','-map_metadata','-1','-c:a','pcm_s24le',dest]);
  const stream=media(dest).streams[0];
  check(+stream.duration_ts===samples&&stream.codec_name==='pcm_s24le','Unexpected audio sample count in '+b.id);
  return {seek:margin.seek,inPoint:outInPoint,length:outLength};
+}
+// Join the last frames of one shot with the first frames of the next, using every layer of both.
+function joint(kind,length,from,to,ctx,dest){
+ const {fps,width:w,height:h}=ctx,args=[],filters=[];let n=0;
+ const side=(clips,label,start)=>{
+  const marks=clips.map(c=>{
+   // The intermediates are intra-only. Aim a quarter frame early so rounding never skips one.
+   args.push('-ss',Math.max(0,(c.first+start-.25)/fps),...input(c.path));
+   filters.push('['+n+':v]fps='+fps+',setpts=PTS-STARTPTS[s'+n+']');return '[s'+n++ +']';
+  });
+  filters.push((marks.length>1?marks.join('')+'overlay=format=yuv422p10,':marks[0])+'format=yuv422p10le,trim=end_frame='+length+',tpad=stop_mode=clone:stop=2,settb=1/60000['+label+']');
+ };
+ side(from.layers,'a',from.frames-length);side(to.layers,'b',0);
+ filters.push('[a][b]xfade=transition='+kind+':duration='+(length/fps).toFixed(6)+':offset=0,fps='+fps+',format=yuv422p10le[v]');
+ video([...args,'-filter_complex',filters.join(';'),'-map','[v]','-an','-frames:v',length,'-c:v','prores_ks','-profile:v','3','-threads',4,'-map_metadata','-1','-video_track_timescale',60000,dest]);
+ const v=media(dest).streams[0];
+ check(+v.nb_frames===length&&v.width===w&&v.height===h,'Unexpected transition length in '+path.basename(dest));
+ return {inPoint:0,length};
 }
 function build(p,prepared,tmp){
  const {stats:t,beats,engine,layout}=prepared,{width:w,height:h,fps}=t;
@@ -162,7 +197,8 @@ function build(p,prepared,tmp){
   {lane:0,name:'V1 · Picture',kind:'Video',clips:[]},
   {lane:1,name:'V2 · B-roll',kind:'Video',clips:[]},
   {lane:2,name:'V3 · Graphics',kind:'Video',clips:[]},
-  {lane:3,name:'V4 · Overlays',kind:'Video',clips:[]},
+  {lane:3,name:'V3 · Transitions',kind:'Video',clips:[]},
+  {lane:4,name:'V4 · Overlays',kind:'Video',clips:[]},
   {lane:-1,name:p.showcase?'A1 · Mix':'A1 · Dialogue & Direct Sound',kind:'Audio',clips:[]},
   {lane:-2,name:'A2 · Music',kind:'Audio',clips:[]},
   {lane:-3,name:'A3 · SFX & Voiceover',kind:'Audio',clips:[]}
@@ -172,10 +208,13 @@ function build(p,prepared,tmp){
   if(!info.has(file))info.set(file,media(file));
   return info.get(file);
  }
- function add(lane,b,file,src,make){
-  const track=lanes[lane],dest=path.join(tmp,'media',file);
+ // `cut` is the part of the shot on screen. The file keeps the rest for the transitions.
+ function add(lane,b,file,src,make,cut={skip:0,frames:b.frames}){
+  const track=typeof lane==='number'?lanes[lane]:lane,dest=path.join(tmp,'media',file);
   const {inPoint,length}=make(dest);
-  track.clips.push({id:b.id,name:b.id+' · '+track.name.split(' · ')[1],file,at:b.frame,inPoint,frames:b.frames,length,sourceStart:src?.at,sourceId:src?.id,sha256:digest(dest)});
+  const sourceStart=src&&cut.skip&&!still(src.file)?src.at+cut.skip*(b.speed||1)/fps:src?.at;
+  track.clips.push({id:b.id,name:b.id+' · '+track.name.split(' · ')[1],file,at:b.frame+cut.skip,inPoint:inPoint+cut.skip,frames:cut.frames,length,sourceStart,sourceId:src?.id,sha256:digest(dest)});
+  return {path:dest,first:inPoint};
  }
  const fit=(src,b,insert)=>{
   const v=inspect(src.file).streams.find(x=>x.codec_type==='video');
@@ -185,27 +224,51 @@ function build(p,prepared,tmp){
   if(layout&&b.focal)return layoutGraph(w,h,b.focal);
   return 'scale='+w+':'+h+':force_original_aspect_ratio=decrease:force_divisible_by=2,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2:color=0x121212';
  };
+ const joins=new Map((t.transitions||[]).map(x=>[x.id,x]));
+ const cutAt=i=>i<beats.length?beats[i].frame+(joins.get(beats[i].id)?.before||0):t.frames;
+ const composed=[],voices=[lanes[5]];
  for(const [i,b] of beats.entries()){
+  const cut={skip:cutAt(i)-b.frame,frames:cutAt(i+1)-cutAt(i)},layers=[];
   const key=String(i+1).padStart(5,'0'),{image,audio}=source(b);
-  add(0,b,'v1-'+key+'.mov',image,dest=>picture(image,b,t,dest,fit(image,b,false)));
+  layers.push(add(0,b,'v1-'+key+'.mov',image,dest=>picture(image,b,t,dest,fit(image,b,false)),cut));
   if(b.asset){
    const file=asset(p.root,'B-roll',b.asset);
    check(fs.existsSync(file),'Falta '+b.asset+' em B-roll.');
    const src={file,at:still(file)?0:b.offset,duration:still(file)?null:+inspect(file).format.duration};
-   add(1,b,'v2-'+key+'.mov',src,dest=>picture(src,b,t,dest,fit(src,b,true)));
+   layers[0]=add(1,b,'v2-'+key+'.mov',src,dest=>picture(src,b,t,dest,fit(src,b,true)),cut);
   }
   if(t.graphics){
    const folder=path.join(tmp,'graphics-'+key);
    fs.mkdirSync(folder);
    const project=layout?{...p,cfg:{...p.cfg,layout:layout.layout}}:p;
-   if(overlay(project,b,folder,engine))add(2,b,'v3-'+key+'.mov',null,dest=>{
+   if(overlay(project,b,folder,engine))layers.push(add(2,b,'v3-'+key+'.mov',null,dest=>{
     const layer=path.join(folder,'overlay.mov'),v=media(layer).streams[0];
     check(v.width===w&&v.height===h&&+v.nb_frames===b.frames&&/yuva|gbrap|rgba|argb|bgra/.test(v.pix_fmt),'Verifica a transparência da camada '+b.id);
     fs.renameSync(layer,dest);return {inPoint:0,length:b.frames};
-   });
+   },cut));
    fs.rmSync(folder,{recursive:true,force:true});
   }
-  if(audio)add(4,b,'a1-'+key+'.wav',audio,dest=>soundFile(audio,b,t,dest));
+  composed.push({layers,frames:b.frames});
+  if(audio)voice(b,i,key,audio);
+ }
+ for(const [i,b] of beats.entries()){
+  const x=joins.get(b.id);
+  if(x?.rendered)add(3,{id:b.id,frame:x.frame,frames:x.frames},'vt-'+String(i+1).padStart(5,'0')+'.mov',null,dest=>joint(x.kind,x.frames,composed[i-1],composed[i],t,dest));
+ }
+ // J-cuts, L-cuts and crossfades overlap, so they take the first dialogue track that is free.
+ function voice(b,i,key,audio){
+  const speed=b.speed||1,before=(joins.get(b.id)?.frames||0)/fps,after=(joins.get(beats[i+1]?.id)?.frames||0)/fps;
+  const lead=Math.min(Math.round(Math.min(b.audioLead||0,b.start)/speed*fps),b.frame);
+  const room=Math.max(0,p.cfg.duration-b.end);
+  const trail=Math.min(Math.floor(Math.min(b.audioTrail||0,room)/speed*fps+1e-5),t.frames-b.frame-b.frames);
+  const clip={id:b.id,frame:b.frame-lead,frames:b.frames+lead+trail,speed};
+  // Sound outside the shot comes from the project master, which holds what plays around the cut.
+  const src=lead||trail?{file:p.raw,duration:p.cfg.duration,at:Math.max(0,b.start-lead*speed/fps)}:audio;
+  const long=clip.frames/fps/2;
+  const fades={in:Math.min(long,Math.max(before,lead?Math.min(.06,lead/fps/2):0)),out:Math.min(long,Math.max(after,trail?Math.min(.08,trail/fps/2):0))};
+  let track=voices.find(l=>{const last=l.clips.at(-1);return !last||last.at+last.frames<=clip.frame});
+  if(!track){track={name:'A1 · Dialogue & Direct Sound '+(voices.length+1),kind:'Audio',clips:[]};voices.push(track)}
+  add(track,clip,'a1-'+key+'.wav',src,dest=>soundFile(src,clip,t,dest,0,fades.in||fades.out?fades:null));
  }
  const allocLane=(kind,baseName,atFrame,baseIdx,step)=>{
   const same=lanes.filter(l=>l.kind===kind&&(step>0?l.lane>=lanes[baseIdx].lane:l.lane<=lanes[baseIdx].lane));
@@ -223,12 +286,22 @@ function build(p,prepared,tmp){
   const file=asset(p.root,'B-roll',o.asset);
   check(fs.existsSync(file),'Missing overlay media: '+o.asset);
   const atFrame=Math.max(0,Math.round(o.start*fps));
-  const rawOvFrames=Math.min(t.frames-atFrame,Math.round((o.end-o.start)*fps));
-  if(atFrame>=t.frames||rawOvFrames<1)continue;
   const src={file,at:still(file)?0:(o.offset||0),duration:still(file)?null:+inspect(file).format.duration};
+  // The render lets a short overlay end early. Do the same here.
+  const available=src.duration===null?Infinity:Math.floor((src.duration-src.at)*fps+1e-5);
+  const rawOvFrames=Math.min(t.frames-atFrame,Math.round((o.end-o.start)*fps),available);
+  if(atFrame>=t.frames||rawOvFrames<1)continue;
   const clip={id:o.id,frame:atFrame,frames:rawOvFrames};
-  const laneIdx=allocLane('Video','V4 · Overlays',atFrame,3,1);
-  add(laneIdx,clip,'v4-'+String(i+1).padStart(4,'0')+'.mov',src,dest=>picture(src,clip,t,dest,fit(src,clip,true)));
+  const box=overlayBox(o,w,h),seen=[Math.min(box.ow,w-box.x),Math.min(box.oh,h-box.y)];
+  if(seen.some(n=>n<1))continue;
+  const crop=fit(src,clip,true),pixels=inspect(file).streams.find(x=>x.codec_type==='video').pix_fmt;
+  const opacity=o.opacity??1,full=!box.x&&!box.y&&box.ow>=w&&box.oh>=h;
+  const alpha=!full||opacity<.999||/yuva|gbrap|rgba|bgra|argb|abgr|ya8|ya16|pal8/.test(pixels);
+  // Same geometry as the render, on a transparent canvas that any editor can place as is.
+  const placed='scale='+box.ow+':'+box.oh+':force_original_aspect_ratio=increase,crop='+box.ow+':'+box.oh+',format=rgba'+
+   (opacity<.999?',colorchannelmixer=aa='+opacity.toFixed(3):'')+',crop='+seen.join(':')+':0:0,pad='+w+':'+h+':'+box.x+':'+box.y+':color=black@0';
+  const laneIdx=allocLane('Video','V4 · Overlays',atFrame,4,1);
+  add(laneIdx,clip,'v4-'+String(i+1).padStart(4,'0')+'.mov',src,dest=>picture(src,clip,t,dest,alpha?placed:crop,alpha));
  }
  const score=p.edit.score;
  if(score){
@@ -236,7 +309,7 @@ function build(p,prepared,tmp){
   check(digest(file)===score.sha,'Music track file changed.');
   const src={file,at:score.offset,duration:+inspect(file).format.duration};
   const bed={id:'music',frame:0,frames:t.frames};
-  add(5,bed,'a2-music.wav',src,dest=>soundFile(src,bed,t,dest,score.gain));
+  add(6,bed,'a2-music.wav',src,dest=>soundFile(src,bed,t,dest,score.gain));
   t.musicGainDb=score.gain;
  }
  const sortedAudio=[...(p.edit.audioTracks||[])].sort((a,b)=>a.at-b.at);
@@ -251,12 +324,14 @@ function build(p,prepared,tmp){
   if(atFrame>=t.frames||rawAFrames<1)continue;
   const src={file,at:start,duration:dur};
   const clip={id:a.id,frame:atFrame,frames:rawAFrames};
-  const laneIdx=allocLane('Audio','A3 · SFX & Voiceover',atFrame,6,-1);
+  const laneIdx=allocLane('Audio','A3 · SFX & Voiceover',atFrame,7,-1);
   add(laneIdx,clip,'a3-'+String(i+1).padStart(4,'0')+'.wav',src,dest=>soundFile(src,clip,t,dest,a.gainDb||0));
  }
+ voices.slice(1).forEach((l,i)=>{l.lane=Math.min(...lanes.map(x=>x.lane))-1;lanes.splice(6+i,0,l)});
  t.tracks=lanes.filter(l=>l.clips.length);
  t.direction=beats.map(({id,frame,frames,title,label,motion,effect,grade,lut,speed,transition,transitionDuration,audioLead,audioTrail,placement,focus,captions,gainDb,brightness,contrast,saturation,sharpen,gamma})=>({id,frame,frames,title,label,motion,effect,grade,lut,speed,transition,transitionDuration,audioLead,audioTrail,placement,focus,captions,gainDb,brightness,contrast,saturation,sharpen,gamma}));
  t.mix=p.edit.mix;
+ if(p.edit.overlays?.length)t.overlays=p.edit.overlays;
  validateTimeline(t);
  return p.showcase?p.cues:subtitles(beats,fps);
 }

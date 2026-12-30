@@ -100,9 +100,9 @@ No editor, escolhe **Projeto editável**, seleciona o programa e carrega em **Cr
 | Final Cut Pro | Lume.fcpxml em File › Import › XML | Pasta completa com media |
 | OpenTimelineIO | Lume.otio | Pasta completa com media |
 
-Quando existir, leva também **Legendas.srt** e importa-o no início da sequência. Para atualizar os caminhos ao mudar de computador, usa `lume relink PASTA` ou a opção de religar ficheiros no editor. Guarda o projeto no formato nativo desse programa depois de conferir as pistas.
+Quando existir, leva também **Captions.srt** e importa-o no início da sequência. Para atualizar os caminhos ao mudar de computador, usa `lume relink PASTA` ou a opção de religar ficheiros no editor. Guarda o projeto no formato nativo desse programa depois de conferir as pistas.
 
-O Lume cria planos em ProRes 422 HQ, preserva os cortes, mantém o B-roll numa pista acima da imagem principal e separa a música do som direto quando são fontes distintas. O áudio segue em WAV estéreo a 48 kHz e 24 bits. As margens de zero a dois segundos permitem ajustar os cortes. Revê a imagem por baixo do B-roll e o material extra antes de partilhar. As notas ficam de fora por omissão.
+O Lume cria planos em ProRes 422 HQ, preserva os cortes, mantém o B-roll numa pista acima da imagem principal e separa a música do som direto quando são fontes distintas. O áudio segue em WAV estéreo a 48 kHz e 24 bits. A duração coincide com a da renderização do Lume. As dissolvências entre planos simples são nativas e editáveis. Os varrimentos, os deslizes e as transições com B-roll ou grafismo seguem renderizados numa pista própria, por cima de um corte simples. As sobreposições mantêm a posição, o tamanho e a opacidade. As margens de zero a dois segundos permitem ajustar os cortes. Revê a imagem por baixo do B-roll e o material extra antes de partilhar. As notas ficam de fora por omissão.
 
 Os títulos seguem como marcadores. Com o storyboard aprovado, podes incluir o grafismo com transparência. O texto nessa camada fica renderizado. Revê a cor, os movimentos de câmara, os níveis e a mistura dinâmica no destino. Em showcases já renderizados, cada cena mantém o grafismo incorporado e o som vem da mistura de revisão.
 

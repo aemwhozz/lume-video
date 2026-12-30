@@ -85,8 +85,17 @@ async function api(route,body){
 }
 const tx=window.lumeText;
 const line=b=>tx.words(data.words.filter(w=>selected(b,w)).map(w=>({...w,text:e.corrections?.[w.id]||w.text})));
-function beats(){let at=0;return e.clips.map(c=>{const speed=e.designs?.[c.id]?.speed||1;const len=Math.max(1,Math.round(((c.end-c.start)/speed)*data.cfg.fps))/data.cfg.fps;const b={...c,at,len,speed};at+=len;return b})}
-const edited=()=>beats().reduce((n,b)=>n+b.len,0);
+// Mirrors outputTimes() in core.mjs: a transition overlaps the previous shot.
+function beats(){
+ const fps=data.cfg.fps;let end=0,prev=0;
+ return e.clips.map((c,i)=>{
+  const d=e.designs?.[c.id]||{},speed=d.speed||1,frames=Math.max(1,Math.round(((c.end-c.start)/speed)*fps));
+  const overlap=i&&d.transition&&d.transition!=='none'?Math.max(0,Math.min(Math.round((d.transitionDuration||.35)*fps),Math.floor(prev/2),Math.floor(frames/2))):0;
+  const at=(end-overlap)/fps;end+=frames-overlap;prev=frames;
+  return {...c,at,len:frames/fps,speed};
+ });
+}
+const edited=()=>{const b=beats().at(-1);return b.at+b.len};
 function toSource(t){
  if(!validReview())return t;
  const a=beats(),b=a.find(x=>x.at+x.len>t)||a.at(-1);
@@ -192,7 +201,7 @@ function paint(){
   for(const edge of ['left','right']){
    const h=el('div',null,'handle '+edge);h.onpointerdown=ev=>{
     ev.stopPropagation();if(locked||tab!=='cut')return;
-    v.pause();remember();index=i;drag={i,edge};$('track').setPointerCapture(ev.pointerId);
+    v.pause();remember();index=i;drag={i,edge,start:c.start,offset:e.designs[c.id]?.offset};$('track').setPointerCapture(ev.pointerId);
    };div.append(h);
   }
   cs.append(div);
@@ -212,21 +221,33 @@ $('track').onpointermove=ev=>{
    if(other.start>=c.end-.001)maxEnd=Math.min(maxEnd,other.start);
   }
  }
- if(edge==='left')c.start=sec(Math.max(minStart,Math.min(t,c.end-.08)));
+ if(edge==='left'){c.start=sec(Math.max(minStart,Math.min(t,c.end-.08)));followStart(c.id,c.start-drag.start,drag.offset)}
  else c.end=sec(Math.min(maxEnd,Math.max(t,c.start+.08)));
  v.currentTime=edge==='left'?c.start:c.end;mark();paint();
 };
 $('track').onpointerup=$('track').onpointercancel=()=>{if(drag){drag=null;after()}};
 const fresh=()=> 'm'+crypto.randomUUID().slice(0,10);
+const movingAsset=d=>!!d?.asset&&/\.(mp4|mov|webm|mkv|m4v)$/i.test(d.asset);
+// Trimming the head of a shot keeps its B-roll in sync, as the agent's trim does.
+function followStart(id,delta,offset=e.designs[id]?.offset){
+ const d=e.designs[id];
+ if(movingAsset(d)&&delta)d.offset=sec(Math.max(0,(offset||0)+delta));
+ else if(movingAsset(d)&&offset!==undefined)d.offset=offset;
+}
+// The second half keeps the look, the B-roll position and the L-cut tail.
+function inherit(from,id,delta,at){
+ const d=e.designs[from];
+ if(d){
+  const {transition:_tr,transitionDuration:_td,audioLead:_al,audioTrail:_at,...rest}=d;
+  e.designs[id]={...rest,label:'',title:'',...(_at!==undefined?{audioTrail:_at}:{}),...(movingAsset(d)?{offset:sec((d.offset||0)+delta)}:{})};
+  delete d.audioTrail;
+ }
+ for(const n of e.notes)if(n.beat===from&&n.source>=at)n.beat=id;
+}
 function split(){
  const c=e.clips[index],t=sec(v.currentTime);if(t-c.start<.08||c.end-t<.08)return show('Pick a point inside the shot.');
  remember();const id=fresh();e.clips.splice(index+1,0,{start:t,end:c.end,id,...(c.repeat?{repeat:true}:{})});c.end=t;
- const d=e.designs[c.id];
- if(d){
-  const {transition:_tr,transitionDuration:_td,audioLead:_al,audioTrail:_at,...rest}=d;
-  const isVid=d.asset&&/\.(mp4|mov|webm|mkv|m4v)$/i.test(d.asset);
-  e.designs[id]={...rest,label:'',title:'',...(isVid?{offset:sec((d.offset||0)+(t-c.start))}:{})};
- }
+ inherit(c.id,id,t-c.start,t);
  index++;after();
 }
 function remove(){
@@ -243,23 +264,27 @@ function moveShot(delta){
  after();
 }
 function toggle(w){
- if(locked)return;v.pause();let clips=clone(e.clips),i=clips.findIndex(c=>!c.repeat&&selected(c,w));
+ if(locked)return;v.pause();let follow=()=>{};const clips=clone(e.clips),i=clips.findIndex(c=>!c.repeat&&selected(c,w));
  if(i<0){
   const sorted=clips.filter(c=>!c.repeat).sort((a,b)=>a.start-b.start);
   const prev=sorted.findLast(c=>c.end<=mid(w)),next=sorted.find(c=>c.start>=mid(w));
   const start=Math.max(prev?.end??0,w.start),end=Math.min(next?.start??data.cfg.duration,w.end);
   if(end-start<.04)return show('Adjust the shot boundary to restore this word.');
   if(prev&&start-prev.end<.025)prev.end=end;
-  else if(next&&next.start-end<.025)next.start=start;
+  else if(next&&next.start-end<.025){const {id,start:old}=next;follow=()=>followStart(id,start-old);next.start=start}
   else clips.push({id:fresh(),start,end});
  }else{
   const c=clips[i],parts=[];
   if(w.start-c.start>.06)parts.push({...c,end:w.start});
-  if(c.end-w.end>.06)parts.push({...c,id:parts.length?fresh():c.id,start:w.end});
+  if(c.end-w.end>.06){
+   const id=parts.length?fresh():c.id;
+   follow=()=>id===c.id?followStart(id,w.end-c.start):inherit(c.id,id,w.end-c.start,w.end);
+   parts.push({...c,id,start:w.end});
+  }
   clips.splice(i,1,...parts);
  }
  if(!clips.length)return show('Keep at least one shot.');
- remember();e.clips=clips;after();jump(w.start);
+ remember();e.clips=clips;follow();after();jump(w.start);
 }
 function field(key,value,type,change){
  const label=el('label',key),select=Array.isArray(type),f=el(select?'select':'input');
