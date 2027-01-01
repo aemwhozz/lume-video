@@ -151,6 +151,10 @@ lume export ./edits/demo
 | **Multi-clip collections & AI handoff** | `lume guide inbox` · [inbox.md](lume-video/references/inbox.md) |
 | **Clips, GIFs & highlight detection** | `lume guide moments` · [moments.md](lume-video/references/moments.md) |
 | **Native social framing & safe areas** | `lume formats --json` · `lume social PROJECT --targets ...` · [delivery.md](lume-video/references/delivery.md) |
+| **No idea where to start** | `lume brief` · **Not sure what to make?** in the app · `lume guide brief` · [brief.md](lume-video/references/brief.md) |
+| **Work with your agent in the app** | **Send to agent** in the app and editor · `lume wait` · `lume say` · [live.md](lume-video/references/live.md) |
+| **Concept, look, transitions, morphs & effects** | `lume guide concept` · `look` · `transitions` · `effects` |
+| **Original sound effects** | `lume sfx` · [soundscape.md](lume-video/references/soundscape.md) |
 | **Creative direction, brand kits, 3D & sound** | `lume direct` · `lume cues` · `lume guide creative` · [creative.md](lume-video/references/creative.md) |
 | **Product demos & walkthroughs** | `lume showcase` · [showcase.md](lume-video/references/showcase.md) |
 | **Reference video analysis** | `lume watch` · [watch.md](lume-video/references/watch.md) |

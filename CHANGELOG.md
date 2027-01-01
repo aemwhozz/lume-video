@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Guided start for people without a direction** (`brief.mjs`): `lume brief`, the read-only `lume_brief` MCP tool, a `start` MCP prompt and a **Not sure what to make?** button in the desktop app.
+  - At most three rounds of ready-made options, with "decide for me" on every choice. Known answers are skipped and delegated ones are listed as assumptions.
+  - Three ideas that differ in concept, one of them recommended, then a timed plan with look, palette, fonts, transitions, sound effects and a first test. 16 film types, 8 looks and 13 concepts, in English and European Portuguese.
+  - The skill, the planner skill and the prompts copied from the app now tell assistants to offer buttons or numbered options instead of open questions.
+- **The app and the agent now talk to each other** (`live.mjs`), only on this computer:
+  - **Send to agent** in the collections app and in the editor delivers the brief, target, direction, note and selected shot. Approvals made in the editor are delivered too. Agents receive them with `lume wait` or the `lume_messages` MCP tool, without copy and paste.
+  - The app shows when an agent is connected and what it is doing, from long commands and from `lume say`.
+  - The skill asks agents to open Lume at the start. See `lume guide live`.
+- **Original sound effects** (`sfx.mjs`): `lume sfx` and the write-enabled `lume_sfx` MCP tool synthesise ten effects locally, without samples or licences, and return `peakAt` for exact sync.
+- **16 more transitions**: `fadeblack`, `fadewhite`, `wipeup`, `wipedown`, `slideup`, `slidedown`, `smoothleft`, `smoothright`, `smoothup`, `smoothdown`, `circleopen`, `circleclose`, `radial`, `zoomin`, `hblur` and `pixelize`.
+- **Seven guides**: `brief`, `concept`, `look`, `transitions` (including morphs), `effects` and `soundscape`, with sources, and `live`.
+
 ---
 
 ## [2.1.0] - 2026-12-30

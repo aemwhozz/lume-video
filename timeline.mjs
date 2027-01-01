@@ -84,7 +84,7 @@ function prepare(p,opt){
   if(p.edit.score||p.edit.mix)warnings.push('A mistura dinâmica e a normalização ficam para o editor de destino. Confirma os níveis.');
   warnings.push('A pista principal inclui a imagem por baixo do B-roll. A cor criativa e o zoom ficam descritos em timeline.json.');
  }
- if(transitions.some(x=>x.rendered))warnings.push('Some transitions are rendered on their own track because they use a wipe, a slide, B-roll or graphics. Disable a clip there to reach the cut underneath and apply your own.');
+ if(transitions.some(x=>x.rendered))warnings.push('Some transitions are rendered on their own track because they use a wipe, a slide, another visible effect, B-roll or graphics. Disable a clip there to reach the cut underneath and apply your own.');
  if(transitions.some(x=>x.kind==='dissolve'&&!x.rendered))warnings.push('The grainy Lume dissolve becomes a standard cross dissolve.');
  if(p.edit.overlays?.length)warnings.push('Overlays keep their position, size and opacity as transparent clips. Areas outside the Lume box are cropped.');
  if(beats.some(b=>(b.audioLead||0)>0||(b.audioTrail||0)>0)||transitions.length)warnings.push('Overlapping dialogue alternates between two tracks, with its fades included in the WAV files.');

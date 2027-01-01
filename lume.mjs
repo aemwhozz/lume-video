@@ -29,6 +29,9 @@ import {desk} from './desk.mjs';
 import {excerpt,moments} from './excerpt.mjs';
 import {providerPlan,quote} from './provider.mjs';
 import {cues,scene} from './scene.mjs';
+import {interview,terminal} from './brief.mjs';
+import {sfx} from './sfx.mjs';
+import {listenForApp,say,activity} from './live.mjs';
 import {colors,choices,creativePlan,directionState,setDirection,template,templates} from './creative.mjs';
 import {assistants,discovery} from './assistants.mjs';
 import {timeline,relink} from './timeline.mjs';
@@ -36,9 +39,9 @@ import {inventory,handoff,listen,assemble,parsePlan} from './inbox.mjs';
 import {catalog,typography,supportCatalog} from './type.mjs';
 import {checkCopy} from './copy.mjs';
 privateDefaults();
-const options=Object.fromEntries(['title','brand','music','treatment','profile','variation','lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port'].map(k=>[k,{type:'string'}]));
+const options=Object.fromEntries(['title','brand','music','treatment','profile','variation','lang','size','fps','words','hook','style','reference','engine','revision','logo','font','gain','offset','bpm','submit','job','import','brief','port','seed'].map(k=>[k,{type:'string'}]));
 options.model={type:'string'};options.codec={type:'string'};options.version={type:'boolean'};
-for(const k of ['end','from-frame','to-frame','width','output','cli','scope','provider','agent','format','handles','target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url','smooth','speakers'])options[k]={type:'string'};
+for(const k of ['end','from-frame','to-frame','width','output','cli','scope','provider','agent','format','handles','target','targets','fit','focus','query','limit','beat','at','stage','asset','approved','start','duration','url','smooth','speakers','timeout'])options[k]={type:'string'};
 for(const k of ['subject-known','dry-run','include-words','json','write','capture','preview','render','share-text','share-media','allow-web','allow-writes','scan','speech','gemini','cut-fillers','diarize','apply'])options[k]={type:'boolean'};
 const payload=file=>file==='-'?JSON.parse(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,'')):read(file);
 for(const k of ['notes','graphics','open','list-support','silent','consent','paid','help','master','fast','verify','strict-copy','http'])options[k]={type:'boolean'};
@@ -65,6 +68,14 @@ async function main(){
   check(!a&&!opt.paid&&!opt.submit,'Use lume provider higgsfield or lume provider higgsfield quote REQUEST. No automatic generation.');
   return providerPlan(root);
  }
+ if(cmd==='brief'){
+  const seconds=opt.duration===undefined?undefined:Number(opt.duration),given=root?payload(root):{};
+  const answers={...given,...(opt.brief?{subject:opt.brief}:{}),...(opt.target?{target:opt.target}:{}),...(seconds===undefined?{}:{seconds})};
+  // A person at a terminal answers by number. Agents and scripts get the structured round.
+  if(!root&&!opt.json&&process.stdin.isTTY&&process.stdout.isTTY)return terminal(answers,opt.lang||Intl.DateTimeFormat().resolvedOptions().locale);
+  return interview(answers,opt.lang);
+ }
+ if(cmd==='sfx')return sfx(root,{output:opt.output,seconds:opt.duration===undefined?undefined:Number(opt.duration),seed:opt.seed===undefined?undefined:Number(opt.seed)});
  if(cmd==='cues')return cues(root,opt);
  if(cmd==='scene')return scene(root,opt);
  if(cmd==='studio')return studio(root,opt);
@@ -117,6 +128,8 @@ async function main(){
  if(cmd==='discovery')return discovery();
  if(cmd==='formats')return profiles();
  if(cmd==='start'){desk(root,opt);return}
+ if(cmd==='wait')return listenForApp(root,{timeout:opt.timeout===undefined?undefined:Number(opt.timeout)});
+ if(cmd==='say'){check(root&&a,'Usage: lume say FOLDER "What you are doing now"');return say(root,a)}
  if(cmd==='inbox'){check(root,'Specify a collection folder.');return inventory(root)}
  if(cmd==='listen'){check(root&&a,'Usage: lume listen COLLECTION MEDIA_ID');return listen(root,a,opt.lang)}
  if(cmd==='handoff'){check(root,'Specify a collection folder.');return handoff(root,{mode:a||'chat',agent:opt.agent,provider:opt.provider,brief:opt.brief,target:opt.target,speech:!!opt.speech})}
@@ -216,7 +229,10 @@ async function main(){
  return summary(next);
 }
 const asJSON=process.argv.includes('--json');
-main().then(r=>{if(r!==undefined)console.log(asJSON?JSON.stringify({ok:true,data:r}):typeof r==='string'?r:JSON.stringify(r,null,2))}).catch(e=>{
+// Long steps show up in the open app, whoever started them.
+const [step,folder]=process.argv.slice(2),visible=['inbox','listen','assemble','init','apply','reframe','index','audit','rough','render','social','export','timeline','showcase','music','align'].includes(step)&&folder&&!folder.startsWith('-')&&!process.argv.includes('--dry-run');
+if(visible)activity(folder,{cmd:step,state:'working',pid:process.pid});
+main().then(r=>{if(visible)activity(folder,{cmd:step,state:'done'});return r},e=>{if(visible)activity(folder,{cmd:step,state:'failed'});throw e}).then(r=>{if(r!==undefined)console.log(asJSON?JSON.stringify({ok:true,data:r}):typeof r==='string'?r:JSON.stringify(r,null,2))}).catch(e=>{
  if(asJSON)console.log(JSON.stringify({ok:false,error:agentError(e)}));else console.error('Lume · '+e.message);
  process.exitCode=1;
 });

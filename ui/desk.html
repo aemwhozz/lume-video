@@ -32,11 +32,14 @@
 <p class="note" id="modehelp"></p>
 <label for="brief">What do you want to make? <span>Optional</span></label>
 <textarea id="brief" dir="auto" rows="4" maxlength="5000" placeholder="Make a 20-second Reel. Open with the result and keep my voiceover over the footage."></textarea>
+<button type="button" id="guide" aria-haspopup="dialog"><span><strong>Not sure what to make?</strong><small>Answer a few questions and choose between three ideas.</small></span><span aria-hidden="true">→</span></button>
 <label for="target">Target</label><select id="target"><option value="">Decide with AI</option></select>
 <button type="button" id="creative" aria-haspopup="dialog">Direction &amp; sound <span aria-hidden="true">↗</span></button>
 <p id="lookSummary" class="note"></p>
 <label id="withSpeech" hidden><input type="checkbox" id="speech"> Include transcript excerpts</label>
-<button class="primary" id="copy" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy prompt for AI</button>
+<button type="button" class="primary" id="send" disabled>Send to agent</button>
+<p id="agentState" class="note" role="status"></p>
+<button id="copy" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy prompt for AI</button>
 <div class="row links"><button class="link" id="show">View prompt</button><button id="map" class="link">Save previews</button></div>
 <div id="status" role="status"></div>
 <div class="divider"></div>
@@ -45,6 +48,7 @@
 </fieldset>
 </aside>
 </main>
+<div id="live" role="status" hidden><span class="pulse"></span><span id="liveText"></span></div>
 <footer><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span id="where"></span><button type="button" class="link" id="endSession">Privacy &amp; session</button></footer>
 <dialog id="popup"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div id="dialogue"></div></dialog>
 <script src="desk.js"></script></body></html>

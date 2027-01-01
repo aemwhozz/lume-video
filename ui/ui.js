@@ -627,7 +627,35 @@ $('tlCreate').onclick=async()=>{
  }catch(err){$('tlStatus').textContent=err.message}
  finally{locked=false;$('tlForm').inert=false;$('tlClose').disabled=false}
 };
+// The agent working on this computer gets the note, the revision and the selected shot.
+$('tellClose').onclick=()=>$('tellDialog').close();
+$('tell').onclick=()=>{
+ if(locked||!e)return;
+ $('tellInfo').textContent='Your edits are saved first. '+(e.clips[index]?'The agent also sees that shot '+(index+1)+' is selected.':'');
+ $('tellDialog').showModal();$('tellNote').focus();
+};
+$('tellSend').onclick=async()=>{
+ if(locked)return;
+ $('tellSend').disabled=true;
+ try{
+  await save();
+  const state=await api('send',{revision:e.revision,note:$('tellNote').value,...(e.clips[index]?{beat:e.clips[index].id}:{})});
+  $('tellNote').value='';$('tellDialog').close();renderFrame();
+  show(state.listening?'Sent to your agent.':'Sent. Your agent gets it the next time it checks. Write “check Lume” in the chat to speed it up.');
+ }catch(err){$('tellInfo').textContent=err.message}
+ finally{$('tellSend').disabled=false}
+};
+const steps={listen:'Transcribing speech',apply:'Editing the shots',reframe:'Following faces',index:'Looking through the images',audit:'Checking picture and sound',rough:'Rendering the rough cut',render:'Rendering the video',social:'Preparing the formats',export:'Exporting',timeline:'Preparing the timeline',music:'Adding music',align:'Aligning to the music',assemble:'Assembling the cut'};
+async function pollLive(){
+ if(document.hidden)return;
+ try{
+  const {listening,activity:a}=await api('live'),text=a&&(a.text||steps[a.cmd]&&steps[a.cmd]+(a.state==='done'?' · done':a.state==='failed'?' · failed':'…'));
+  $('tell').classList.toggle('linked',listening);$('tell').title=listening?'Your agent is connected':'No agent is listening. It gets the message the next time it checks.';
+  $('live').hidden=!text;$('live').dataset.state=a?.state||'working';if(text&&$('liveStatus').textContent!==text)$('liveStatus').textContent=text;
+ }catch{}
+}
 function connectEvents(){
+ pollLive();setInterval(pollLive,1500);
  if(typeof EventSource==='undefined')return;
  const es=new EventSource('events');
  es.addEventListener('revision',ev=>{

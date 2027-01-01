@@ -8,7 +8,7 @@ import {grades,numeric,voices} from './finish.mjs';
 
 import {boardCopy} from './copy.mjs';
 import {audiences} from './audiences.mjs';
-export const topics=['moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction','direction-film'];
+export const topics=['live','brief','concept','look','transitions','effects','soundscape','moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction','direction-film'];
 export function guide(topic){
  if(!topic)return {topics,usage:'lume guide hooks'};
  check(topics.includes(topic),'Unknown topic. Run lume guide.');
@@ -32,10 +32,11 @@ export const contract={
  style:{...defaults,captionStyles,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
+  brief:'[ANSWERS.json|-] [--brief SUBJECT --target TARGET --duration SECONDS --lang TAG] --json · guided start for people without a direction',sfx:'[whoosh|riser|reverse|impact|sub|pop|click|tick|shimmer|swell] [--duration SECONDS --seed N --output FILE.wav] --json',
   moments:'VIDEO_OR_COLLECTION [--asset ID] [--duration 4 --limit 3 | --query PHRASE] --json',clip:'VIDEO [--start SECONDS --end SECONDS | --from-frame FIRST --to-frame EXCLUSIVE] [--output FILE.mp4] --json',gif:'VIDEO [--start SECONDS --duration SECONDS] [--width 540 --fps 20 --output FILE.gif] --json',
   direct:'[COLLECTION|PROJECT [FILE.json|-] --revision HASH] [--brief TEXT --target TARGET --duration SECONDS --subject-known] --json',template:'COLLECTION|PROJECT list|save|load [NAME] --scope project|brand --revision HASH --json',privacy:'--json',assistants:'[dot|duet|muse|other] --json',discovery:'--json',
   timeline:'PROJECT_OR_SHOWCASE_REVIEW [--format resolve|premiere|finalcut|otio|all] [--handles 0..2] [--graphics] [--notes] [--dry-run] --json',relink:'TIMELINE_FOLDER --json',
-  start:'[PARENT] [--open]', inbox:'COLLECTION --json', listen:'COLLECTION MEDIA_ID [--lang TAG]', handoff:'COLLECTION [local|chat] [--agent dot|duet|muse|other] [--provider native|higgsfield|other] [--brief TEXT] [--speech]', assemble:'COLLECTION PLAN.json|- [--dry-run] --json',
+  start:'[PARENT] [--open] · keep it running in the background',wait:'[FOLDER] [--timeout SECONDS] --json · returns when the person sends or approves something in the app',say:'FOLDER TEXT · show what you are doing in the app', inbox:'COLLECTION --json', listen:'COLLECTION MEDIA_ID [--lang TAG]', handoff:'COLLECTION [local|chat] [--agent dot|duet|muse|other] [--provider native|higgsfield|other] [--brief TEXT] [--speech]', assemble:'COLLECTION PLAN.json|- [--dry-run] --json',
   motion:'[DIRECTORY VIDEO --title TEXT --brand NAME [--music FILE --offset SEC --target DESTINATION]]',
   provider:'[native|higgsfield|other] [quote FILE --cli ABSOLUTE-PATH --allow-web --consent] --json',cues:'FILE [--fps 30 --duration 10 --start 0] --json',scene:'NEW-DIRECTORY [--music FILE --title TEXT]',studio:'DIRECTORY [--lang TAG --title TEXT --profile ID --variation 1|2|3 --target DESTINATION --treatment auto|iris|fold|blinds|calm|poster]',fonts:'[--title TEXT --lang BCP47 | --list-support]',profiles:'[ID]',copy:'FILE|- [--profile ID]',
   compare:'PROJECT FIRST.mp4 SECOND.mp4 [--brief TEXT]',showcase:'PROJECT --scan --url URL --brief TEXT [--reference STYLE.json] or PROJECT PLAN.json [--dry-run | --capture [--allow-web] [--allow-writes] | --preview | --render --approved REV] [--target PROFILE]',watch:'PROJECT FILE [--speech] [--start SEC --duration SEC] or PROJECT URL --allow-web [--limit 16 | --gemini --model NAME --paid]',

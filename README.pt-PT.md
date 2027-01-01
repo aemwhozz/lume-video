@@ -50,6 +50,10 @@ Em **Novo projeto → Direção e som → Guardar como modelo**, escolhe **Só n
 
 ### Ferramentas do agente
 
+- **Send to agent**, na aplicação e no editor, entrega as tuas escolhas ao agente sem copiar e colar. O agente abre o Lume no início, espera com `lume wait` e mostra na aplicação o que está a fazer. Tudo fica no computador.
+- `lume brief` guia quem ainda não tem uma direção. Faz no máximo três rondas de escolhas, propõe três ideias com uma recomendação e devolve um plano com ambiente, transições e sons. Na aplicação usa **Not sure what to make?**. Num agente, basta dizer que queres fazer um vídeo com o Lume.
+- `lume sfx whoosh --output som.wav` cria efeitos sonoros originais no computador. `lume sfx` lista os dez tipos. O valor `peakAt` indica onde cai o momento forte.
+- `lume guide concept`, `look`, `transitions`, `effects` e `soundscape` explicam conceito, direção visual, transições e morfismos, efeitos e som.
 - `lume guide creative` explica a prova, a revisão e a opção de guardar. `lume direct --json` lista as escolhas. O MCP oferece `lume_direct` para planear sem ler ficheiros.
 - `lume direct PASTA --json` mostra a direção e a revisão. `lume direct PASTA escolhas.json --revision HASH --json` define as escolhas. Exemplo de ficheiro `{"subject":"object","source":"geometry","light":"strip","camera":"macro","sound":"original","rhythm":"beat"}`. Volta a ler a revisão após cada alteração.
 - `lume template PASTA save "Estúdio" --scope brand --revision HASH` guarda um modelo. Troca `brand` por `project` para uso local ao projeto. Lista com `lume template PASTA list`. Para carregar, troca `save` por `load` e usa a revisão atual da direção. Numa montagem existente a direção orienta o agente. Para mudar o vídeo revê e aplica uma edição.
