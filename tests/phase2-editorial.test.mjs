@@ -138,9 +138,9 @@ test('hwaccel exposes Linux VAAPI/QSV plus HEVC and AV1 codec args', () => {
   assert.equal(encoderVideoFilter('h264_vaapi'), ',format=nv12,hwupload');
 });
 
-test('Windows generic encoder is for drafts; finished renders use x264 or a high bitrate', () => {
-  for (const profile of ['rough', 'preview']) assert.equal(videoCodecArgs(profile, {encoder: 'h264_mf'})[1], 'h264_mf');
-  for (const profile of ['review', 'segment', 'clip']) assert.equal(videoCodecArgs(profile, {encoder: 'h264_mf'})[1], 'libx264');
+test('Windows generic H.264 encoder is never used, in drafts or finished renders', () => {
+  assert.deepEqual(videoCodecArgs('preview', {encoder: 'h264_mf', fps: 24}), videoCodecArgs('preview', {encoder: 'libx264', fps: 24}));
+  for (const profile of ['rough', 'preview', 'review', 'segment', 'clip']) assert.equal(videoCodecArgs(profile, {encoder: 'h264_mf'})[1], 'libx264');
   const hevc = videoCodecArgs('review', {encoder: 'hevc_mf'});
   assert.ok(hevc.includes('hvc1') && parseInt(hevc[hevc.indexOf('-b:v') + 1]) >= 20000);
 });

@@ -72,7 +72,7 @@ lume export PROJECT
 - `lume render --verify`: runs an extra full-file FFmpeg `-xerror` decode check
 - `lume approve PROJECT all --revision N`: approves both `cut` and `board` in one step
 - `lume approve PROJECT board --revision N --strict-copy`: enforces cliché copy linter as a hard gate
-- `LUME_CODEC=h264|hevc|av1`, `LUME_ENCODER=libx264|h264_nvenc|h264_amf|h264_mf|h264_videotoolbox|h264_vaapi|h264_qsv|...`: override codec or encoder
+- `LUME_CODEC=h264|hevc|av1`, `LUME_ENCODER=libx264|h264_nvenc|h264_amf|h264_videotoolbox|h264_vaapi|h264_qsv|...`: override codec or encoder
 - `LUME_WHISPER_BEAM=1|5`, `LUME_WHISPER_THREADS=N`: tune Whisper speed vs accuracy
 
 ## Commands Discovery
