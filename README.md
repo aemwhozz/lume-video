@@ -13,7 +13,7 @@
   <a href="#install"><strong>Install</strong></a> &nbsp; · &nbsp;
   <a href="#quickstart"><strong>Quickstart</strong></a> &nbsp; · &nbsp;
   <a href="#work-with-an-ai-agent"><strong>AI Agents &amp; MCP</strong></a> &nbsp; · &nbsp;
-  <a href="docs/GALLERY.md"><strong>Watch the Films</strong></a> &nbsp; · &nbsp;
+  <a href="https://aemwhozz.github.io/lume-video/"><strong>Watch the Films</strong></a> &nbsp; · &nbsp;
   <a href="lume-video/SKILL.md"><strong>Agent Skill</strong></a> &nbsp; · &nbsp;
   <a href="GUIDE.md"><strong>CLI Guide</strong></a> &nbsp; · &nbsp;
   <a href="CHANGELOG.md"><strong>Changelog</strong></a> &nbsp; · &nbsp;
@@ -66,7 +66,7 @@
 </tr>
 </table>
 
-All five were drawn with code and edited in Lume on a local computer. The sounds are [real recordings](examples/sounds/SOURCES.md) in the public domain. [Watch them with sound](docs/GALLERY.md#metamorfose) or [run the script that makes them](examples/studies.mjs).
+All five were drawn with code and edited in Lume on a local computer. The sounds are [real recordings](examples/sounds/SOURCES.md) in the public domain. [Watch them with sound](https://aemwhozz.github.io/lume-video/#metamorfose) or [run the script that makes them](examples/studies.mjs).
 
 ---
 
