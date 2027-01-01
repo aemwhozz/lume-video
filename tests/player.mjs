@@ -39,7 +39,7 @@ try{
  await page.locator('nav [data-tab=board]').click();await page.locator('.thumb').first().waitFor();
  await shot('storyboard');
  await page.locator('nav [data-tab=review]').click();
- await page.locator('input[aria-label="Nota neste ponto"]').fill('Verificar a luz');await page.getByText('Adicionar',{exact:true}).click();
+ await page.locator('input[aria-label="Note at this point"]').fill('Verificar a luz');await page.getByText('Add',{exact:true}).click();
  assert.equal(await page.locator('.note').count(),1);
  await page.locator('#undo').click();
  await page.locator('nav [data-tab=cut]').click();
@@ -47,7 +47,7 @@ try{
   await page.locator('#save').click();await page.waitForFunction(()=>document.querySelector('#save').disabled);
   assert.equal(open(project).edit.revision,p.edit.revision+1);
   await page.locator('#actions button').first().click();await page.waitForSelector('.thumb');
-  await page.locator('#actions button').first().click();await page.waitForSelector('input[aria-label="Nota neste ponto"]');
+  await page.locator('#actions button').first().click();await page.waitForSelector('input[aria-label="Note at this point"]');
  }
  const denied=await fetch(url+'save',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});assert.equal(denied.status,409);
  await page.setViewportSize({width:390,height:844});await page.locator('nav [data-tab=cut]').click();await shot('mobile');

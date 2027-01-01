@@ -35,13 +35,17 @@ export function addSound(p,id){
 }
 const place=(id,name,hit)=>'{"op":"audio","id":"'+id+'","asset":"'+name+'","at":MOMENT-'+hit+',"gainDb":-6,"cue":"WHAT ON SCREEN MAKES IT"}. Then lume sounds check. Ask the person to listen.';
 
-/** The loudest 20 ms, in seconds from `start`, over at most one minute. A single stray sample does not count. */
-function loudest(file,start=0,length=60){
- const raw=execFileSync(ff,['-v','error','-ss',String(start),...input(file),'-t',String(Math.min(60,length)),'-map','0:a:0','-ac','1','-ar','8000','-f','f32le','-'],{maxBuffer:2**24,windowsHide:true});
- const size=160,hop=40,count=raw.length>>2,sums=new Float64Array(count+1);let top=0,best=-1,at=0;
+// Six hundred seconds at most. The rate keeps high sounds such as a whistle or a switch.
+const longest=600,rate=24000;
+/** The loudest 20 ms and the first audible instant, in seconds from `start`. A single stray sample does not count as the loudest. */
+function loudest(file,start=0,length=longest){
+ const raw=execFileSync(ff,['-v','error','-ss',String(start),...input(file),'-t',String(Math.min(longest,length)),'-map','0:a:0','-ac','1','-ar',String(rate),'-f','f32le','-'],{maxBuffer:2**26,windowsHide:true});
+ const size=rate/50,hop=rate/200,count=raw.length>>2,sums=new Float64Array(count+1);let top=0,best=-1,at=0;
  for(let i=0;i<count;i++){const v=raw.readFloatLE(i*4);if(Math.abs(v)>top)top=Math.abs(v);sums[i+1]=sums[i]+v*v}
  for(let i=0;i<count;i+=hop){const end=Math.min(count,i+size),power=sums[end]-sums[i];if(power>best*1.0001){best=power;at=(i+end)/2}}
- return {at:sec(at/8000),top,seconds:sec(count/8000)};
+ // Quiet recordings are judged by their own level, so a soft sound is never taken for silence.
+ const floor=Math.min(.00178,top*.05);let first=0;while(first<count&&Math.abs(raw.readFloatLE(first*4))<=floor)first++;
+ return {at:sec(at/rate),top,first:first/rate,seconds:sec(count/rate)};
 }
 /** Bring in a sound that was generated, recorded or downloaded: trim the silent head, level it and find its loudest instant. */
 export function bringSound(p,from,{name,start,duration}={}){
@@ -50,13 +54,16 @@ export function bringSound(p,from,{name,start,duration}={}){
  const head=start===undefined?0:Number(start),length=duration===undefined?60:Number(duration);
  check(Number.isFinite(head)&&head>=0&&Number.isFinite(length)&&length>=.05&&length<=600,'Invalid start or duration.');
  const slug=(name??path.parse(from).name).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'sound';
- const top=loudest(from,head,length).top;check(top>.0005,'This sound is silent.');
+ // The silent head goes first. Then the level is measured on what stays, however late the sound begins.
+ const whole=loudest(from,head,duration===undefined?longest:length);check(whole.top>.0005,'This sound is silent.');
+ const wait=Math.max(0,whole.first-.02),open=head+wait,keep=duration===undefined?60:length-wait,top=loudest(from,open,keep).top;
  let n=1,file;do file=scoped(p.root,'references',slug+(n>1?'-'+n:'')+'.wav');while(fs.existsSync(file)&&++n);
  const gain=Math.max(-40,Math.min(40,-3-20*Math.log10(top)));
- // A very low threshold removes digital silence and leaves a soft attack alone. The tail fades so that it never clicks.
- const filter='silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.02,volume='+gain.toFixed(2)+'dB,alimiter=limit=0.9:level=false,areverse,afade=t=in:d=0.05,areverse,afade=t=in:d=0.004';
- video(['-ss',head,...input(from),'-t',length,'-map','0:a:0','-vn','-af',filter,'-ar','48000','-ac',Math.min(2,a.channels||2),'-c:a','pcm_s16le',file]);
- const made=loudest(file),seconds=sec(Number(media(file).format.duration)),base=path.parse(file).name;
+ // The tail fades so that it never clicks.
+ const filter='volume='+gain.toFixed(2)+'dB,alimiter=limit=0.9:level=false,areverse,afade=t=in:d=0.05,areverse,afade=t=in:d=0.004';
+ video(['-ss',open,...input(from),'-t',keep,'-map','0:a:0','-vn','-af',filter,'-ar','48000','-ac',Math.min(2,a.channels||2),'-c:a','pcm_s16le',file]);
+ const made=loudest(file),seconds=sec(made.seconds),base=path.parse(file).name;
+ if(!(made.top>.01&&seconds>=.02)){fs.rmSync(file,{force:true});check(false,'The prepared sound came out empty. Nothing was added.')}
  return {asset:path.basename(file),seconds,peakAt:made.at,...(made.at>1.2&&seconds<6?{warning:'The loudest instant comes late. Trim with --start if there is a wait before the action.'}:{}),next:place(base.slice(0,48),path.basename(file),made.at)};
 }
 
@@ -90,7 +97,7 @@ export function checkSounds(p,{offset=0}={}){
  const end=all.length?all.at(-1).at+all.at(-1).frames/fps:0;
  const list=tracks.slice(offset,offset+12).map((a,i)=>{
   const file=audioAsset(p.root,a.asset);check(fs.existsSync(file),'Missing sound '+a.asset+'.');
-  const from=a.start||0,peak=loudest(file,from,a.end?a.end-from:60),at=sec(a.at+peak.at),b=all.findLast(x=>x.at<=at)||all[0];
+  const from=a.start||0,peak=loudest(file,from,a.end?a.end-from:longest),at=sec(a.at+peak.at),b=all.findLast(x=>x.at<=at)||all[0];
   const known=shelfed[path.parse(a.asset).name],same=known&&a.asset.endsWith('.ogg');
   return {tile:i+1,id:a.id,asset:a.asset,starts:a.at,loudestAt:at,...(at>=end?{warning:'The loudest instant falls after the end of the film.'}:{}),shot:b.id,cue:a.cue||null,...(same?{recorded:known.what,show:known.show}:{})};
  });

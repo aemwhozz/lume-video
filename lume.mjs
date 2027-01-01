@@ -206,7 +206,8 @@ async function main(){
   case 'hooks':return hooks(p);
   case 'fillers':return fillers(p);
   case 'reframe':return reframe(p,opt);
-  case 'serve':return serve(p,opt);
+  // The address is already printed. The server itself is not an answer for the terminal.
+  case 'serve':serve(p,opt);return;
   case 'rough':return await render(p,'rough',false,null,{verify:!!opt.verify});
   case 'approve':next=approve(p,a,rev,{strictCopy:!!opt['strict-copy']});break;
   case 'render':return await checkedRender(p,opt.engine,!!opt.master,{fast:!!opt.fast,verify:!!opt.verify,codec:opt.codec});

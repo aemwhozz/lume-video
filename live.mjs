@@ -29,11 +29,17 @@ export function openLine(dir){
 }
 const names=p=>{try{return fs.readdirSync(file(p)).filter(n=>/^m\d+-[a-f0-9]{8}\.json$/.test(n)).sort()}catch{return []}};
 const fresh=n=>Date.now()-Number(n.slice(1).split('-')[0])<864e5;
-/** Queue something the person decided in the app. It waits here until an agent asks for it. */
+const most=200;
+/** Queue something the person decided in the app. It waits here until an agent asks for it. Nothing unread is ever dropped to make room. */
 export function post(dir,message){
- const p=openLine(dir),id='m'+Date.now()+'-'+randomUUID().slice(0,8);
+ const p=openLine(dir),waiting=names(p);
+ for(const old of waiting)if(!fresh(old))fs.rmSync(file(p,old),{force:true});
+ const unread=waiting.filter(fresh);
+ // An approval lives in the project, so it is never refused for lack of room here.
+ if(unread.length>=most){check(message.kind==='approval','Your agent has '+most+' unread messages. Write “check Lume” in the chat before sending more.');return {id:null}}
+ // Two messages in the same millisecond still keep their order.
+ const last=unread.length?Number(unread.at(-1).slice(1).split('-')[0]):0,id='m'+Math.max(Date.now(),last+1)+'-'+randomUUID().slice(0,8);
  write(file(p,id+'.json'),{...message,...(p.collection?{collection:p.collection}:{}),...(p.project?{project:p.project}:{}),sent:new Date().toISOString()});
- for(const old of names(p).slice(0,-20))fs.rmSync(file(p,old),{force:true});
  return {id};
 }
 /** Take the next message once. only narrows it to the collection or project of a scoped session. */

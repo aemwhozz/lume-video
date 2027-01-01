@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- **Undo no longer erases the agent's work.** It takes back what you did and keeps what the agent did.
+- **Unsaved edits survive an update from the agent.** Both are joined when you save. If you both changed the same thing, yours stays and the app says so. Nothing is approved or exported before you have seen the joined film.
+- **Very quiet sounds and sounds that start late** are brought in properly. An empty file is never added.
+- **The Timeline shows the right moment of B-roll** in shots with a changed speed.
+- **The clock no longer jumps back** when a sound device is slow to start.
+- **The Timeline plays shot gain above 0 dB, ducking, voice treatment and sound that crosses a cut.** Noise removal is still heard only in the exported video.
+- **A sound after the end of the film** is shown at the edge of the Timeline and reported to the agent.
+- **Each screen is in one language,** Portuguese or English, following the browser.
+- Unread messages to the agent are never dropped. `lume serve` prints only its address. Pages no longer log an icon error.
+
 ---
 
 ## [2.2.1] - 2027-01-01
