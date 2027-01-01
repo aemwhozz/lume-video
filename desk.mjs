@@ -1,4 +1,6 @@
 import {choices,colors,startPrompt,setDirection,templates,template} from './creative.mjs';
+import {interview,briefText} from './brief.mjs';
+import {openLine,post,lineState} from './live.mjs';
 import {localHeaders,childEnv,requestAllowed,scoped,publicError} from './privacy.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -63,6 +65,7 @@ export function desk(directory,opt={}){
      return res.end(req.method==='HEAD'?undefined:file);
     }
     if(route==='library')return json({parent,creative:{choices,colors},collections:collections(parent),assistants:assistants(),accept,targets:profiles().map(f=>[f.id,f.name])});
+    if(route==='live')return json(lineState(parent));
     const root=locate(parent,id);
     if(route==='state')return json({...inventory(root,false),busy:busy.has(id)});
     if(/^sample[012]$/.test(route))return stream(req,res,sample(root,key,Number(route.at(-1))));
@@ -97,6 +100,16 @@ export function desk(directory,opt={}){
     return json({closed:true});
    }
    if(route==='idea')return json({text:startPrompt(await body(req))});
+   if(route==='brief'){
+    const {answers,lang}=await body(req),step=interview(answers,lang);
+    return json(step.stage==='ready'?{...step,text:briefText(step,lang)}:step);
+   }
+   // The person pressed Send. The text goes to the agent on this computer and nowhere else.
+   if(route==='send'&&!id){
+    const input=await body(req);
+    post(parent,{kind:'request',brief:input.brief||'',target:input.target||'',text:startPrompt(input)});
+    return json(lineState(parent));
+   }
    if(route==='new'){
     const {name}=await body(req);return json(inventory(createCollection(parent,name),false));
    }
@@ -125,6 +138,12 @@ export function desk(directory,opt={}){
     if(route==='include'){check(typeof input.keep==='boolean','Seleção inválida.');include(root,key,input.keep);return json({ok:true})}
     if(route==='listen'){itemInfo(root,key);const {language,text}=await execute(['listen',root,key]);return json({language,text})}
     if(route==='remember'){saveRequest(root,input);return json({ok:true})}
+    if(route==='send'){
+     const text=handoff(root,{...input,mode:'local',agent:undefined}),{direction,revision}=inventory(root,false);
+     saveRequest(root,input);
+     post(root,{kind:'request',brief:input.brief||'',target:input.target||'',direction,revision,text});
+     return json(lineState(parent));
+    }
     if(route==='handoff'){
      const text=handoff(root,input);
      if(input.remember===true)saveRequest(root,input);
@@ -142,6 +161,7 @@ export function desk(directory,opt={}){
  });
  server.requestTimeout=2*60*60*1000;
  server.on('close',()=>{for(const child of opened.values())child.close()});
+ openLine(directory?parent:undefined);
  server.listen(Number(opt.port||0),'127.0.0.1',()=>{
   origin='http://127.0.0.1:'+server.address().port;
   server.localURL=origin+base;console.log(server.localURL);

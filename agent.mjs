@@ -8,7 +8,7 @@ import {grades,numeric,voices} from './finish.mjs';
 
 import {boardCopy} from './copy.mjs';
 import {audiences} from './audiences.mjs';
-export const topics=['moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction','direction-film'];
+export const topics=['craft','live','brief','concept','look','transitions','effects','soundscape','moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction','direction-film'];
 export function guide(topic){
  if(!topic)return {topics,usage:'lume guide hooks'};
  check(topics.includes(topic),'Unknown topic. Run lume guide.');
@@ -19,7 +19,7 @@ const actions={
  set:['id','anchor','fields'],trim:['id','anchor','start','end'],split:['id','anchor','at','newId'],
  remove:['id','anchor'],insert:['id','start','end','index','repeat'],reorder:['order'],
  overlay:['id','asset','start','end','offset','mode','x','y','width','height','opacity','remove'],
- audio:['id','asset','at','start','end','gainDb','duck','remove'],
+ audio:['id','asset','at','start','end','gainDb','duck','cue','remove'],
  correct:['word','text'],note:['id','anchor','at','text'],
  style:['fields'],mix:['fields']
 };
@@ -27,20 +27,21 @@ export const contract={
  version:1,transport:'UTF-8 JSON · lume apply PROJECT FILE or stdin (-)',clock:'seconds in source, end exclusive. inspect.at is output time.',
  revision:'Use the current revision from inspect. Dry-run first. Reload after any edit or approval.',
  actions,selectors:'Use exactly one of id (stable) or anchor (unique text or word ID). Operations run in order.',
- shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:effects,placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',focus:'[x,y] in 0..1',grade:Object.keys(grades),lut:'basename .cube in references/',speed:'0.25..4',transition:transitions,transitionDuration:'0.1..1.5',audioLead:'0..2 (J-cut seconds)',audioTrail:'0..2 (L-cut seconds)',...numeric},
+ shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:effects,placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',captionStyle:captionStyles,focus:'[x,y] in 0..1',grade:Object.keys(grades),lut:'basename .cube in references/',speed:'0.25..4',transition:transitions,transitionDuration:'0.1..1.5',audioLead:'0..2 (J-cut seconds)',audioTrail:'0..2 (L-cut seconds)',...numeric},
  overlayModes,
  style:{...defaults,captionStyles,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
+  brief:'[ANSWERS.json|-] [--brief SUBJECT --target TARGET --duration SECONDS --lang TAG] --json · guided start for people without a direction',sfx:'[whoosh|riser|reverse|impact|sub|pop|click|tick|shimmer|swell] [--duration SECONDS --seed N --output FILE.wav] --json',sounds:'[WORDS] --json · real CC0 recordings that ship with Lume, in English or Portuguese, add PROJECT ID puts one in references/ · match PROJECT FILE|- [{at,see,seconds}] finds or describes the right sound · bring PROJECT FILE [--title NAME --start S --duration S] prepares a generated or recorded one · check PROJECT [--offset N] shows the picture at each sound',
   moments:'VIDEO_OR_COLLECTION [--asset ID] [--duration 4 --limit 3 | --query PHRASE] --json',clip:'VIDEO [--start SECONDS --end SECONDS | --from-frame FIRST --to-frame EXCLUSIVE] [--output FILE.mp4] --json',gif:'VIDEO [--start SECONDS --duration SECONDS] [--width 540 --fps 20 --output FILE.gif] --json',
   direct:'[COLLECTION|PROJECT [FILE.json|-] --revision HASH] [--brief TEXT --target TARGET --duration SECONDS --subject-known] --json',template:'COLLECTION|PROJECT list|save|load [NAME] --scope project|brand --revision HASH --json',privacy:'--json',assistants:'[dot|duet|muse|other] --json',discovery:'--json',
   timeline:'PROJECT_OR_SHOWCASE_REVIEW [--format resolve|premiere|finalcut|otio|all] [--handles 0..2] [--graphics] [--notes] [--dry-run] --json',relink:'TIMELINE_FOLDER --json',
-  start:'[PARENT] [--open]', inbox:'COLLECTION --json', listen:'COLLECTION MEDIA_ID [--lang TAG]', handoff:'COLLECTION [local|chat] [--agent dot|duet|muse|other] [--provider native|higgsfield|other] [--brief TEXT] [--speech]', assemble:'COLLECTION PLAN.json|- [--dry-run] --json',
+  start:'[PARENT] [--open] · keep it running in the background',wait:'[FOLDER] [--timeout SECONDS] --json · returns when the person sends or approves something in the app',say:'FOLDER TEXT · show what you are doing in the app', inbox:'COLLECTION --json', listen:'COLLECTION MEDIA_ID [--lang TAG]', handoff:'COLLECTION [local|chat] [--agent dot|duet|muse|other] [--provider native|higgsfield|other] [--brief TEXT] [--speech]', assemble:'COLLECTION PLAN.json|- [--dry-run] --json',
   motion:'[DIRECTORY VIDEO --title TEXT --brand NAME [--music FILE --offset SEC --target DESTINATION]]',
   provider:'[native|higgsfield|other] [quote FILE --cli ABSOLUTE-PATH --allow-web --consent] --json',cues:'FILE [--fps 30 --duration 10 --start 0] --json',scene:'NEW-DIRECTORY [--music FILE --title TEXT]',studio:'DIRECTORY [--lang TAG --title TEXT --profile ID --variation 1|2|3 --target DESTINATION --treatment auto|iris|fold|blinds|calm|poster]',fonts:'[--title TEXT --lang BCP47 | --list-support]',profiles:'[ID]',copy:'FILE|- [--profile ID]',
   compare:'PROJECT FIRST.mp4 SECOND.mp4 [--brief TEXT]',showcase:'PROJECT --scan --url URL --brief TEXT [--reference STYLE.json] or PROJECT PLAN.json [--dry-run | --capture [--allow-web] [--allow-writes] | --preview | --render --approved REV] [--target PROFILE]',watch:'PROJECT FILE [--speech] [--start SEC --duration SEC] or PROJECT URL --allow-web [--limit 16 | --gemini --model NAME --paid]',
   init:'PROJECT RAW [--profile ID --variation 1|2|3] [--cut-fillers] [--diarize] [--speakers N] --brief TEXT --target instagram-reels --lang pt',inspect:'PROJECT [--query TEXT | --beat ID] [--offset N --limit N] [--include-words]',apply:'PROJECT FILE|- [--dry-run]',guide:'[TOPIC]',frame:'PROJECT --beat ID [--target PROFILE] | --stage source|rough|review --at SEC | --asset NAME [--at SEC]',audit:'PROJECT --stage source|rough|review',hooks:'PROJECT',fillers:'PROJECT',reframe:'PROJECT [--apply] [--smooth 0.75] [--fps 2] [--beat ID] [--dry-run]',index:'COLLECTION_OR_PROJECT','find-broll':'COLLECTION_OR_PROJECT --query TEXT [--limit 5]',connect:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',mcp:'[PROJECT_OR_COLLECTION] [--share-text] [--share-media] [--write]',status:'PROJECT',
-  rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final|all --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--codec h264|hevc|av1] [--fast] [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''
+  replace:'PROJECT NEW_TAKE.mp4 (keeps the edit and history, and the old take in raw/)',rough:'PROJECT',serve:'PROJECT [--open]',edit:'PROJECT JSON [--dry-run]',plan:'PROJECT JSON [--dry-run]',approve:'PROJECT cut|board|final|all --revision N (explicit human decision only)',render:'PROJECT --engine hyperframes|remotion [--codec h264|hevc|av1] [--fast] [--master]',export:'PROJECT',formats:'','social-plan':'PROJECT [JSON]',social:'PROJECT --targets LIST [--dry-run]',restore:'PROJECT OLD_REVISION --revision CURRENT',brand:'PROJECT KIT [--logo FILE --font FILE]','brand-preview':'PROJECT','apply-brand':'PROJECT --revision N',music:'PROJECT FILE --revision N [--gain DB --offset SEC --bpm BPM]',align:'PROJECT --revision N',avatar:'PROJECT [--import FILE] · see help for opt-in remote jobs','save-style':'PROJECT NAME','use-style':'PROJECT NAME','check-update':'',update:'',doctor:'',version:'',idea:'TEXT',ideas:''
  },topics,audiences:audiences.map(a=>a.id),approvals:['cut','board','final'],network:'Local by default. Explicit web capture, reference analysis, external avatar service, provider estimates, installation and update checks are separate.',profiles:profiles().map(x=>x.id)
 };
 export function requireFields(obj,keys){
@@ -89,6 +90,8 @@ function action(p,e,o){
   const prev=idx>=0?e.audioTracks[idx]:{};
   const next={...prev,id:o.id};
   for(const k of ['asset','at','start','end','gainDb','duck'])if(o[k]!==undefined)next[k]=o[k];
+  // What on screen makes this sound. An empty text removes it.
+  if(o.cue!==undefined){check(typeof o.cue==='string','Invalid audio track cue.');if(o.cue.trim())next.cue=o.cue.trim();else delete next.cue}
   if(idx>=0)e.audioTracks[idx]=next;else e.audioTracks.push(next);
   return;
  }
@@ -227,6 +230,23 @@ export function fillers(p){
  }
  return {revision:p.edit.revision,language:langCode,count:retained.length,fillers:retained,totalInSource:findFillers(p.words,langCode).length};
 }
+// Things worth a second look, measured from the edit. They are prompts to think, never errors.
+export function craft(p,all=outputBoard(p)){
+ const out=[],add=(code,text,guide,shots)=>out.push({code,text,guide,...(shots?{shots:shots.map(b=>b.id)}:{})}),e=p.edit;
+ const seconds=all.reduce((n,b)=>n+b.end-b.start,0),joins=all.slice(1).filter(b=>b.transition&&b.transition!=='none'),titled=all.filter(b=>b.title);
+ const split=(e.overlays||[]).filter(o=>/^split/.test(o.mode||'')),beside=titled.filter(b=>['left','right'].includes(b.placement));
+ if(split.length+beside.length>1)add('SIDE_BY_SIDE','Several moments put text or a picture on one side. Use the whole frame unless the idea is a comparison.','look',beside);
+ const same=titled.length>2&&titled.every(b=>b.placement===titled[0].placement&&b.motion===titled[0].motion);
+ if(same)add('SAME_LAYOUT','Every title enters the same way in the same place. Change the scale, the place or the movement at the turn of the film.','movement',titled);
+ if(joins.length>2&&joins.every(b=>b.transition===joins[0].transition))add('SAME_JOIN','Every visible join is the same transition. Keep it for the turn and try cuts elsewhere.','transitions',joins);
+ else if(all.length>4&&joins.length===all.length-1)add('NO_CUTS','Every join is a visible transition. Most joins should be cuts.','transitions',joins);
+ if(seconds>=6&&!p.words.length&&!(e.audioTracks||[]).length)add('NO_DESIGNED_SOUND','Nobody speaks and no sound was placed. Keep the real sound of the footage, use lume sounds match, or confirm that silence is the choice.','soundscape');
+ const loose=(e.audioTracks||[]).filter(a=>!a.cue&&!a.duck);
+ if(loose.length)add('SOUND_WITHOUT_CAUSE','Sounds that do not say what on screen makes them: '+loose.slice(0,12).map(a=>a.id).join(', ')+'. Look at each moment with lume sounds check. Write the cue, change the sound or remove it.','soundscape');
+ if(p.words.length&&!e.mix)add('VOICE_NOT_MIXED','There is speech and no voice treatment or loudness target.','sound');
+ if(p.words.length&&!e.style.captions&&p.cfg.height>p.cfg.width)add('NO_CAPTIONS','A vertical film with speech has captions off. Many people watch without sound.','styles');
+ return out;
+}
 export function inspect(p,opt={}){
  const {query,beat}=opt,limit=Number(opt.limit??20),offset=Number(opt.offset??0);
  check(Number.isInteger(limit)&&limit>=1&&limit<=100&&Number.isInteger(offset)&&offset>=0,'Use limit 1..100 and offset >= 0.');
@@ -241,7 +261,7 @@ export function inspect(p,opt={}){
   ...(opt.includeWords?{sourceWords:allWords.slice(offset,offset+limit).map(w=>({...w,kept:all.some(b=>selected(b,w)),corrected:p.edit.corrections?.[w.id]})),wordCount:allWords.length}:{}),
   notes:p.edit.notes,assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpe?g|webp|png|mp4|mov|mkv|webm|m4v)$/i.test(n)),references:fs.readdirSync(p.f('references')).filter(nameOK),
   style:p.edit.style,brand:p.edit.brand||null,mix:p.edit.mix||null,overlays:p.edit.overlays||[],audioTracks:p.edit.audioTracks||[],score:p.edit.score?{file:p.edit.score.file,bpm:p.edit.score.bpm,gain:p.edit.score.gain,offset:p.edit.score.offset}:null,
-  social:design(p),issues:problems(p,portion),cutWarnings:read(p.f('edit','suggestions.json')).issues,
+  social:design(p),issues:problems(p,portion),craft:craft(p,all),cutWarnings:read(p.f('edit','suggestions.json')).issues,
   review:s.gates.render?p.f('exports','review-'+p.edit.render.key+'.mp4'):null};
 }
 export function agentError(err){

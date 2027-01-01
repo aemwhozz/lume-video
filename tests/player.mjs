@@ -16,7 +16,7 @@ try{
  page.on('dialog',d=>d.accept());
  page.setDefaultTimeout(7000);
  await page.goto(url);
- await page.waitForSelector('.word');
+ await page.locator('nav [data-tab=cut]').click();await page.waitForSelector('.word');
  await page.waitForFunction(()=>document.querySelector('video').readyState>=2);
  const player=page.locator('video');
  await page.locator('#play').click();
@@ -36,13 +36,13 @@ try{
  await page.mouse.move(edge.x+3,edge.y+10);await page.mouse.down();await page.mouse.move(edge.x-24,edge.y+10,{steps:4});await page.mouse.up();
  const after=await page.locator('.clip').first().boundingBox();assert(after.width<before.width);
  await page.locator('#undo').click();
- await page.locator('[data-tab=board]').click();await page.locator('.thumb').first().waitFor();
+ await page.locator('nav [data-tab=board]').click();await page.locator('.thumb').first().waitFor();
  await shot('storyboard');
- await page.locator('[data-tab=review]').click();
+ await page.locator('nav [data-tab=review]').click();
  await page.locator('input[aria-label="Nota neste ponto"]').fill('Verificar a luz');await page.getByText('Adicionar',{exact:true}).click();
  assert.equal(await page.locator('.note').count(),1);
  await page.locator('#undo').click();
- await page.locator('[data-tab=cut]').click();
+ await page.locator('nav [data-tab=cut]').click();
  if(process.env.LUME_TEST_SAVE==='1'){
   await page.locator('#save').click();await page.waitForFunction(()=>document.querySelector('#save').disabled);
   assert.equal(open(project).edit.revision,p.edit.revision+1);
@@ -50,7 +50,7 @@ try{
   await page.locator('#actions button').first().click();await page.waitForSelector('input[aria-label="Nota neste ponto"]');
  }
  const denied=await fetch(url+'save',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});assert.equal(denied.status,409);
- await page.setViewportSize({width:390,height:844});await page.locator('[data-tab=cut]').click();await shot('mobile');
+ await page.setViewportSize({width:390,height:844});await page.locator('nav [data-tab=cut]').click();await shot('mobile');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);console.log('playback, split, undo, restore, drag, storyboard, notes, local-only writes, mobile · OK');
 }finally{await browser.close();server.close()}

@@ -14,3 +14,5 @@ __pycache__/
 work/
 videos/
 *.log
+
+!docs/films/*.mp4

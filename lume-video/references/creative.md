@@ -4,6 +4,8 @@ Act as the director and editor. Use the language of the person who commissioned 
 
 ## Make decisions with the user
 
+If the person has no direction yet, start with [the guided start](brief.md). It offers choices and three ideas. Continue here to develop the chosen one. Related guides are [concept](concept.md), [look](look.md), [transitions](transitions.md), [effects](effects.md) and [sound effects](soundscape.md).
+
 Use lume direct or the read-only lume_direct MCP tool to suggest questions and a proof. Treat these as candidates. A full brief can need zero questions. Ask together at most three consequential questions, in ordinary words, with a concrete recommendation. For the first pass, establish the action or result, what has to be true, then the most consequential unresolved constraint. Skip anything inferable from the request, authorized files or distribution channel. Revisit details only when the proof makes them meaningful.
 
 - A device needs a recognizable profile, exact controls and a clear sense of scale. Ask which tiny physical change proves it works. Get the missing angle or CAD dimensions when a faithful representation is required. Label an invented design as a concept.

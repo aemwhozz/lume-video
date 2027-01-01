@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import {ff,init,open,update,approve,board,outputTimes,outputBoard,summary,suggest,still,defaults,videoAsync,video,write,chrome,playwright} from '../core.mjs';
+import {ff,init,open,update,replaceSource,approve,board,outputTimes,outputBoard,summary,suggest,still,defaults,videoAsync,video,write,chrome,playwright} from '../core.mjs';
 import {apply,inspect} from '../agent.mjs';
 import {align} from '../extras.mjs';
 import {indexBroll} from '../broll.mjs';
@@ -343,6 +343,7 @@ test('editor trims, word cuts and splits keep B-roll in sync', needsBrowser, asy
   const page = await browser.newPage({viewport: {width: 1440, height: 920}}), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(server.localURL);
+  await page.locator('[data-tab=cut]').click();
   await page.waitForSelector('.word');
   const state = () => page.evaluate(() => ({clips: e.clips, designs: e.designs, notes: e.notes}));
   // Remove the word in the middle: the second half keeps the look and moves on in the B-roll.
@@ -362,4 +363,26 @@ test('editor trims, word cuts and splits keep B-roll in sync', needsBrowser, asy
   s = await state();
   assert.deepEqual([s.clips[0].start, s.designs.a.offset], [0, 1]);
   assert.deepEqual(errors, []);
+});
+
+test('a new take replaces the footage inside the same project', {skip: !hasFF}, async t => {
+  const dir = temp(t, 'take'), one = path.join(dir, 'one.mp4'), two = path.join(dir, 'two.mp4'), short = path.join(dir, 'short.mp4');
+  await footage(one, '640x360', 4); await footage(two, '640x360', 4, 'blue'); await footage(short, '640x360', 1);
+  const root = path.join(dir, 'p');
+  init(root, one, {fps: 30, size: '640x360'});
+  let p = open(root);
+  p = apply(p, {revision: p.edit.revision, operations: [{op: 'set', id: p.edit.clips[0].id, fields: {captionStyle: 'pop', title: 'Kept'}}]}, false);
+  p = open(root);
+  const before = p.edit, old = p.cfg.sha;
+  assert.throws(() => apply(open(root), {revision: before.revision, operations: [{op: 'set', id: before.clips[0].id, fields: {captionStyle: 'neon'}}]}, false), /captionStyle/);
+  assert.throws(() => replaceSource(open(root), short), /Shorten the edit/);
+  assert.equal(open(root).cfg.sha, old, 'a refused take changes nothing');
+  replaceSource(open(root), two, before.revision);
+  const now = open(root);
+  assert.notEqual(now.cfg.sha, old);
+  assert.equal(now.edit.revision, before.revision + 1);
+  assert.deepEqual(now.edit.clips, before.clips);
+  assert.equal(now.edit.designs[before.clips[0].id].captionStyle, 'pop');
+  assert.ok(fs.readdirSync(now.f('raw')).some(f => f.startsWith('previous-001.')), 'the old take is kept');
+  assert.throws(() => replaceSource(open(root), one, before.revision), /Stale/);
 });

@@ -18,12 +18,121 @@ function refreshDirection(){
  if(provider!=='native')summary.push(provider==='higgsfield'?'Avaliar Higgsfield':'Avaliar outro serviço');
  $('lookSummary').textContent=summary.join(' · ')||(Object.keys(d).length?'Custom direction':'AI can help you choose.');
  const idea=!active().length,canStart=!idea||!!$('brief').value.trim()||!!Object.keys(d).length;
- $('show').disabled=$('copy').disabled=!canStart;
+ $('send').disabled=$('show').disabled=$('copy').disabled=!canStart;
  if(idea){
   $('modehelp').textContent='Start with just an idea. Add videos, photos, or audio here when ready to assemble.';
   $('returnHelp').textContent='Add media files before asking AI for an edit plan.';
  }
 }
+// Guided start. The server owns the questions and the plan, this only draws them.
+let guided=null;
+$('guide').onclick=()=>{
+ if(!library||busy)return;
+ let pt=/^pt\b/i.test(navigator.language);
+ const say=(en,p)=>pt?p:en,current=project;
+ const typed=$('brief').value.trim(),again=!!guided&&typed===guided.text;
+ const original=again?guided.original:typed,kinds=new Set(active().map(i=>i.kind));
+ let answers=again?{...guided.answers}:{
+  ...(typed&&typed.length<=300?{subject:typed}:{}),
+  ...($('target').value?{target:$('target').value}:{}),
+  ...(kinds.has('video')?{material:'footage'}:kinds.size?{material:'stills'}:{})};
+ const trail=[];
+ let draftSubject='';
+ const box=el('div',null,'guide'),msg=el('p','','alert');msg.setAttribute('role','alert');
+ const show=(title,step,...nodes)=>{
+  const bar=el('div',null,'guideTop');
+  if(trail.length)bar.append(btn('← '+say('Back','Voltar'),()=>{answers=trail.pop();go()},'link'));
+  const swap=btn(pt?'English':'Português',()=>{const text=$('guideSubject')?.value.trim();if(text)draftSubject=text;pt=!pt;go()},'link');
+  swap.lang=pt?'en':'pt';bar.append(el('span',step?step+' / 3':''),swap);box.lang=pt?'pt':'en';
+  msg.textContent='';box.replaceChildren(bar,...nodes,msg);
+  modal(title,box);popup.scrollTop=0;
+  const heading=$('dialogue').querySelector('h2');heading.tabIndex=-1;heading.focus();
+ };
+ const advance=next=>{trail.push(answers);answers=next;return go()};
+ async function go(){
+  for(const b of box.querySelectorAll('button'))b.disabled=true;
+  try{
+   const step=await api('brief',{answers,lang:pt?'pt':'en'});
+   answers=step.answers;
+   (step.stage==='ask'?ask:step.stage==='choose'?choose:ready)(step);
+  }catch(e){
+   msg.textContent=e.message;
+   if(!popup.open)modal(say('Start a video','Começar um vídeo'),box);
+   box.append(msg);for(const b of box.querySelectorAll('button'))b.disabled=false;
+  }
+ }
+ function ask(step){
+  const picked={},nodes=[];
+  let subject;
+  if(step.open){
+   const l=el('label',step.open.question);subject=el('textarea');subject.id='guideSubject';subject.rows=2;subject.maxLength=300;subject.value=answers.subject||draftSubject;
+   subject.placeholder=say('A neighbourhood bakery that bakes through the night','Uma padaria de bairro que coze durante a noite');
+   l.append(subject);nodes.push(l);
+  }
+  const ok=btn(say('Continue','Continuar'),()=>{
+   const text=subject?.value.trim();
+   if(subject&&!text){msg.textContent=say('Write one sentence about the video.','Escreve uma frase sobre o vídeo.');return subject.focus()}
+   // Anything left blank is delegated. The last step lists it as an assumption.
+   advance({...answers,...(text?{subject:text}:{}),...Object.fromEntries(step.questions.map(q=>[q.id,picked[q.id]||'auto']))});
+  },'primary');
+  for(const q of step.questions){
+   const set=el('fieldset',null,'choices');set.append(el('legend',q.question));
+   for(const o of q.options.concat({id:'auto',label:say('Decide for me','Decide por mim'),description:''})){
+    const l=el('label'),r=el('input');r.type='radio';r.name='guide-'+q.id;r.value=o.id;r.onchange=()=>{picked[q.id]=o.id};
+    const t=el('span');t.append(el('strong',o.label));
+    if(o.recommended)t.append(el('em',say('Suggested','Sugestão')));
+    if(o.description)t.append(el('small',o.description));else l.className='auto';
+    l.append(r,t);set.append(l);
+   }
+   nodes.push(set);
+  }
+  show(step.round===1?say('Start a video','Começar um vídeo'):say('Find the tone','Encontrar o tom'),step.round,...nodes,ok);
+ }
+ function choose(step){
+  const cards=step.ideas.map((idea,i)=>{
+   const card=el('section',null,'idea'),list=el('dl');
+   const name=el('h3',idea.name);if(!i)name.append(el('em',say('I would start here','Eu começava por aqui')));
+   for(const [k,v] of [[say('Opens','Abre'),idea.opening],[say('Turns','Muda'),idea.turn],[say('Ends','Acaba'),idea.ending]])list.append(el('dt',k),el('dd',v));
+   card.append(name,el('p',idea.idea),list,btn(say('Choose this idea','Escolher esta ideia'),()=>advance({...answers,concept:idea.id}),i?'':'primary'));
+   card.querySelector('button').setAttribute('aria-label',say('Choose: ','Escolher: ')+idea.name);
+   return card;
+  });
+  show(say('Three ways to tell it','Três formas de contar'),3,...cards);
+ }
+ function ready(plan){
+  const clock=n=>n.toLocaleString(pt?'pt-PT':'en-US',{maximumFractionDigits:1})+' s';
+  const beats=el('ol',null,'beats');
+  for(const b of plan.beats){const li=el('li');li.append(el('span',clock(b.start)),el('strong',b.job));if(b.picture)li.append(el('small',b.picture));beats.append(li)}
+  const swatches=el('div',null,'swatches');
+  for(const c of Object.values(plan.look.colors)){const s=el('span');s.style.background=c;s.title=c;swatches.append(s)}
+  swatches.append(el('span',plan.look.name+' · '+[...new Set(plan.look.fonts)].join(' + ')));
+  const saved=current?.direction||ideaDirection,brandKeys=['ink','paper','accent','titleFont','captionFont'].filter(k=>saved[k]&&saved[k]!==guided?.direction[k]&&saved[k]!==plan.direction[k]);
+  const keep=el('label',null,'keep'),tick=el('input');tick.type='checkbox';tick.checked=true;
+  keep.append(tick,say(' Keep the fonts and colours I already chose',' Manter as letras e cores que já escolhi'));
+  const names={type:say('kind of film','tipo de filme'),look:say('feeling','ambiente'),sound:say('sound','som'),concept:say('idea','ideia'),goal:say('goal','objetivo'),material:'material',place:say('destination','destino')};
+  const use=btn(say('Use this direction','Usar esta direção'),async()=>{
+   use.disabled=true;msg.textContent='';
+   try{
+    const direction={...plan.direction,...(brandKeys.length&&tick.checked?Object.fromEntries(brandKeys.map(k=>[k,saved[k]])):{})};
+    if(current){await api('direction/'+current.id,{direction,revision:current.directionRevision});await reload(current.id)}
+    else{await api('idea',{direction});ideaDirection=direction}
+    const text=(original&&original!==plan.answers.subject?original+'\n\n':'').concat(plan.text).slice(0,5000);
+    guided={text:text.trim(),answers:plan.answers,original,direction};
+    $('brief').value=text;$('target').value=plan.target;explain();popup.close();
+    $('status').textContent=say('Direction ready. Send it to your agent.','Direção pronta. Envia-a ao agente.');
+    $('send').focus();
+   }catch(e){msg.textContent=e.message;use.disabled=false}
+  },'primary');
+  const again=(label,key)=>btn(label,()=>{const next={...answers};delete next[key];if(key==='look')delete next.concept;advance(next)});
+  const row=el('div',null,'guideActions');
+  row.append(use,again(say('Another idea','Outra ideia'),'concept'),again(say('Another feeling','Outro ambiente'),'look'));
+  show(plan.idea.name,0,el('p',plan.summary),swatches,beats,
+   ...(plan.assumed.length?[el('p',say('I decided for you: ','Decidi por ti: ')+plan.assumed.map(k=>names[k]).join(', ')+'.','note')]:[]),
+   el('p',say('You will need: ','Vais precisar de: ')+plan.needs.join(' '),'note'),
+   ...(brandKeys.length?[keep]:[]),row);
+ }
+ go();
+};
 $('creative').onclick=async()=>{
  if(!library?.creative||busy)return error('Volta a abrir o Lume para usar esta opção.');
  const {choices,colors}=library.creative,fields={},main=el('div',null,'lookGrid'),details=el('details',null,'lookMore'),styling=el('div',null,'lookGrid');
@@ -391,7 +500,7 @@ async function transcribe(f){
   await reload(project.id);$('speech').checked=false;explain();lock();modal('Fala · '+result.language,text,el('p','A mensagem pode incluir até 2 000 caracteres por gravação, com tempos. Podes desmarcar a opção antes de copiar.','note'));
  }catch(e){fail(e)}
 }
-for(const field of document.querySelectorAll('input[name=mode],#brief,#target,#speech'))field.oninput=()=>{if(field.name==='mode')$('speech').checked=false;explain()};
+for(const field of document.querySelectorAll('input[name=mode],#brief,#target,#speech'))field.oninput=()=>{sentAt=0;if(field.name==='mode')$('speech').checked=false;explain()};
 function showPrompt(text){
  const request=draft(),t=el('textarea');t.readOnly=true;t.value=text;t.rows=12;t.setAttribute('aria-label','Pedido para a IA');
  modal('Pedido para a IA',el('p',mode()==='local'&&active().length?'Este pedido revela a pasta e os nomes dos ficheiros. Copia apenas para um agente local de confiança.':request.speech?'Este pedido inclui excertos de fala. Confirma que os podes partilhar.':'Confere o texto que vais partilhar.','note'),t,btn('Copiar',async()=>{try{await navigator.clipboard.writeText(text);popup.close();copied();if(project)await api('remember/'+project.id,request)}catch(e){if(t.isConnected)t.select();else error(e)}},'primary'));
@@ -409,6 +518,30 @@ async function promptText(copy){
   if(copy){try{await navigator.clipboard.writeText(text);copied();return}catch{}}
   showPrompt(text);
  }catch(e){fail(e)}
+}
+// Straight to the agent on this computer. Nothing to copy or paste.
+$('send').onclick=async()=>{
+ try{
+  error();lock('A enviar ao agente…');
+  const state=await api('send'+(project?'/'+project.id:''),{...draft(),direction:project?undefined:ideaDirection});
+  lock();sentAt=Date.now();$('status').textContent='';drawLive(state);
+ }catch(e){fail(e)}
+};
+let sentAt=0;
+const ptUI=/^pt\b/i.test(navigator.language);
+const steps={inbox:['Looking at your files','A ver os teus ficheiros'],listen:['Transcribing speech','A transcrever a fala'],assemble:['Assembling the cut','A montar o corte'],init:['Preparing the project','A preparar o projeto'],apply:['Editing the shots','A editar os planos'],reframe:['Following faces','A seguir os rostos'],index:['Looking through the images','A analisar as imagens'],audit:['Checking picture and sound','A verificar imagem e som'],rough:['Rendering the rough cut','A criar o primeiro corte'],render:['Rendering the video','A renderizar o vídeo'],social:['Preparing the formats','A preparar os formatos'],export:['Exporting','A exportar'],timeline:['Preparing the timeline','A preparar a timeline'],showcase:['Building the demo','A criar a demonstração'],music:['Adding music','A juntar a música'],align:['Aligning to the music','A alinhar com a música']};
+function drawLive({listening,pending,activity}){
+ const say=(en,pt)=>ptUI?pt:en;
+ $('send').classList.toggle('linked',listening);
+ $('agentState').textContent=pending?listening?say('Sending…','A enviar…'):say('Sent. Your agent gets it the next time it checks the app. Write “check Lume” in the chat to speed it up.','Enviado. O agente recebe quando voltar a ver a aplicação. Escreve “vê o Lume” no chat para acelerar.')
+  :sentAt?say('Your agent received it.','O agente recebeu.'):listening?say('Your agent is connected and waiting.','O agente está ligado e à espera.'):say('No agent is listening yet. Ask yours to “open Lume”.','Ainda nenhum agente está a ouvir. Pede ao teu para “abrir o Lume”.');
+ const text=activity&&(activity.text||steps[activity.cmd]&&steps[activity.cmd][ptUI?1:0]+(activity.state==='done'?' · '+say('done','feito'):activity.state==='failed'?' · '+say('failed','falhou'):'…'));
+ $('live').hidden=!text;$('live').dataset.state=activity?.state||'working';
+ if(text&&$('liveText').textContent!==text)$('liveText').textContent=text;
+}
+async function pollLive(){
+ if(document.hidden)return;
+ try{drawLive(await api('live'))}catch{}
 }
 $('copy').onclick=()=>promptText(true);$('show').onclick=()=>promptText(false);
 
@@ -509,7 +642,7 @@ async function boot(){
   lock('Opening Lume…');await getLibrary();
   const id=location.hash.slice(1);
   await reload(library.collections.some(c=>c.id===id)?id:null);explain();lock();
-  setInterval(refresh,3000);document.addEventListener('visibilitychange',refresh);
+  pollLive();setInterval(pollLive,1500);setInterval(refresh,3000);document.addEventListener('visibilitychange',refresh);
  }catch(e){fail(e)}
 }
 boot();

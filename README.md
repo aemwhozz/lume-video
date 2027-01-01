@@ -31,8 +31,28 @@
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/orbita.mp4">Órbita · Motion</a><br>
-  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">download all six films with an offline player</a>.</sub>
+  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">download the first six films with an offline player</a>.</sub>
 </p>
+
+---
+
+## What you can ask for
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#passagens"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/passagens.jpg"><img src="docs/films/passagens.gif" width="100%" alt="Words as tall as the frame bend and break apart. A round picture in front shows a bell, a camera, a van, a knife and an owl in turn."></picture></a><br><strong>22 transitions</strong><br><sub>“Show me all the transitions in one short film so I can choose.”</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#sons"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/sons.jpg"><img src="docs/films/sons.gif" width="100%" alt="The word knife is sliced in two, a shutter opens, a bell rings and a wave swallows its own name."></picture></a><br><strong>Real sound</strong><br><sub>“Let me see every sound. Use real recordings and let them move the letters.”</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#metamorfose"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/metamorfose.jpg"><img src="docs/films/metamorfose.gif" width="270" alt="A sun becomes a lemon, a fish, a leaf and a moon while each word folds into the next across the whole frame."></picture></a><br><strong>Morphs</strong><br><sub>“Turn one shape into five things. Use the whole frame and let each sound belong to what we see.”</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#luz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/luz.jpg"><img src="docs/films/luz.gif" width="200" alt="A band of daylight swells through the year with the hours written inside it, beside a tree that changes with the seasons, then closes into a flower."></picture></a><br><strong>Data films</strong><br><sub>“Turn a year of data into a vertical film with one clear image.”</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="docs/GALLERY.md#legendas"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/legendas.jpg"><img src="docs/films/legendas.gif" width="100%" alt="One sea from sunrise to moonlight in a single shot, with captions that change style along the way."></picture></a><br><strong>Four caption styles</strong><br><sub>“Take me through a day at the sea in one shot, and change the caption style with the light.”</sub></td>
+</tr>
+</table>
+
+All five were drawn with code and edited in Lume on a local computer. The sounds are [real recordings](examples/sounds/SOURCES.md) in the public domain. [Watch them with sound](docs/GALLERY.md#metamorfose) or [run the script that makes them](examples/studies.mjs).
 
 ---
 
@@ -119,10 +139,9 @@ lume gif dial.mp4 --width 480 --fps 20 --output dial.gif
 ```sh
 lume init ./edits/demo ./recording.mp4 --target instagram-reels --lang en
 lume inspect ./edits/demo --include-words --json
+lume serve ./edits/demo --open            # Opens the live timeline. Press play, no render needed
 lume apply ./edits/demo ops.json --dry-run --json
-lume apply ./edits/demo ops.json --json
-lume rough ./edits/demo
-lume serve ./edits/demo --open            # Live-reloads via SSE on agent edits
+lume apply ./edits/demo ops.json --json   # Repeat on the same project. The timeline updates by itself
 lume approve ./edits/demo all --revision 2
 lume render ./edits/demo --fast           # Parallel HW-accelerated render + native ASS captions
 lume approve ./edits/demo final --revision 3
@@ -141,6 +160,15 @@ lume export ./edits/demo
 | **MCP client** | Run `lume connect` for read-only discovery, `lume connect PATH --share-text --share-media --write` for stdio MCP, or `lume mcp PATH --http` for localhost Bearer-authenticated Streamable HTTP. Supports `resources`, `prompts`, `notifications/progress`, `lume_fillers`, `lume_reframe`, `lume_find_broll`, `lume_formats`, `lume_listen`, `lume_moments`, and `lume_clip`. See [SECURITY.md](SECURITY.md). |
 | **Web chat without local files** | In the app, click **View prompt** → **Copy prompt for AI**, attach only the preview contact sheets you choose, then paste the returned JSON into **Paste AI plan**. [Portable planner skill](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/latest/download/Lume-for-AI.txt) |
 
+### The result depends on the models you use
+
+Lume is the editor. It cuts, joins, captions, mixes and renders, and it does that the same way with any assistant. The rest comes from the models around it:
+
+- **The model directing the edit** chooses the idea, the shots, the rhythm and the sound. A stronger model, with a clear brief and good references, usually makes a better film.
+- **The model generating footage, images, voice or music** sets the quality of that material. Lume can cut around a weak shot. It cannot add detail or believable movement that the model did not produce.
+
+Lume does not include a video generation model. Use your own footage, or the generation service you prefer with your own account, and test one short shot before you pay for a whole film. The five films above used no video generation model: an assistant wrote code that draws them and Lume edited the result.
+
 ---
 
 ## Key Workflows & Guides
@@ -151,6 +179,12 @@ lume export ./edits/demo
 | **Multi-clip collections & AI handoff** | `lume guide inbox` · [inbox.md](lume-video/references/inbox.md) |
 | **Clips, GIFs & highlight detection** | `lume guide moments` · [moments.md](lume-video/references/moments.md) |
 | **Native social framing & safe areas** | `lume formats --json` · `lume social PROJECT --targets ...` · [delivery.md](lume-video/references/delivery.md) |
+| **No idea where to start** | `lume brief` · **Not sure what to make?** in the app · `lume guide brief` · [brief.md](lume-video/references/brief.md) |
+| **Work with your agent in the app** | **Send to agent** in the app and editor · `lume wait` · `lume say` · [live.md](lume-video/references/live.md) |
+| **Concept, look, transitions, morphs & effects** | `lume guide concept` · `look` · `transitions` · `effects` |
+| **Real recordings, ready to place** | `lume sounds "waves"` · [sources](examples/sounds/SOURCES.md) |
+| **Everything Lume can do, and the check before showing a film** | `lume guide craft` · [craft.md](lume-video/references/craft.md) |
+| **Original sound effects** | `lume sfx` · [soundscape.md](lume-video/references/soundscape.md) |
 | **Creative direction, brand kits, 3D & sound** | `lume direct` · `lume cues` · `lume guide creative` · [creative.md](lume-video/references/creative.md) |
 | **Product demos & walkthroughs** | `lume showcase` · [showcase.md](lume-video/references/showcase.md) |
 | **Reference video analysis** | `lume watch` · [watch.md](lume-video/references/watch.md) |
