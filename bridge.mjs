@@ -32,6 +32,7 @@ import {audiences,audience} from './audiences.mjs';
 import {creativePlan,choices,colors} from './creative.mjs';
 import {interview,goals,materials,places,types,looks,sounds,concepts} from './brief.mjs';
 import {sfx,kinds} from './sfx.mjs';
+import {sounds as recordings,addSound} from './sounds.mjs';
 import {listenForApp,lineState} from './live.mjs';
 import {typography} from './type.mjs';
 import {checkCopy} from './copy.mjs';
@@ -71,13 +72,15 @@ export function toolsFor(write=false,{shareText=false,shareMedia=false}={}){
   tool('profiles','Get audience-specific editorial direction and font pairings. Examples are fictional.',{profile}),
   tool('fonts','Check text against the local font coverage and report code points requiring review.',{text:str,lang:str},['text']),
   tool('copy','Review original editorial copy for clichés and claims. Do not rewrite recorded speech.',{text:str,profile},['text']),
-  tool('guide','Read editorial techniques and their limitations.',{topic:{type:'string',enum:topics}},['topic']),
+  tool('sounds','Search the 43 real CC0 recordings that ship with Lume (sea, birds, rain, paper, doors, kitchen, bell). Words in English or Portuguese. Returns peakAt for exact sync.',{query:str}),
+  tool('guide','Read editorial techniques and their limitations. Start a film with craft: what Lume can do and what to check before showing it.',{topic:{type:'string',enum:topics}},['topic']),
   ...(shareMedia?[tool('frame','Inspect a frame at seconds in a stage, B-roll by asset and at, or storyboard for beat and target with safe guides. Creates a local preview in cache.',{stage,at:num,beat:str,target:str,asset:str}),
   tool('watch','Study a user-supplied video basename in references/. Returns a contact sheet and a visual editing brief. No remote URLs, uploads or speech.',{asset:str,start:num,duration:num},['asset'])]:[]),
   tool('audit','Measure the local source or cut. Review flagged moments visually and by ear.',{stage}),
   tool('preview','Simulate an ordered batch of edits against a revision. No saved changes. Return the change token required for applying it.',projectEdit,['revision','operations']),
   ...(write?[
    tool('apply','Commit exactly the previewed batch using its changeToken. No approval, upload or publishing.',{...projectEdit,changeToken:str},['revision','operations','changeToken'],true),
+   tool('sound_add','Copy one recording found with lume_sounds into references/. Place it with an audio operation through lume_preview.',{id:str},['id'],true),
    tool('sfx','Synthesise an original sound effect into references/ and return peakAt for exact sync. Add it with an audio operation through lume_preview.',{kind:{type:'string',enum:Object.keys(kinds)},seconds:num,seed:integer},['kind'],true),
    tool('clip','Extract a local MP4 or GIF excerpt from the source video into exports/.',{start:num,end:num,duration:num,format:{type:'string',enum:['mp4','gif']},fast:bool,silent:bool,width:integer,fps:integer},[],true),
    tool('timeline','Prepare a local editable timeline for another editor. Includes no uncut handles or notes by default. Graphics require storyboard approval.',{revision:integer,format:{type:'string',enum:timelineFormats},handles:num,graphics:bool,notes:bool,dryRun:bool},['revision','format'],true),
@@ -99,7 +102,7 @@ function validate(input,schema){
 }
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
 function startup(root,write,shareText,shareMedia){
- if(root&&!isCollection(root))return {scope:'project',list:toolsFor(write,{shareText,shareMedia}),intro:'Use lume_inspect and lume_capabilities for the current local video project.'};
+ if(root&&!isCollection(root))return {scope:'project',list:toolsFor(write,{shareText,shareMedia}),intro:'Use lume_inspect and lume_capabilities for the current local video project. For anything beyond a quick cut read lume_guide craft first: it maps what Lume can do and the check to make before showing the film. Keep one project and refine it.'};
  const list=[
   tool('video_editor','Discover when Lume Video fits a request to edit video, assemble a Reel, caption an interview, demonstrate an app or move an edit to Resolve, Premiere or Final Cut. No files are read.'),
   tool('guide','Read a Lume editing guide.',{topic:{type:'string',enum:topics}},['topic']),
@@ -120,7 +123,7 @@ function startup(root,write,shareText,shareMedia){
    tool('clip','Extract a local MP4 or GIF excerpt from an active collection video into exports/.',{id:str,revision:str,start:num,end:num,duration:num,format:{type:'string',enum:['mp4','gif']},fast:bool,silent:bool,width:integer,fps:integer},['id','revision'],true)
   );
  }
- return {scope:'collection',list,intro:'Use lume_inbox for the active media. If the person has no clear direction, call lume_brief first. Preview a plan before creating a version. This session is limited to one collection.'};
+ return {scope:'collection',list,intro:'Use lume_inbox for the active media. If the person has no clear direction, call lume_brief first. Read lume_guide craft before planning a film. Preview a plan before creating a version. This session is limited to one collection.'};
 }
 function restrictedShot({id,start,end,at,frames}){return {id,start,end,at,frames}}
 export function projectReply(name,value,shareText){
@@ -141,8 +144,8 @@ export function projectReply(name,value,shareText){
   const {method,window,candidateCount,recipe,limits}=value;return {method,window,candidateCount,recipe,limits};
  }
  if(name==='lume_inspect'){
-  const {revision,gates,next,canvas,seconds,beats,matches,nextOffset,shots}=value;
-  return {revision,gates,next,canvas,seconds,beats,matches,nextOffset,shots:shots.map(restrictedShot),textShared:false};
+  const {revision,gates,next,canvas,seconds,beats,matches,nextOffset,shots,craft}=value;
+  return {revision,gates,next,canvas,seconds,beats,matches,nextOffset,shots:shots.map(restrictedShot),craft,textShared:false};
  }
  if(['lume_preview','lume_apply'].includes(name)){
   const {dryRun,revision,noop,changed,removed,issues,overlays,audioTracks,seconds,gates,next,changeToken}=value;
@@ -163,7 +166,7 @@ export function projectReply(name,value,shareText){
   const {format,start,end,frames,width,height,seconds,audio,bytes}=value;
   return {format,start,end,frames,width,height,seconds,audio,bytes};
  }
- check(['lume_messages','lume_brief','lume_direct','lume_fonts','lume_copy','lume_guide','lume_motion','lume_profiles','lume_capabilities','lume_formats','lume_reframe'].includes(name),'Result not permitted for read.');
+ check(['lume_sounds','lume_sound_add','lume_messages','lume_brief','lume_direct','lume_fonts','lume_copy','lume_guide','lume_motion','lume_profiles','lume_capabilities','lume_formats','lume_reframe'].includes(name),'Result not permitted for read.');
  return value;
 }
 function scopedImage(root,file){
@@ -338,6 +341,8 @@ export function bridge(root,write=false,{shareText=false,shareMedia=false,notify
     return res;
    }
    case 'lume_moments':return moments(p.root,{...args,withoutText:!shareText});
+   case 'lume_sounds':return recordings(args.query);
+   case 'lume_sound_add':return addSound(p,args.id);
    case 'lume_sfx':{
     const seed=args.seed??1,name='sfx-'+args.kind+'-'+seed+(args.seconds===undefined?'':'-'+Math.round(args.seconds*1000))+'.wav';
     const {file,...made}=sfx(args.kind,{seconds:args.seconds,seed,output:scoped(p.root,'references',name)});

@@ -12,6 +12,17 @@ Sound tells people how heavy, close, fast and real something is. Decide it with 
 
 A film of 30 seconds usually needs three to five designed accents. If every movement has a sound, none of them matters.
 
+## Real first
+
+Use recordings for anything that exists: water, birds, paper, food, doors, steps, machines. A beach needs the sea, and a different sea at noon and at night. A synthetic `swell` under a sunset sounds like a menu.
+
+1. **The footage's own sound**, or a phone recording made close to the thing.
+2. **The recordings that ship with Lume.** `lume sounds "waves" --json` searches 43 short CC0 excerpts in English or Portuguese: sea, birds, owl, cicadas, rain, wind, leaves, water, kitchen knife, fizz, paper, doors, curtain, camera, bell, music box. `lume sounds add PROJECT sea-dawn --json` copies one and returns `peakAt`. In MCP use `lume_sounds` and `lume_sound_add`.
+3. **Another recording with a clear licence.** Prefer CC0. Ask before you download, naming the file, the site and the size. Note the source and the licence beside the project.
+4. **Synthesis** with `lume sfx`, for movement and things without a real sound.
+
+For each shot write what a person standing there would hear, near and far. Then choose different sounds: if three shots share one effect, the film sounds like a template. Trim to the best second, fade both ends and put the loudest instant on the action. You may not be able to listen. If so, say it and ask the person to check.
+
 ## Make them
 
 Lume synthesises original effects locally. They contain no samples and need no licence.
@@ -40,7 +51,7 @@ The command returns `peakAt`. Place the file at the moment on screen minus `peak
 
 `at` is time in the finished film, so place effects after the cut is settled.
 
-These are clean synthetic sounds. For cloth, food, footsteps or a real machine, record the real thing with a phone, close and in a quiet room. It will be better and it will be true.
+These are clean synthetic sounds. Keep them for abstract movement and interface details.
 
 ## Mix
 

@@ -25,10 +25,10 @@ lume assemble COLLECTION plan.json --json
 ```sh
 lume init PROJECT raw.mp4 --target instagram-reels --lang en
 lume inspect PROJECT --include-words --json
+lume serve PROJECT --open                      # Timeline: press play, every apply shows up live
 lume apply PROJECT ops.json --dry-run --json
-lume apply PROJECT ops.json --json
-lume rough PROJECT
-lume serve PROJECT --open
+lume apply PROJECT ops.json --json             # repeat on the same project until it is right
+lume replace PROJECT new-take.mp4              # new footage, same cuts, joins and sounds
 lume approve PROJECT all --revision REV
 lume render PROJECT --fast
 lume approve PROJECT final --revision REV
@@ -36,7 +36,7 @@ lume export PROJECT
 ```
 
 ## Canonical Edit Operations (`lume apply`)
-- `set`: update shot fields (`title`, `label`, `visual`, `asset`, `offset`, `motion`, `effect`, `placement`, `tint`, `captions`, `focus`, `grade`, `lut`, `speed`, `transition`, `transitionDuration`, `audioLead`, `audioTrail`, `brightness`, `contrast`, `saturation`, `gamma`, `sharpen`, `gainDb`)
+- `set`: update shot fields (`title`, `label`, `visual`, `asset`, `offset`, `motion`, `effect`, `placement`, `tint`, `captions`, `captionStyle`, `focus`, `grade`, `lut`, `speed`, `transition`, `transitionDuration`, `audioLead`, `audioTrail`, `brightness`, `contrast`, `saturation`, `gamma`, `sharpen`, `gainDb`)
 - `trim`: adjust `start` and/or `end` in source seconds
 - `split`: split a shot at `at` seconds with `newId`
 - `remove`: remove a shot by `id` or `anchor`
@@ -80,7 +80,8 @@ lume export PROJECT
 - `lume formats --json`: native aspect ratios and safe areas
 - `lume start [FOLDER] --open`: open the app. `lume wait [FOLDER] [--timeout S] --json` returns when the person presses **Send to agent** or approves a stage, and `lume say FOLDER "TEXT"` shows what you are doing there
 - `lume brief [ANSWERS.json|-] [--lang TAG] --json`: guided start when there is no direction yet. At most three rounds of options, three ideas with one recommendation, then a timed plan with look, sound effects and a first test. In a terminal, run it without `--json` to answer by number
+- `lume sounds [WORDS]`: search 43 real CC0 recordings that ship with Lume, in English or Portuguese. `lume sounds add PROJECT ID` places one in `references/` and returns its `peakAt`
 - `lume sfx KIND [--duration S] [--seed N] [--output FILE.wav]`: synthesise an original, licence-free effect (`whoosh`, `riser`, `reverse`, `impact`, `sub`, `pop`, `click`, `tick`, `shimmer`, `swell`) and return its `peakAt` for exact sync
-- `lume guide [TOPIC]`: read focused reference guides (`live`, `brief`, `concept`, `look`, `transitions`, `effects`, `soundscape`, `operations`, `inbox`, `moments`, `editing`, `hooks`, `styles`, `picture`, `sound`, `movement`, `creative`, `direction`, `direction-film`, `showcase`, `watch`, `timeline`, `delivery`, `audiences`, `languages`, `assistants`, `trends`)
+- `lume guide [TOPIC]`: read focused reference guides (`craft` first for any film, then `live`, `brief`, `concept`, `look`, `transitions`, `effects`, `soundscape`, `operations`, `inbox`, `moments`, `editing`, `hooks`, `styles`, `picture`, `sound`, `movement`, `creative`, `direction`, `direction-film`, `showcase`, `watch`, `timeline`, `delivery`, `audiences`, `languages`, `assistants`, `trends`)
 - `lume connect [COLLECTION_OR_PROJECT] [--write] [--share-text] [--share-media]`: print MCP client configuration (`lume mcp [DIR] --http [--port PORT]` starts a local Bearer-authenticated Streamable HTTP MCP server with `resources`, `prompts`, and `notifications/progress`)
 - `lume doctor`: verify runtime binaries, Python, Chrome/Edge, and models

@@ -36,6 +36,7 @@ export interface LumeShotDesign {
   placement?: LumePlacement;
   tint?: string;
   captions?: boolean;
+  captionStyle?: LumeCaptionStyle;
   focus?: [number, number];
   grade?: LumeGrade;
   lut?: string;

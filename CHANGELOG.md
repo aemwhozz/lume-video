@@ -17,8 +17,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - The skill asks agents to open Lume at the start. See `lume guide live`.
 - **Original sound effects** (`sfx.mjs`): `lume sfx` and the write-enabled `lume_sfx` MCP tool synthesise ten effects locally, without samples or licences, and return `peakAt` for exact sync.
 - **16 more transitions**: `fadeblack`, `fadewhite`, `wipeup`, `wipedown`, `slideup`, `slidedown`, `smoothleft`, `smoothright`, `smoothup`, `smoothdown`, `circleopen`, `circleclose`, `radial`, `zoomin`, `hblur` and `pixelize`.
-- **Five new films in the gallery**, each reproducible with `examples/studies.mjs`: a morph, every transition, the ten sound effects, a year of daylight and the four caption styles.
+- **A live Timeline** is now the first screen of the editor (`ui/play.js`). It plays the film as it stands, with shots, joins, overlays, captions, music and every sound, without rendering.
+  - Changes made by an agent appear in the open page at the same moment of the film, and what changed is highlighted.
+  - Sounds show their waveform and can be dragged. Joins, volumes and titles can be edited beside the picture. A request to the agent carries the moment and the selected shot or sound.
+  - **Export video** approves and renders only when a person asks for it. Older review renders move to `cache`, so `exports` holds only what you meant to keep.
+- **One project per film:** `lume replace PROJECT NEW_TAKE.mp4` puts new footage under the same cuts, joins and sounds. The previous take stays in `raw`. The skill and the guides now ask agents to keep changing one project and to export at the end.
+- **Caption style per shot:** `captionStyle` is accepted in `set`, over the style of the project.
+- **Composition rules in the guides:** use the whole frame, make the word part of the picture and let one thing turn into the next. Text on one side and an image on the other is no longer a default. Real recordings come before synthetic effects.
+- **Five new films in the gallery**, each reproducible with `examples/studies.mjs`: a morph, every transition, ten sounds, a year of daylight and a day at the sea. The sounds are 43 excerpts of CC0 recordings in `examples/sounds`.
+- **Agents now learn the whole of Lume** from one guide, `craft`: which tool suits each need, how to raise a request without changing it, and a pass over frames, joins and sound before showing a film. The skill, the MCP sessions and `lume brief` point to it.
+- **Creative prompts in `inspect`:** `craft` measures repeated layouts, side-by-side framing, identical joins, missing designed sound, captions or voice mix. They never block an edit.
+- **Real sounds ship with Lume:** `lume sounds`, `lume sounds add` and the `lume_sounds` and `lume_sound_add` MCP tools search and place 43 CC0 recordings with their exact hit.
 - **Seven guides**: `brief`, `concept`, `look`, `transitions` (including morphs), `effects` and `soundscape`, with sources, and `live`.
+
+### Fixed
+- **Blocky exports on Windows without NVENC or AMF:** finished renders used the generic Windows encoder at a fixed 12 Mbps, which broke fast motion into blocks. They now use x264; drafts keep the fast encoder.
+- `replaceSource` now saves the project it changes and puts the old take back if the new one cannot be stored.
 
 ---
 
