@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.3.1] - 2027-01-01
+
+### Fixed
+- **History** shows the real length of each version. Films with overlapping transitions looked longer than they are.
+
+---
+
 ## [2.3.0] - 2027-01-01
 
 ### Added

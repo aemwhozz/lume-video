@@ -63,6 +63,15 @@ test('the history says what changed and who did it, and brings a version back',t
  assert.throws(()=>restore(p,4,4),/not in the history/);assert.throws(()=>restore(p,1,3),/Stale/);
 });
 
+test('the history gives the length of the exported film, with overlapping transitions and speed',t=>{
+ let p=film(folder(t));const c=p.edit.clips[0];
+ p=update(p,{revision:p.edit.revision,clips:[{...c,id:'a',start:0,end:2},{...c,id:'b',start:2,end:4}]});
+ p=update(p,{revision:p.edit.revision,designs:{b:{transition:'dissolve',transitionDuration:.5}}});
+ p=update(p,{revision:p.edit.revision,designs:{b:{transition:'dissolve',transitionDuration:.5,speed:2}}});
+ assert.deepEqual(versions(p).items.map(x=>x.seconds),[2.5,3.5,4,4]);
+ assert.equal(projects(path.dirname(p.root)).find(x=>x.root===p.root).seconds,2.5,'the list of films says the same');
+});
+
 test('every project is listed, and can be renamed, copied, archived and deleted',async t=>{
  const root=folder(t),library=path.join(root,'library'),store=path.join(root,'known');fs.mkdirSync(library);
  const a=film(library,'first'),far=film(root,'far');remember(far.root,store);remember(far.root,store);

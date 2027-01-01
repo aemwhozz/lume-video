@@ -1,12 +1,12 @@
 {
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Local, private video editor, CLI, MCP server, and AI agent skill",
   "homepage": "https://github.com/aemwhozz/lume-video",
   "license": "AGPL-3.0-only",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.3.0/lume-video.zip",
-      "hash": "a1623012c07845e6bc272a5633404035435a1dacddda480cecd425f55247f01f"
+      "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.3.1/lume-video.zip",
+      "hash": "fe27cb5d990402e1884101b00f99e92b6defab2ca23e57ef655968cc4f89db8f"
     }
   },
   "extract_dir": "lume-video",
