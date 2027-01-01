@@ -29,6 +29,8 @@ Then choose a structure. These are the ones `lume brief` uses:
 
 Mix at most two. One leads.
 
+Before you draw anything, write what happens to the **whole frame** at the turn. "The title appears next to the product" is a layout. "The product's shadow grows until it is the night of the next scene" is a film. See [the whole frame](look.md).
+
 ## Kind of film
 
 Lengths are starting points taken from published practice, not rules. End when the idea ends.

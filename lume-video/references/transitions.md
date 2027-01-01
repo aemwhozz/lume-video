@@ -29,6 +29,10 @@ The transition belongs to the shot that enters. It overlaps both shots, so the f
 
 Direction is meaning. If the hand moves left, push left. Keep the same direction for "forward" throughout the film and reverse it only to go back.
 
+## Carry something across
+
+Choose what survives the join: a shape, a direction, a colour, a sound. A film where one object travels through every scene and changes on the way feels like one gesture. A film of separate layouts with effects between them feels like a presentation.
+
 ## Hide a join
 
 - **Speed.** Cut at the fastest frame of both movements, with the same direction. Blur covers the seam.
@@ -71,7 +75,17 @@ Lume morphs geometry with `keys` on a `showcase` layer. `power` travels from dia
 }
 ```
 
-Put the layer in the top-level `overlays` to carry one object across several scenes without resetting. Read [movement](movement.md) for every channel. Outlines of arbitrary drawings are not interpolated. For those use the swap at full speed.
+Put the layer in the top-level `overlays` to carry one object across several scenes without resetting. Read [movement](movement.md) for every channel. The showcase does not interpolate the outline of an arbitrary drawing. For detailed or filmed objects use the swap at full speed.
+
+For two drawn shapes, such as a lemon and a fish, draw the morph in code and bring it in as footage:
+
+1. Sample both outlines at the same number of points, evenly along their length. 480 is plenty.
+2. Rotate the second list until the sum of the distances between pairs is smallest.
+3. Move each point from its place to its pair with a slow start and end. Mix the colours at the same rate.
+4. Fade details such as eyes, scales or veins out before the change and in after it.
+5. Look at the middle frames. If the outline crosses itself, pair the two sharp ends by hand and map the stretches between them, or reverse the direction of one list.
+
+`examples/studies.mjs` in the Lume folder does this for a sun, a lemon, a fish, a leaf and a moon.
 
 ## Check
 

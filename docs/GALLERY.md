@@ -2,7 +2,7 @@
 
 # Eleven short films
 
-The GIFs are silent excerpts exported by Lume. Click a preview for the full MP4. Films 01 and 07 to 10 have sound. Films 07 to 11 are drawn and edited by [one script](../examples/studies.mjs) that you can run and change. [Download the offline player for the first six](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip), extract it and open **index.html** to play them without a connection.
+The GIFs are silent excerpts exported by Lume. Click a preview for the full MP4. Films 01 and 07 to 11 have sound. Films 07 to 11 are drawn and edited by [one script](../examples/studies.mjs) that you can run and change, with [real recordings](../examples/sounds/SOURCES.md) in the public domain. [Download the offline player for the first six](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip), extract it and open **index.html** to play them without a connection.
 
 <a name="model-01"></a>
 
@@ -70,11 +70,11 @@ An animated masthead for this repository. Curves pass through each other at diff
 
 **1:1**　·　10 s　·　[Full MP4](films/metamorfose.mp4)　·　[GIF](films/metamorfose.gif)　·　[Plan a morph](../lume-video/references/transitions.md)
 
-One outline passes through a sun, a lemon, a fish, a leaf and a moon, then returns to the start. Every shape has the same number of points and each point travels to its nearest partner. Details leave before the change and arrive after it, so the middle of each move stays clean.
+One outline passes through a sun, a lemon, a fish, a leaf and a moon, then returns to the start. Each word is as tall as the frame and folds away as the next one pushes in. Every shape has the same number of points, so the outline never breaks. A knife and a fizz open the lemon, the fish dives and the moon has crickets and an owl.
 
-> *"Turn one shape into five things. Keep it in the same place and let the sound land on each change."*
+> *"Turn one shape into five things. Use the whole frame and let each sound belong to what we see."*
 
-<p align="center"><a href="films/metamorfose.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/metamorfose.jpg"><img src="films/metamorfose.gif" width="270" alt="A yellow sun becomes a lemon, a fish, a leaf and a moon without a cut."></picture></a></p>
+<p align="center"><a href="films/metamorfose.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/metamorfose.jpg"><img src="films/metamorfose.gif" width="270" alt="A sun becomes a lemon, a fish, a leaf and a moon while each word folds into the next across the whole frame."></picture></a></p>
 
 <a name="passagens"></a>
 
@@ -82,23 +82,23 @@ One outline passes through a sun, a lemon, a fish, a leaf and a moon, then retur
 
 **16:9**　·　21 s　·　[Full MP4](films/passagens.mp4)　·　[GIF](films/passagens.gif)　·　[Choose a transition](../lume-video/references/transitions.md)
 
-Every transition Lume offers, in one cut. The plates are drawn for this study. The joins are made by the editor, each with a sound placed on its fastest moment.
+Every transition Lume offers, in one cut. Each word fills the frame and moves the way its join moves. One shape travels through all twenty-two, changing on the way, and carries the meaning of the next join. Each has the sound it would make in a room: a map unfolding, a door, a camera, wings.
 
 > *"Show me all the transitions in one short film so I can choose."*
 
-<p align="center"><a href="films/passagens.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/passagens.jpg"><img src="films/passagens.gif" width="640" alt="Bold geometric plates follow one another, each with the name of the transition that brought it in."></picture></a></p>
+<p align="center"><a href="films/passagens.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/passagens.jpg"><img src="films/passagens.gif" width="640" alt="Words as tall as the frame bend, tunnel and break apart while one changing shape crosses every transition."></picture></a></p>
 
 <a name="sons"></a>
 
 ## 09　Ten sounds
 
-**16:9**　·　18 s　·　[Full MP4](films/sons.mp4)　·　[GIF](films/sons.gif)　·　[Make a sound](../lume-video/references/soundscape.md)
+**16:9**　·　19 s　·　[Full MP4](films/sons.mp4)　·　[GIF](films/sons.gif)　·　[Make a sound](../lume-video/references/soundscape.md)
 
-A score you can read. The bars are measured from the same effects you hear, and the red line marks the present. Nothing was sampled or downloaded. Turn the sound on.
+Ten recordings, ten ways to fill the frame. Everything that moves is measured from the sound you hear. The letters grow with the birds, the rings of the bell travel out from the strike and the wave swallows its own name.
 
-> *"Make original effects for my film and show me where each one peaks."*
+> *"Let me see every sound. Use real recordings and let them move the letters."*
 
-<p align="center"><a href="films/sons.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/sons.jpg"><img src="films/sons.gif" width="640" alt="Sound waves scroll past a red playhead and turn from grey to ink as they are heard."></picture></a></p>
+<p align="center"><a href="films/sons.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/sons.jpg"><img src="films/sons.gif" width="640" alt="The word knife is sliced in two, a shutter opens, a bell rings and a wave swallows its own name."></picture></a></p>
 
 <a name="luz"></a>
 
@@ -106,34 +106,35 @@ A score you can read. The bars are measured from the same effects you hear, and 
 
 **9:16**　·　14 s　·　[Full MP4](films/luz.mp4)　·　[GIF](films/luz.gif)　·　[Work on the look](../lume-video/references/look.md)
 
-One ray for each day of 2026, from sunrise to sunset. Midnight is at the centre and at the rim. The two steps in the ring are the clock changes. Times come from standard solar equations, calculated in the script.
+The day is a band as tall as its light, from sunrise to sunset in Lisbon in 2026. Each new day squeezes the ones before it, and the digits stand inside the days they count. At the end the year closes into a flower. The two steps are the clock changes. Times come from standard solar equations, calculated in the script. You hear wind, birds, cicadas and rain as the seasons pass.
 
 > *"Turn a year of data into a vertical film with one clear image."*
 
-<p align="center"><a href="films/luz.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/luz.jpg"><img src="films/luz.gif" width="270" alt="A ring of light grows day by day through the year above the length of each day in Lisbon."></picture></a></p>
+<p align="center"><a href="films/luz.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/luz.jpg"><img src="films/luz.gif" width="270" alt="A band of daylight swells through the year with the hours written inside it, then closes into a flower."></picture></a></p>
 
 <a name="legendas"></a>
 
-## 11　One line, four voices
+## 11　One day at the sea
 
-**20:9**　·　5.5 s · silent　·　[Full MP4](films/legendas.mp4)　·　[GIF](films/legendas.gif)　·　[Style captions](../lume-video/references/operations.md)
+**16:9**　·　16 s　·　[Full MP4](films/legendas.mp4)　·　[GIF](films/legendas.gif)　·　[Style captions](../lume-video/references/operations.md)
 
-The same sentence at four hours of the day, in the styles <code>classic</code>, <code>karaoke</code>, <code>pill</code> and <code>pop</code>. Each panel is a close-up of a vertical frame. The word timings were written for this study. With a recording, Lume takes them from the voice.
+Sunrise, noon, sunset and moonlight in a single shot. The camera dips to the water and comes back up, and the same boat crosses the whole day. Each hour has its own recording of the sea and its own caption style: <code>classic</code>, <code>karaoke</code>, <code>pill</code> and <code>pop</code>. The word timings were written for this study. With a recording, Lume takes them from the voice.
 
-> *"Show me this line in every caption style before I pick one."*
+> *"Take me through a day at the sea in one shot, and change the caption style with the light."*
 
-<p align="center"><a href="films/legendas.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/legendas.jpg"><img src="films/legendas.gif" width="850" alt="Four seas at different hours carry the same sentence in four caption styles."></picture></a></p>
+<p align="center"><a href="films/legendas.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/legendas.jpg"><img src="films/legendas.gif" width="850" alt="One sea from sunrise to moonlight in a single shot, with captions that change style along the way."></picture></a></p>
 
 ## Make these films yourself
 
-Run this from a source checkout with Lume installed. Each study takes a few minutes and opens as a normal Lume project, so you can change the text, colours, timing and sounds.
+Run this from a source checkout with Lume installed. Each study takes a minute or two to draw and becomes one normal Lume project. Open it, press play in the Timeline, and change the cuts, joins, captions and sounds. Run the script again and it updates that same project.
 
 ```sh
-node examples/studies.mjs metamorfose proof   # sample frames only
-node examples/studies.mjs metamorfose         # the finished film
+node examples/studies.mjs metamorfose                     # draw it and make the project
+lume serve work/films/metamorfose/metamorfose --open      # play it in the Timeline
+node examples/studies.mjs metamorfose export approved     # the video file, once you like it
 ```
 
-The other names are `passagens`, `sons`, `luz` and `legendas`. Results are saved in `work/`.
+The other names are `passagens`, `sons`, `luz` and `legendas`. Everything is saved in `work/films/`.
 
 ## Try a different cut
 

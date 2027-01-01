@@ -2,12 +2,12 @@
 <html lang="en">
 <head><meta charset="utf-8"><title>Lume · Project Editor</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="type.css"><link rel="icon" href="data:,"></head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav aria-label="Edit stages"><button data-tab="cut">01 &nbsp; Cut</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Review</button></nav><span id="saved"></span><button id="tlOpen">Editable timeline</button><button id="tell" aria-haspopup="dialog">Send to agent</button><button id="save" class="white">Save</button></header>
+<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav aria-label="Edit stages"><button data-tab="play">Timeline</button><button data-tab="cut">01 &nbsp; Cut</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Review</button></nav><span id="saved"></span><button id="tlOpen">Editable timeline</button><button id="tell" aria-haspopup="dialog">Send to agent</button><button id="save" class="white">Save</button></header>
 <main>
 <section class="workbench">
  <div class="monitor">
   <div class="bar"><div class="tag" id="mode">Edit</div><div id="format"></div><button id="wysiwyg" title="Toggle live captions, titles, grade &amp; B-roll preview" aria-pressed="true">WYSIWYG: On</button><button id="guides" title="Toggle target safe-zone guides" aria-pressed="false">Guides</button><button id="switch">View original</button></div>
-  <div class="screen"><video aria-label="Edit player" id="player" playsinline preload="auto"></video><div id="stageOverlay" aria-hidden="true"><img id="brollImg" hidden alt=""><div id="safeOverlay" hidden></div><div id="liveText"><div id="liveRule" hidden></div><div id="liveLabel" hidden></div><div id="liveTitle" hidden></div></div><div id="liveCaption" hidden></div></div></div>
+  <div class="screen"><video aria-label="Edit player" id="player" playsinline preload="auto"></video><div id="program" hidden></div><div id="stageOverlay" aria-hidden="true"><img id="brollImg" hidden alt=""><div id="safeOverlay" hidden></div><div id="liveText"><div id="liveRule" hidden></div><div id="liveLabel" hidden></div><div id="liveTitle" hidden></div></div><div id="liveCaption" hidden></div></div></div>
   <div class="transport"><output id="clock"></output><div class="controls"><button id="prev" title="Previous shot">│◀</button><button id="play" title="Play or pause (Space)">▶</button><button id="next" title="Next shot">▶│</button></div><button id="full">Fullscreen ⛶</button></div>
  </div>
  <aside aria-labelledby="heading">
@@ -19,10 +19,11 @@
 </section>
 <section class="edit">
  <div class="tools"><button id="undo" title="Undo (Ctrl+Z)">↶ &nbsp; Undo</button><button id="redo">↷ &nbsp; Redo</button><button id="split">＋ &nbsp; Split</button><button id="moveLeft" title="Move shot earlier">◀ Move</button><button id="moveRight" title="Move shot later">Move ▶</button><button id="remove">Remove shot</button><span id="selection"></span><label>Zoom <input type="range" id="zoom" min="1" max="12" value="1" step=".5"></label></div>
+ <div id="score" hidden><div id="rows"><div id="rowRuler"></div><div id="lanes"></div><div id="rowNeedle"></div></div></div>
  <div id="scroll"><div id="track"><div id="ruler"></div><canvas id="wave" aria-label="Recording waveform"></canvas><div id="clips"></div><div id="needle"></div></div></div>
  <footer><span id="hint"></span><span id="summary"></span></footer>
 </section>
-</main><div id="message" role="status" hidden></div><div id="live" role="status" hidden><span class="pulse"></span><span id="liveStatus"></span></div><script src="language.js"></script><script src="ui.js" defer></script>
+</main><div id="message" role="status" hidden></div><div id="live" role="status" hidden><span class="pulse"></span><span id="liveStatus"></span></div><script src="language.js"></script><script src="play.js" defer></script><script src="ui.js" defer></script>
 <dialog id="timelineDialog" aria-labelledby="tlTitle">
  <div class="tlHead"><h2 id="tlTitle">Continue in another editor</h2><button id="tlClose" aria-label="Close">×</button></div>
  <p id="tlSpec"></p>

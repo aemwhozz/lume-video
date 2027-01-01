@@ -17,12 +17,29 @@ These are the looks behind `lume brief`. Each is a beginning. A brand kit always
 | Nostalgic | Daylight, faded | Fixed | Lifted blacks, warm | Slow dissolves | Sturdy serif |
 | Dreamlike | Coloured strip | Orbit, impossible scale | Two close hues | Things transform | Wide thin caps |
 
+## Use the whole frame
+
+Text on the left and a picture on the right is the layout assistants reach for first. It is a slide. People come to Lume for what a slide cannot do, so never start there. Use a split only when the idea is a comparison or the person asks for it.
+
+Ask what fills the frame, then what it turns into:
+
+- **The word is the picture.** Letters as tall as the frame, cut by it, lit by the scene, or behind and in front of the subject. Not a caption beside it.
+- **The subject leaves the frame.** Go so close that the edges cut it, then pull back so far that it becomes a pattern.
+- **One thing becomes the next.** Carry a shape, a line or a colour across the join. See [transitions](transitions.md).
+- **Data has a body.** A number can be as tall as what it measures. A sound can push the letters.
+- **The background acts.** It floods, folds, tears or turns into the floor of the next scene.
+- **Change the scale and the axis.** After a centred shot, use a diagonal, a top view, a tunnel or a crowd.
+
+Look at six frames of the film side by side. If two have the same layout, change one. If a frame would work as a slide, go back to the idea. Filmed people and real screens still come first: full frame means a closer or bolder composition, not decoration on top of them.
+
+Keep it readable. Words the person must read stay inside the safe area and hold still long enough.
+
 ## Image
 
 - **One subject per frame.** Ask what the eye sees first. If there are two answers, remove one.
 - **Depth.** Something near, the subject, something far. Flat frames look like slides.
 - **Scale.** Alternate very close, medium and wide. Three medium shots in a row feel like one long shot.
-- **Empty space is active.** Put it in front of a look or a movement. Put text there and nowhere else.
+- **Empty space is active.** Put it in front of a look or a movement. It is a decision, not the place where text goes by default.
 - **Light explains form.** For products, move the light and keep the object still. For people, soft light from the side, with eyes visible.
 - **Vertical is its own composition.** Stack subjects, go closer and use height. Do not crop a wide idea. Never fill the sides with a blurred copy.
 
@@ -53,7 +70,7 @@ One family for titles and one for reading. Use size and space for hierarchy befo
 
 ## Avoid the generic look
 
-Purple gradients, floating glass cards, particles, lens flares, a glow on everything, stock handshakes, a typed-out sentence on black, every element sliding up with the same delay. Any of these can work when the idea demands it. None can replace an idea.
+Text on one side and an image on the other, everything centred on an empty background, purple gradients, floating glass cards, particles, lens flares, a glow on everything, stock handshakes, a typed-out sentence on black, every element sliding up with the same delay. Any of these can work when the idea demands it. None can replace an idea.
 
 Write the look as five rules the next shot can be checked against, for example: "Light always comes from the left. Camera never moves during text. Orange appears only on the product."
 

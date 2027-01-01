@@ -25,6 +25,8 @@
     "creative.mjs",
     "brief.mjs",
     "sfx.mjs",
+    "sounds.mjs",
+    "examples",
     "live.mjs",
     "excerpt.mjs",
     "provider.mjs",

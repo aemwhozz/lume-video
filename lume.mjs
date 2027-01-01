@@ -6,7 +6,7 @@ import {home,mkdir,windows} from './core.mjs';
 import {updateRelease,notice} from './updates.mjs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {app,rt,py,ff,probe,hf,gsap,chrome,playwright,read,write,open,init,approve,update,summary,check,run,validStyle,styleFile} from './core.mjs';
+import {app,rt,py,ff,probe,hf,gsap,chrome,playwright,read,write,open,init,replaceSource,approve,update,summary,check,run,validStyle,styleFile} from './core.mjs';
 import {brand,applyBrand,music,align,plan,avatar,proofPage} from './extras.mjs';
 import {render,publish} from './render.mjs';
 import {serve} from './server.mjs';
@@ -31,6 +31,7 @@ import {providerPlan,quote} from './provider.mjs';
 import {cues,scene} from './scene.mjs';
 import {interview,terminal} from './brief.mjs';
 import {sfx} from './sfx.mjs';
+import {sounds as recordings,addSound} from './sounds.mjs';
 import {listenForApp,say,activity} from './live.mjs';
 import {colors,choices,creativePlan,directionState,setDirection,template,templates} from './creative.mjs';
 import {assistants,discovery} from './assistants.mjs';
@@ -76,6 +77,7 @@ async function main(){
   return interview(answers,opt.lang);
  }
  if(cmd==='sfx')return sfx(root,{output:opt.output,seconds:opt.duration===undefined?undefined:Number(opt.duration),seed:opt.seed===undefined?undefined:Number(opt.seed)});
+ if(cmd==='sounds')return root==='add'?addSound(open(a),b):recordings([root,a,b].filter(Boolean).join(' '));
  if(cmd==='cues')return cues(root,opt);
  if(cmd==='scene')return scene(root,opt);
  if(cmd==='studio')return studio(root,opt);
@@ -211,6 +213,7 @@ async function main(){
   case 'brand':return brand(p,a,opt);
   case 'brand-preview':return proofPage(p);
   case 'apply-brand':next=applyBrand(p,rev);break;
+  case 'replace':check(a,'Usage: lume replace PROJECT NEW_TAKE.mp4');next=replaceSource(p,a,opt.revision===undefined?undefined:rev);break;
   case 'music':next=music(p,a,opt);break;
   case 'align':{const result=align(p,rev);return {changes:result.changes,...summary(result.project)}}
   case 'avatar':return avatar(p,a,b,opt);

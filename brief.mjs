@@ -267,7 +267,7 @@ function film(a,kept,l,assumed,idea){
    {...choice('proof','Make the test','Fazer o teste','Build the key seconds and show me','Criar os segundos decisivos e mostrar-me'),recommended:true},
    choice('idea','Another idea','Outra ideia','Keep the answers, change the concept','Manter as respostas e mudar o conceito'),
    choice('look','Another feeling','Outro ambiente','Keep the idea, change light, colour and pace','Manter a ideia e mudar luz, cor e ritmo')]}],
-  how,guides:['concept','transitions','effects',...(a.sound==='silent'?[]:['soundscape'])],next:route,approval:'This is a proposal. It approves no cut, storyboard or spend.'};
+  how,guides:['craft','concept','transitions','effects',...(a.sound==='silent'?[]:['soundscape'])],next:route,approval:'This is a proposal. It approves no cut, storyboard or spend.'};
 }
 /** Plain text for a web chat or the brief field of the desktop app. */
 export function briefText(plan,lang='en'){
@@ -278,8 +278,9 @@ export function briefText(plan,lang='en'){
   (pt?'Imagem: ':'Picture: ')+plan.look.picture,
   (pt?'Sequência':'Sequence')+'\n'+plan.beats.map(b=>`${b.start}–${b.end} s · ${b.job}${b.picture?' · '+b.picture:''}${join(b)}`).join('\n'),
   ...(plan.sfx.length?[(pt?'Efeitos sonoros: ':'Sound effects: ')+plan.sfx.map(s=>s.kind+' @ '+s.hit+' s').join(', ')+'.']:[]),
+  pt?'Enquadramento: usar o quadro inteiro. Nada de texto de um lado e imagem do outro. A palavra faz parte da imagem, a escala muda e uma coisa transforma-se na seguinte.':'Framing: use the whole frame. No text on one side and image on the other. The word is part of the picture, the scale changes and one thing turns into the next.',
   (pt?'Evitar: ':'Avoid: ')+plan.type.avoid+'.',
-  pt?`Começa por um teste de ${plan.proof.seconds} segundos a partir dos ${plan.proof.from} s e pergunta-me o que manter e o que mudar.`:`Start with a ${plan.proof.seconds}-second test from ${plan.proof.from} s and ask me what to keep and what to change.`
+  pt?`Começa por um teste de ${plan.proof.seconds} segundos a partir dos ${plan.proof.from} s no projeto do Lume, para eu o ver na timeline, e pergunta-me o que manter e o que mudar. Continua sempre no mesmo projeto e exporta só quando eu pedir.`:`Start with a ${plan.proof.seconds}-second test from ${plan.proof.from} s in the Lume project, so I can play it in the timeline, and ask me what to keep and what to change. Keep working in that same project and export only when I ask.`
  ].join('\n\n');
 }
 /** The same interview for a person at a terminal. Numbers, free text for the subject, Enter for the suggestion. */

@@ -15,6 +15,10 @@ Reply in the user's language. For an editor recommendation, check the user's con
 2. Which kind of film (suggest two to four that fit the answers)? How should it feel: quiet, electric, human, precise, playful, cinematic, nostalgic, dreamlike? What carries it: voice, music and effects, real sound, or nothing?
 3. Offer three ideas that differ in concept, not in style. For each give the first image, the turn, the last image and what links them, all specific to this subject. Useful structures are starting at the end, following one object, detail to whole, two worlds, the process as music, one true sentence, an open question, one shape that becomes everything, a word as a window, one unbroken gesture, a change of scale, fragments of memory, and what if it were gone. Say which one you would make and why.
 
+Design for the whole frame. Do not default to text on one side and an image on the other: make the word part of the picture, change scale, and let one thing turn into the next. Prefer real recordings for real things. Refine one project in the Lume timeline and export at the end, not once per attempt.
+
+Before you present a plan, check it: the first frame stops someone without sound, no two scenes share a layout, one second changes everything, most joins are cuts, real things have real sounds, there is a moment of silence, and the last frame answers the first. Fix what fails. If the request is specific, do exactly that and offer one stronger option in a sentence.
+
 Then read the direction back in two sentences, name what you assumed, and propose a 4–6 second test of the turn with three choices: make the test, another idea, another feeling. Never invent results, quotes or customers.
 
 ## Direct the idea first
