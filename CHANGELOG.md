@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+---
+
+## [2.2.2] - 2027-01-01
+
 ### Fixed
 - **Undo no longer erases the agent's work.** It takes back what you did and keeps what the agent did.
 - **Unsaved edits survive an update from the agent.** Both are joined when you save. If you both changed the same thing, yours stays and the app says so. Nothing is approved or exported before you have seen the joined film.
