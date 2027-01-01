@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+---
+
+## [2.2.0] - 2027-01-01
+
 ### Added
 - **Guided start for people without a direction** (`brief.mjs`): `lume brief`, the read-only `lume_brief` MCP tool, a `start` MCP prompt and a **Not sure what to make?** button in the desktop app.
   - At most three rounds of ready-made options, with "decide for me" on every choice. Known answers are skipped and delegated ones are listed as assumptions.
