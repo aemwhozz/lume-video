@@ -56,7 +56,7 @@ export function serve(project,opt={}){
  }catch{}
  const server=http.createServer(async(req,res)=>{
   localHeaders(res);
-  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; form-action 'none'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   const json=(x,s=200)=>{res.writeHead(s,{'Content-Type':'application/json'});res.end(JSON.stringify(x))};
   try{
    if(!requestAllowed(req,origin,prefix))return json({error:'Endereço inválido'},404);
@@ -155,7 +155,7 @@ export function serve(project,opt={}){
     return json(summary(p));
    }
    check(['GET','HEAD'].includes(req.method),'Método inválido');
-   if(['','ui.js','play.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
+   if(['','ui.js','play.js','merge.js','words.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
    if(route==='language.js'){
     res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});return res.end('window.lumeText=('+languageKit.toString()+')()');
    }

@@ -165,8 +165,10 @@ function problems(p,shots,edit=p.edit){
  for(const o of edit.overlays||[]){
   if(!fs.existsSync(asset(p.root,'B-roll',o.asset)))issues.push({code:'MISSING_OVERLAY',id:o.id,asset:o.asset});
  }
+ const {frames}=outputTimes(board(p,edit),p.cfg.fps),end=sec(frames/p.cfg.fps);
  for(const a of edit.audioTracks||[]){
   if(!fs.existsSync(audioAsset(p.root,a.asset)))issues.push({code:'MISSING_AUDIO',id:a.id,asset:a.asset});
+  else if(a.at>=end)issues.push({code:'SOUND_AFTER_END',id:a.id,at:a.at,filmEnds:end});
  }
  return issues;
 }

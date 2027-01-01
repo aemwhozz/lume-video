@@ -21,13 +21,13 @@ try{
  await page.click('nav [data-tab="review"]');
  assert.equal(await page.locator('.social-target').count(),14);
  assert.equal(await page.getByText(/desfocado/i).count(),0);
- await page.getByRole('button',{name:'Ver guias'}).click();
+ await page.getByRole('button',{name:'Show guides'}).click();
  await page.waitForFunction(()=>document.querySelector('.native')?.naturalHeight===1920);
  const before=await page.locator('.native').getAttribute('src');
  await page.locator('.native').scrollIntoViewIfNeeded();
  if(process.argv[3])await page.screenshot({path:path.resolve(process.argv[3])});
- await page.getByLabel('Destino',{exact:true}).selectOption('instagram-stories');
- await page.getByRole('button',{name:'Ver guias'}).click();
+ await page.getByLabel('Destination',{exact:true}).selectOption('instagram-stories');
+ await page.getByRole('button',{name:'Show guides'}).click();
  await page.waitForFunction(()=>document.querySelector('.native')?.naturalHeight===1920);
  assert.notEqual(await page.locator('.native').getAttribute('src'),before);
  assert.deepEqual(errors,[]);

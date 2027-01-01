@@ -52,7 +52,7 @@ export function desk(directory,opt={}){
    const [route,id,key,extra]=req.url.slice(base.length).split('?')[0].split('/');
    check(!extra,'Pedido desconhecido.');
    if(req.method==='GET'||req.method==='HEAD'){
-    if(['','desk.js','desk.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'desk.html'));
+    if(['','desk.js','words.js','desk.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'desk.html'));
     if(route==='heading.ttf'||route==='body.ttf')return stream(req,res,typeFile(route==='body.ttf'?'hankengrotesk':'bacasimeantique'));
     if(route==='planner.txt'){
      const file=Buffer.from(plannerText());

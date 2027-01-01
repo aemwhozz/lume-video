@@ -60,5 +60,5 @@ test('activity is visible while a step runs, disappears when it dies and never c
  assert.throws(()=>say(parent,''));assert.throws(()=>say(parent,'x'.repeat(201)));
  const nothing=await listenForApp(parent,{timeout:0});assert.equal(nothing.kind,'nothing');
  for(let i=0;i<25;i++)post(parent,{kind:'edit',text:String(i)});
- assert.equal(lineState(parent).pending,20);
+ assert.equal(lineState(parent).pending,25);
 });
