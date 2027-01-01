@@ -103,5 +103,5 @@ export function sfx(kind,{output,seconds,seed}={}){
  check(!fs.existsSync(file),'This file already exists. Choose another name.');
  fs.writeFileSync(file,wav(sound),{flag:'wx'});
  return {kind,file,seconds:sec(sound.seconds),peakAt:sound.peakAt,seed:seed??1,original:true,use:kinds[kind].use,
-  next:'With the file in references/, use {"op":"audio","id":"'+kind+'","asset":"'+path.basename(file)+'","at":MOMENT-'+sound.peakAt+',"gainDb":-6}. Listen before approving.'};
+  next:'With the file in references/, use {"op":"audio","id":"'+kind+'","asset":"'+path.basename(file)+'","at":MOMENT-'+sound.peakAt+',"gainDb":-6,"cue":"WHAT MOVES ON SCREEN"}. Listen before approving.'};
 }

@@ -424,7 +424,7 @@ export function fingerprints(p,e=p.edit){
  const overlayFiles=(e.overlays||[]).map(o=>{const f=asset(p.root,'B-roll',o.asset);return fs.existsSync(f)?memo(f):null});
  const audioFiles=(e.audioTracks||[]).map(a=>{const f=audioAsset(p.root,a.asset);return fs.existsSync(f)?memo(f):null});
  const files=[e.brand?.logo,e.brand?.font,e.score?.file].filter(Boolean).map(n=>memo(p.f('references',n)));
- const storyboard=hash([cut,e.style,e.designs,assets,luts,e.brand,e.score,files,...(e.mix?[e.mix]:[]),...(e.overlays?.length?[e.overlays,overlayFiles]:[]),...(e.audioTracks?.length?[e.audioTracks,audioFiles]:[])]);
+ const storyboard=hash([cut,e.style,e.designs,assets,luts,e.brand,e.score,files,...(e.mix?[e.mix]:[]),...(e.overlays?.length?[e.overlays,overlayFiles]:[]),...(e.audioTracks?.length?[e.audioTracks.map(({cue,...a})=>a),audioFiles]:[])]);
  return {cut,board:storyboard};
 }
 export function gates(p,e=p.edit){
@@ -530,6 +530,7 @@ export function validate(e,p){
    if(a.end!==undefined)check(Number.isFinite(a.end)&&a.end>(a.start??0),'Invalid audio track end.');
    if(a.gainDb!==undefined)check(Number.isFinite(a.gainDb)&&a.gainDb>=-40&&a.gainDb<=12,'Invalid audio track gainDb.');
    if(a.duck!==undefined)check(typeof a.duck==='boolean','Invalid audio track duck flag.');
+   if(a.cue!==undefined)check(typeof a.cue==='string'&&a.cue.trim()&&a.cue.length<=200&&!/[\u0000-\u001f]/.test(a.cue),'Invalid audio track cue.');
   }
  }
 }

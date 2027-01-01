@@ -58,6 +58,12 @@ try{
  await page.waitForFunction(()=>/Sent/.test(document.querySelector('#message').textContent));
  const note=take(dir);assert.ok(note,'the note was delivered');assert.match(JSON.stringify(note),/Make this one softer/);assert.match(JSON.stringify(note),/bell/);
 
+ // A sound says what on screen makes it. If it does not fit, one button tells the agent which one and when.
+ await page.locator('.picked input[aria-label="What on screen makes it"]').fill('The bell on the door');await page.locator('.picked input[aria-label="What on screen makes it"]').press('Tab');
+ await page.locator('.picked button',{hasText:'fit the picture'}).click();await page.waitForFunction(()=>document.querySelector('#saved').textContent.startsWith('Saved'));
+ let wrong;for(let i=0;i<40&&!wrong;i++){wrong=take(dir);if(!wrong)await page.waitForTimeout(100)}assert.match(JSON.stringify(wrong),/bell.*does not fit the picture/);
+ assert.equal(open(dir).edit.audioTracks.find(a=>a.id==='bell').cue,'The bell on the door');await picture('timeline-sound');
+
  // New footage goes under the same cuts, joins and sounds.
  const before=open(dir).edit;replaceSource(open(dir),footage('two.mp4','green'));
  await page.waitForFunction(r=>+document.body.dataset.revision>r,before.revision);await at(1);await page.waitForTimeout(900);

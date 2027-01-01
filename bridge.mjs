@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import readline from 'node:readline';
 import path from 'node:path';
-import {app,read,open,check,hash,overlayModes} from './core.mjs';
+import {app,audioAsset,read,open,check,hash,overlayModes} from './core.mjs';
 import {contract,topics,inspect,hooks,fillers,apply,guide,agentError,requireFields} from './agent.mjs';
 import {reframe} from './reframe.mjs';
 import {findBroll} from './broll.mjs';
@@ -32,14 +32,14 @@ import {audiences,audience} from './audiences.mjs';
 import {creativePlan,choices,colors} from './creative.mjs';
 import {interview,goals,materials,places,types,looks,sounds,concepts} from './brief.mjs';
 import {sfx,kinds} from './sfx.mjs';
-import {sounds as recordings,addSound} from './sounds.mjs';
+import {sounds as recordings,addSound,bringSound,matchSounds,checkSounds} from './sounds.mjs';
 import {listenForApp,lineState} from './live.mjs';
 import {typography} from './type.mjs';
 import {checkCopy} from './copy.mjs';
 const profile={type:'string',enum:audiences.map(a=>a.id)};
 const str={type:'string'},num={type:'number'},integer={type:'integer'},bool={type:'boolean'};
 const stage={type:'string',enum:['source','rough','review']};
-const projectEdit={revision:integer,operations:{type:'array',minItems:1,maxItems:500,items:{type:'object',properties:{op:{type:'string',enum:Object.keys(contract.actions)},id:str,anchor:str,start:num,end:num,at:num,newId:str,word:str,text:{type:['string','null']},index:integer,repeat:bool,order:{type:'array',minItems:1,maxItems:10000,items:str},asset:str,offset:num,mode:{type:'string',enum:overlayModes},x:num,y:num,width:num,height:num,opacity:num,gainDb:num,duck:bool,remove:bool,fields:{type:'object'}},required:['op'],additionalProperties:false}}};
+const projectEdit={revision:integer,operations:{type:'array',minItems:1,maxItems:500,items:{type:'object',properties:{op:{type:'string',enum:Object.keys(contract.actions)},id:str,anchor:str,start:num,end:num,at:num,newId:str,word:str,text:{type:['string','null']},index:integer,repeat:bool,order:{type:'array',minItems:1,maxItems:10000,items:str},asset:str,offset:num,mode:{type:'string',enum:overlayModes},x:num,y:num,width:num,height:num,opacity:num,gainDb:num,cue:str,duck:bool,remove:bool,fields:{type:'object'}},required:['op'],additionalProperties:false}}};
 function tool(name,description,properties={},required=[],write=false){
  return {name:'lume_'+name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},annotations:{readOnlyHint:!write,openWorldHint:false,destructiveHint:write}};
 }
@@ -72,15 +72,17 @@ export function toolsFor(write=false,{shareText=false,shareMedia=false}={}){
   tool('profiles','Get audience-specific editorial direction and font pairings. Examples are fictional.',{profile}),
   tool('fonts','Check text against the local font coverage and report code points requiring review.',{text:str,lang:str},['text']),
   tool('copy','Review original editorial copy for clichés and claims. Do not rewrite recorded speech.',{text:str,profile},['text']),
-  tool('sounds','Search the 43 real CC0 recordings that ship with Lume (sea, birds, rain, paper, doors, kitchen, bell). Words in English or Portuguese. Returns peakAt for exact sync.',{query:str}),
+  tool('sounds','Search the 43 real CC0 recordings that ship with Lume (sea, birds, rain, paper, kitchen, bell). Words in English or Portuguese. `show` says what the picture must contain. Returns peakAt for exact sync.',{query:str}),
+  tool('sound_match','Find the right sound for what you SEE at each moment. Returns fitting recordings and a ready request for your own sound-effect tool, if you have one. Sends nothing.',{moments:{type:'array',minItems:1,maxItems:50,items:{type:'object',properties:{at:num,see:{type:'string',description:'The visible thing that makes the sound, and what it does'},seconds:num},required:['see'],additionalProperties:false}}},['moments']),
   tool('guide','Read editorial techniques and their limitations. Start a film with craft: what Lume can do and what to check before showing it.',{topic:{type:'string',enum:topics}},['topic']),
   ...(shareMedia?[tool('frame','Inspect a frame at seconds in a stage, B-roll by asset and at, or storyboard for beat and target with safe guides. Creates a local preview in cache.',{stage,at:num,beat:str,target:str,asset:str}),
   tool('watch','Study a user-supplied video basename in references/. Returns a contact sheet and a visual editing brief. No remote URLs, uploads or speech.',{asset:str,start:num,duration:num},['asset'])]:[]),
+  ...(shareMedia?[tool('sound_check','See the picture at the loudest instant of every placed sound, on one sheet. Use it before showing a film: each sound needs its source on screen.',{offset:integer})]:[]),
   tool('audit','Measure the local source or cut. Review flagged moments visually and by ear.',{stage}),
   tool('preview','Simulate an ordered batch of edits against a revision. No saved changes. Return the change token required for applying it.',projectEdit,['revision','operations']),
   ...(write?[
    tool('apply','Commit exactly the previewed batch using its changeToken. No approval, upload or publishing.',{...projectEdit,changeToken:str},['revision','operations','changeToken'],true),
-   tool('sound_add','Copy one recording found with lume_sounds into references/. Place it with an audio operation through lume_preview.',{id:str},['id'],true),
+   tool('sound_add','Give id to copy a recording found with lume_sounds into references/, or file to prepare a generated or recorded sound already in references/ (basename): trims the silent head, levels it and returns peakAt. Place it with an audio operation and its cue through lume_preview.',{id:str,file:str,start:num,duration:num},[],true),
    tool('sfx','Synthesise an original sound effect into references/ and return peakAt for exact sync. Add it with an audio operation through lume_preview.',{kind:{type:'string',enum:Object.keys(kinds)},seconds:num,seed:integer},['kind'],true),
    tool('clip','Extract a local MP4 or GIF excerpt from the source video into exports/.',{start:num,end:num,duration:num,format:{type:'string',enum:['mp4','gif']},fast:bool,silent:bool,width:integer,fps:integer},[],true),
    tool('timeline','Prepare a local editable timeline for another editor. Includes no uncut handles or notes by default. Graphics require storyboard approval.',{revision:integer,format:{type:'string',enum:timelineFormats},handles:num,graphics:bool,notes:bool,dryRun:bool},['revision','format'],true),
@@ -166,7 +168,11 @@ export function projectReply(name,value,shareText){
   const {format,start,end,frames,width,height,seconds,audio,bytes}=value;
   return {format,start,end,frames,width,height,seconds,audio,bytes};
  }
- check(['lume_sounds','lume_sound_add','lume_messages','lume_brief','lume_direct','lume_fonts','lume_copy','lume_guide','lume_motion','lume_profiles','lume_capabilities','lume_formats','lume_reframe'].includes(name),'Result not permitted for read.');
+ if(name==='lume_sound_check'){
+  const {count,sounds,columns,nextOffset,question,next}=value;
+  return {count,sounds:sounds.map(({cue,...s})=>s),columns,nextOffset,question,next};
+ }
+ check(['lume_sounds','lume_sound_add','lume_sound_match','lume_messages','lume_brief','lume_direct','lume_fonts','lume_copy','lume_guide','lume_motion','lume_profiles','lume_capabilities','lume_formats','lume_reframe'].includes(name),'Result not permitted for read.');
  return value;
 }
 function scopedImage(root,file){
@@ -342,7 +348,11 @@ export function bridge(root,write=false,{shareText=false,shareMedia=false,notify
    }
    case 'lume_moments':return moments(p.root,{...args,withoutText:!shareText});
    case 'lume_sounds':return recordings(args.query);
-   case 'lume_sound_add':return addSound(p,args.id);
+   case 'lume_sound_match':return matchSounds(p,args.moments);
+   case 'lume_sound_check':return checkSounds(p,{offset:args.offset});
+   case 'lume_sound_add':
+    check((args.id===undefined)!==(args.file===undefined),'Give either id or file.');
+    return args.id!==undefined?addSound(p,args.id):bringSound(p,audioAsset(p.root,args.file),{start:args.start,duration:args.duration});
    case 'lume_sfx':{
     const seed=args.seed??1,name='sfx-'+args.kind+'-'+seed+(args.seconds===undefined?'':'-'+Math.round(args.seconds*1000))+'.wav';
     const {file,...made}=sfx(args.kind,{seconds:args.seconds,seed,output:scoped(p.root,'references',name)});
@@ -413,7 +423,7 @@ export function bridge(root,write=false,{shareText=false,shareMedia=false,notify
    const reply=scope==='project'?projectReply(params.name,value,shareText):value;
    const content=[{type:'text',text:typeof reply==='string'?reply:stringifyRedacted(root,reply)}];
    if(params.name==='lume_inbox_frame')content.push(scopedImage(root,path.join(root,'cache',value.id+'.jpg')));
-   if(['lume_frame','lume_watch'].includes(params.name))content.push(scopedImage(root,value.file));
+   if(['lume_frame','lume_watch','lume_sound_check'].includes(params.name)&&value.file)content.push(scopedImage(root,value.file));
    return ok({content});
   }catch(err){return ok({isError:true,content:[{type:'text',text:JSON.stringify({...agentError(err),message:publicError(err)})}]})}
  };

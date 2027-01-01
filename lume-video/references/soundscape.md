@@ -12,16 +12,56 @@ Sound tells people how heavy, close, fast and real something is. Decide it with 
 
 A film of 30 seconds usually needs three to five designed accents. If every movement has a sound, none of them matters.
 
-## Real first
+## Every sound needs its source on screen
 
-Use recordings for anything that exists: water, birds, paper, food, doors, steps, machines. A beach needs the sea, and a different sea at noon and at night. A synthetic `swell` under a sunset sounds like a menu.
+Before you choose a sound, look at the frame and name the thing that makes it. A bell needs a bell, a tower or a clock. Birds need birds, trees or a garden. A caption that says "next door" does not justify a door. A mood, a word or a metaphor is not a source. People notice at once, and the film feels random.
 
-1. **The footage's own sound**, or a phone recording made close to the thing.
-2. **The recordings that ship with Lume.** `lume sounds "waves" --json` searches 43 short CC0 excerpts in English or Portuguese: sea, birds, owl, cicadas, rain, wind, leaves, water, kitchen knife, fizz, paper, doors, curtain, camera, bell, music box. `lume sounds add PROJECT sea-dawn --json` copies one and returns `peakAt`. In MCP use `lume_sounds` and `lume_sound_add`.
-3. **Another recording with a clear licence.** Prefer CC0. Ask before you download, naming the file, the site and the size. Note the source and the licence beside the project.
-4. **Synthesis** with `lume sfx`, for movement and things without a real sound.
+If nothing in the picture makes the sound, there are three good answers: choose another sound, show the source, or leave silence. Something just outside the frame is fine when the place makes it obvious, like the sea behind a person on a beach. Abstract effects are the exception: a `whoosh` needs a fast movement and an `impact` needs a landing.
 
-For each shot write what a person standing there would hear, near and far. Then choose different sounds: if three shots share one effect, the film sounds like a template. Trim to the best second, fade both ends and put the loudest instant on the action. You may not be able to listen. If so, say it and ask the person to check.
+## Find the right one
+
+1. Look at each moment with `lume frame`, or the frames you already have. Write what makes a sound, what it does and when:
+
+```json
+[{"at":2.4,"see":"a knife cuts a lemon on a wooden board","seconds":0.4},
+ {"at":6.0,"see":"wind moves the leaves of a big tree","seconds":3}]
+```
+
+2. `lume sounds match PROJECT moments.json --json`, or `lume_sound_match` in MCP. For each moment you get recordings that may fit, with `show`: what the picture must contain. You also get `request`, ready for a sound model.
+3. Choose in this order:
+   - **The footage's own sound**, or a phone recording made close to the thing.
+   - **A recording that ships with Lume**, only when `show` describes the picture. There are 43 short CC0 excerpts: sea, birds, owl, cicadas, rain, wind, water, a knife, sparkling water, paper, a van door, a camera, a church bell, a music box. `lume sounds "waves" --json` searches them in English or Portuguese and `lume sounds add PROJECT sea-dawn --json` copies one.
+   - **A generated sound**, if you have a tool that makes sound effects. Most chat models cannot make audio, so check your tools and say so when you have none.
+   - **Another recording with a clear licence.** Prefer CC0. Ask before you download, naming the file, the site and the size. Note the source and the licence beside the project.
+   - **Synthesis** with `lume sfx`, for movement and things without a real sound.
+4. Place it with its `cue`, the thing on screen that makes it. `lume inspect` lists every sound without one.
+
+```json
+{"op":"audio","id":"cut-1","asset":"knife-1.ogg","at":2.25,"gainDb":-4,"cue":"The knife cuts the lemon"}
+```
+
+5. `lume sounds check PROJECT --json`, or `lume_sound_check` in MCP. It returns one sheet with the picture at the loudest instant of every sound. Look at each tile and ask whether the source is there, doing it now. Fix what fails and check again.
+
+The person can do the same in the Timeline. They select a sound, read or write what makes it, and press **Doesn't fit the picture** to send it back to you.
+
+## Generate a sound
+
+Use the tool your host gives you. Lume does not call a sound model and never asks for a key. Only the description leaves the computer, not the film. Ask first when the tool costs money or uses an account of the person.
+
+- Describe the physics: the source, its material, what it touches, how close, in which space. "A kitchen knife cuts through a firm lemon on a thick wooden board, close, small kitchen". Not "fresh, satisfying cut".
+- One source for each file. Ask for the action to start at once, with no music, no voice and no cinematic effect.
+- Ask for two versions and compare them with the picture. Do not repeat the same file for two cuts.
+- Prefer a tool that reads the picture when there is one, and still check the sync.
+
+Then bring it in:
+
+```sh
+lume sounds bring PROJECT downloaded.mp3 --title lemon-cut --json
+```
+
+This removes the silent head, sets the level, softens both ends and returns `peakAt`. Use `--start` and `--duration` to keep the best part. In MCP, save the file in `references/` and call `lume_sound_add` with `file`. The same command prepares a phone recording or a CC0 download. Say which sounds were generated when the film claims to be real.
+
+Choose different sounds for different shots. If three share one effect, the film sounds like a template. You may not be able to listen. If so, say it and ask the person to check one exact moment.
 
 ## Make them
 

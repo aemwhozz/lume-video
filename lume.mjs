@@ -31,7 +31,7 @@ import {providerPlan,quote} from './provider.mjs';
 import {cues,scene} from './scene.mjs';
 import {interview,terminal} from './brief.mjs';
 import {sfx} from './sfx.mjs';
-import {sounds as recordings,addSound} from './sounds.mjs';
+import {sounds as recordings,addSound,bringSound,matchSounds,checkSounds} from './sounds.mjs';
 import {listenForApp,say,activity} from './live.mjs';
 import {colors,choices,creativePlan,directionState,setDirection,template,templates} from './creative.mjs';
 import {assistants,discovery} from './assistants.mjs';
@@ -77,7 +77,13 @@ async function main(){
   return interview(answers,opt.lang);
  }
  if(cmd==='sfx')return sfx(root,{output:opt.output,seconds:opt.duration===undefined?undefined:Number(opt.duration),seed:opt.seed===undefined?undefined:Number(opt.seed)});
- if(cmd==='sounds')return root==='add'?addSound(open(a),b):recordings([root,a,b].filter(Boolean).join(' '));
+ if(cmd==='sounds'){
+  if(root==='add')return addSound(open(a),b);
+  if(root==='match'&&a&&b)return matchSounds(open(a),payload(b));
+  if(root==='bring'&&a&&b)return bringSound(open(a),path.resolve(b),{name:opt.title,start:opt.start,duration:opt.duration});
+  if(root==='check'&&a)return checkSounds(open(a),{offset:opt.offset});
+  return recordings([root,a,b].filter(Boolean).join(' '));
+ }
  if(cmd==='cues')return cues(root,opt);
  if(cmd==='scene')return scene(root,opt);
  if(cmd==='studio')return studio(root,opt);

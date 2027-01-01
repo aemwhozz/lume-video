@@ -347,7 +347,7 @@ function paintFilm(){
  for(const row of pack(current.sounds.map(s=>({...s,length:Math.min(program.length(s)||.1,Math.max(.05,total-s.at))})))){
   const l=lane('Sound','audio');
   for(const s of row){
-   const n=block('sound',s.id,s.at,s.length,s.asset.replace(/\.[^.]+$/,''));wave(n,s,s.length);n.classList.toggle('selected',picked===s.id);
+   const n=block('sound',s.id,s.at,s.length,s.asset.replace(/\.[^.]+$/,''));wave(n,s,s.length);if(s.cue)n.title=s.cue;n.classList.toggle('selected',picked===s.id);
    n.onpointerdown=ev=>{ev.stopPropagation();if(locked)return;program.pause();picked=s.id;slide={id:s.id,x:ev.clientX,at:s.at,moved:false,node:n,pointer:ev.pointerId};n.setPointerCapture(ev.pointerId);document.querySelectorAll('#lanes .selected').forEach(x=>x.classList.remove('selected'));n.classList.add('selected');panel()};
    n.onpointermove=ev=>{if(slide?.id!==s.id)return;const by=(ev.clientX-slide.x)/rows.clientWidth*total;if(!slide.moved&&Math.abs(ev.clientX-slide.x)<3)return;slide.moved=true;slide.to=sec(Math.max(0,Math.min(total-.05,slide.at+by)));n.style.left=slide.to/total*100+'%';$('hint').textContent=clock(slide.to)};
    n.onpointerup=n.onpointercancel=()=>{const d=slide;slide=null;if(d?.moved){remember();e.audioTracks.find(a=>a.id===d.id).at=d.to;after()}};
@@ -384,8 +384,10 @@ function filmPanel(side,actions){
  const box=el('div',null,'picked');side.append(box);
  if(sound){
   const change=(k,x)=>{sound[k]=x;after()},gain=field('Volume (dB)',sound.gainDb||0,'number',x=>change('gainDb',Math.max(-30,Math.min(12,+x||0)))),at=field('Starts at (s)',sound.at,'number',x=>change('at',sec(Math.max(0,+x||0))));
+  const why=field('What on screen makes it',sound.cue||'','text',x=>{if(x.trim())sound.cue=x.trim();else delete sound.cue;after()});why.lastChild.maxLength=200;why.lastChild.placeholder='The knife on the board…';
+  const wrong=button('Doesn’t fit the picture',async()=>{wrong.disabled=true;try{await tellAgent('The sound “'+sound.id+'” (it starts at '+sec(sound.at)+' s) does not fit the picture. Look at the frame there, then find or make a sound that belongs to what is on screen, show what makes it, or remove it.')}catch(err){show(err.message)}finally{wrong.disabled=false}},'wide');
   Object.assign(gain.lastChild,{min:-30,max:12,step:.5});Object.assign(at.lastChild,{min:0,step:.01});
-  box.append(el('h3','Sound · '+sound.asset.replace(/\.[^.]+$/,'')),row(at,gain),row(button('Remove sound',()=>dropSound(sound.id)),button('Done',()=>{picked=null;markShot();panel()})));
+  box.append(el('h3','Sound · '+sound.asset.replace(/\.[^.]+$/,'')),row(at,gain),row(why),row(wrong,button('Remove sound',()=>dropSound(sound.id)),button('Done',()=>{picked=null;markShot();panel()})));
  }else if(c){
   const d=e.designs[c.id]||{},put=(k,x)=>{e.designs[c.id]={...e.designs[c.id],[k]:x};after()};
   box.append(el('h3','Shot '+(index+1)+(line(c)?' · '+line(c).slice(0,80):'')),row(field('Title',d.title||'','text',x=>put('title',x))));
