@@ -127,7 +127,8 @@ export const defaults={ink:'#f2f0eb',accent:'#b7b6b2',paper:'#121212',titleFont:
 export const motions=['rise','slide','dissolve','static'];
 export const effects=['natural','zoom-in','zoom-out','contrast','mono'];
 export const captionStyles=['classic','karaoke','pill','pop'];
-export const transitions=['none','fade','dissolve','wipeleft','wiperight','slideleft','slideright'];
+// Names are FFmpeg xfade names, limited to those present since FFmpeg 5.
+export const transitions=['none','fade','dissolve','fadeblack','fadewhite','wipeleft','wiperight','wipeup','wipedown','slideleft','slideright','slideup','slidedown','smoothleft','smoothright','smoothup','smoothdown','circleopen','circleclose','radial','zoomin','hblur','pixelize'];
 export const overlayModes=['pip','split-left','split-right','overlay'];
 export function audioAsset(root,file){
  check(nameOK(file)&&/\.(mp3|wav|m4a|flac|ogg|aac|opus)$/i.test(file),'Invalid audio track file.');

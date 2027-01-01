@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><title>Lume · Project Editor</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="type.css"><link rel="icon" href="data:,"></head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav aria-label="Edit stages"><button data-tab="cut">01 &nbsp; Cut</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Review</button></nav><span id="saved"></span><button id="tlOpen">Editable timeline</button><button id="save" class="white">Save</button></header>
+<header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="currentColor" stroke-width="1.5"/></svg>Lume</div><div id="project"></div><nav aria-label="Edit stages"><button data-tab="cut">01 &nbsp; Cut</button><button data-tab="board">02 &nbsp; Storyboard</button><button data-tab="review">03 &nbsp; Review</button></nav><span id="saved"></span><button id="tlOpen">Editable timeline</button><button id="tell" aria-haspopup="dialog">Send to agent</button><button id="save" class="white">Save</button></header>
 <main>
 <section class="workbench">
  <div class="monitor">
@@ -22,7 +22,7 @@
  <div id="scroll"><div id="track"><div id="ruler"></div><canvas id="wave" aria-label="Recording waveform"></canvas><div id="clips"></div><div id="needle"></div></div></div>
  <footer><span id="hint"></span><span id="summary"></span></footer>
 </section>
-</main><div id="message" role="status" hidden></div><script src="language.js"></script><script src="ui.js" defer></script>
+</main><div id="message" role="status" hidden></div><div id="live" role="status" hidden><span class="pulse"></span><span id="liveStatus"></span></div><script src="language.js"></script><script src="ui.js" defer></script>
 <dialog id="timelineDialog" aria-labelledby="tlTitle">
  <div class="tlHead"><h2 id="tlTitle">Continue in another editor</h2><button id="tlClose" aria-label="Close">×</button></div>
  <p id="tlSpec"></p>
@@ -52,5 +52,12 @@
  </div>
  <div id="tlResult" hidden></div>
  <div id="tlStatus" role="status"></div>
+</dialog>
+<dialog id="tellDialog" aria-labelledby="tellTitle">
+ <div class="tlHead"><h2 id="tellTitle">Send to agent</h2><button id="tellClose" aria-label="Close">×</button></div>
+ <p id="tellInfo"></p>
+ <label for="tellNote">What should change?</label>
+ <textarea id="tellNote" rows="4" maxlength="2000" dir="auto" placeholder="Make this shot shorter and land the title on the impact."></textarea>
+ <button id="tellSend" class="white">Save and send</button>
 </dialog>
 </body></html>

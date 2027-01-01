@@ -38,7 +38,7 @@ function fixture(t){
 const privateInfo=/agent-video-|private|confidencial|\.mp4|工作/i;
 test('discovery can be configured and read without access to a project',async()=>{
  const {tools,call}=await start();
- assert.deepEqual(tools.map(t=>t.name),['lume_video_editor','lume_guide','lume_formats','lume_assistant','lume_direct']);
+ assert.deepEqual(tools.map(t=>t.name),['lume_video_editor','lume_guide','lume_formats','lume_assistant','lume_brief','lume_direct']);
  assert(tools.every(t=>t.annotations.readOnlyHint));
  const profile=await call('lume_video_editor');
  assert.equal(profile.scope,'catalog');

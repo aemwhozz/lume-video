@@ -73,6 +73,7 @@ export function directionPrompt(direction={},provider='native'){
  return [
   'Work as a director and editor. Check your available tools first. Prefer authorized media, code, compositing, and built-in audio/image tools. Clearly separate what you executed from what you are proposing.',
   ...(values.length?['Selected direction · '+values.join(' · ')+'.']:[]),
+  ...(values.length?[]:['I have not chosen a visual direction yet. Guide me: if you have a question tool with buttons or options, use it, otherwise number the options so I can answer “1, 3, 2”. Ask at most three short questions, always recommend one option and accept “you decide”. Then show three ideas that differ in concept, say which you would make and why, and adapt them to my subject.']),
   'Read my brief and references. Ask at most three consequential questions together if key decisions are missing. Avoid repeating answered choices. Propose a filmable shot plan with synchronized action, camera, light, and sound.',
   ...(d.subject?['If still unclear, adapt this question to my case: '+subjects[d.subject][0]]:[]),
   ...(d.rhythm==='beat'&&d.sound!=='silent'?['Measure audio transients and confirm by ear which beats justify a cut or motion accent.']:[]),

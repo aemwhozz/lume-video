@@ -12,6 +12,7 @@ import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motio
 import {publish} from './render.mjs';
 import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
+import {openLine,post,lineState} from './live.mjs';
 import {profiles,resolveTargets,framing,design,saveDesign} from './layouts.mjs';
 
 export function stream(req,res,f){
@@ -78,7 +79,16 @@ export function serve(project,opt={}){
     if(route==='save'){
      const {revision,clips,notes,designs,style,corrections,mix,overlays,audioTracks}=body;
      p=update(p,{revision,clips,notes,designs,style,corrections,mix,overlays,audioTracks});
-    }else if(route==='approve')p=approve(p,body.stage,body.revision,{strictCopy:body.strictCopy===true});
+    }else if(route==='approve'){
+     p=approve(p,body.stage,body.revision,{strictCopy:body.strictCopy===true});
+     // An agent that is waiting can carry on. The approval itself lives in the project, not in this message.
+     post(p.root,{kind:'approval',stage:body.stage,revision:p.edit.revision,text:'I approved '+({cut:'the cut',board:'the storyboard',final:'the final video',all:'the cut and the storyboard'})[body.stage]+' in the Lume editor at revision '+p.edit.revision+'. Confirm with lume status, then do the next step.'});
+    }else if(route==='send'){
+     check(typeof body.note==='string'&&body.note.length<=2000&&(body.beat===undefined||p.edit.clips.some(c=>c.id===body.beat)),'Mensagem inválida.');
+     const shot=body.beat===undefined?'':' The selected shot is '+body.beat+'.';
+     post(p.root,{kind:'edit',revision:p.edit.revision,note:body.note,...(body.beat===undefined?{}:{beat:body.beat}),text:'I am in the Lume editor, at revision '+p.edit.revision+'.'+shot+' '+(body.note.trim()?'My note: “'+body.note.trim()+'”.':'I finished my changes.')+' Inspect this revision before editing and keep my changes.'});
+     return json(lineState(p.root));
+    }
     else if(route==='export')return json(publish(p));
     else if(route==='timeline'){
      check(['resolve','premiere','finalcut','otio','all'].includes(body.format)&&[0,.5,1,2].includes(body.handles),'Formato ou margem inválida.');
@@ -162,6 +172,7 @@ export function serve(project,opt={}){
     if(fs.existsSync(file))return stream(req,res,file);
    }
    if(['font','logo'].includes(route)&&p.edit.brand?.[route])return stream(req,res,p.f('references',p.edit.brand[route]));
+   if(route==='live')return json(lineState(p.root));
    if(route==='state'){
     await refreshAsync(p);
     const currentBoard=board(p);
@@ -176,6 +187,7 @@ export function serve(project,opt={}){
  });
  server.isBusy=()=>busy;
  server.on('close',()=>{watcher?.close();clearTimeout(watchTimer);for(const c of clients)try{c.end()}catch{}clients.clear()});
+ openLine(project.root);
  server.listen(Number(opt.port||0),'127.0.0.1',()=>{
   origin='http://127.0.0.1:'+server.address().port;
   server.localURL=origin+prefix;if(!opt.quiet)console.log(origin+prefix);

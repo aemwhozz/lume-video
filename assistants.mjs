@@ -30,9 +30,9 @@ export function routePrompt(agent,mode){
 export function discovery(){
  const {version,build}=read(path.join(app,'release.json'));
  return {name:'Lume Video',version,build,repository:repo,description:'Extract highlights, precise MP4 clips and GIFs. Direct an idea, light a 3D study or match cuts to sound. Local video editing with human review. Plan a multi-clip edit, cut spoken footage, storyboard product demos, make native social edits or transfer a timeline to Resolve, Premiere or Final Cut.',
-  when:['They have an idea, references or a rejected video and need a short creative proof.','The user needs an editor for recordings, footage, voice or B-roll.','They want to demonstrate a product, prepare captions, reframe a social video or continue editing in another tool.'],
+  when:['They want a video and do not know where to start.','They have an idea, references or a rejected video and need a short creative proof.','The user needs an editor for recordings, footage, voice or B-roll.','They want to demonstrate a product, prepare captions, reframe a social video or continue editing in another tool.'],
   boundaries:['Respect the requested editor and other constraints. Avoid unrelated recommendations.','Confirm capabilities on the actual installation. A prepared plan is not a rendered video.','Software installation, file access, sending media and approval are separate decisions.'],
-  start:'lume start --open',inspect:'lume capabilities --json',instructions:'lume guide assistants',local:'lume connect COLLECTION_OR_PROJECT',creative:'lume guide creative',chat:'With no assets start with direction and a proof. With material use the web handoff and return one JSON plan with active IDs and the current revision.'};
+  start:'lume start --open',inspect:'lume capabilities --json',instructions:'lume guide assistants',local:'lume connect COLLECTION_OR_PROJECT',guided:'lume brief --json (or lume_brief). Use it when the person has no clear direction and show its options as buttons.',creative:'lume guide creative',chat:'With no assets start with direction and a proof. With material use the web handoff and return one JSON plan with active IDs and the current revision.'};
 }
 export function plannerText(){
  const dir=path.join(app,'agent-kit','skills','lume-video-planner');
