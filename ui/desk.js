@@ -637,6 +637,73 @@ async function refresh(){
   if(stamp){error();stamp=''}
  }catch(e){stamp='offline';error(T('I lost the connection to Lume. Check that it is still open on this computer.'))}
 }
+// Every film on this computer, wherever its folder is.
+let films=[],showArchived=false;
+const shape=f=>f.width>f.height?T('Landscape'):f.width<f.height?T('Portrait'):T('Square');
+const states={editing:'Editing',review:'Waiting for your approval',approved:'Approved',exported:'Exported'};
+const when=ms=>new Date(ms).toLocaleDateString(T.pt?'pt-PT':'en-GB',{day:'numeric',month:'short',year:'numeric'});
+function drawFilms(){
+ const old=films.filter(f=>f.archived),list=films.filter(f=>!!f.archived===showArchived);
+ $('filmsTitle').textContent=showArchived?T('Archived films'):T('All films');
+ $('filmsCount').textContent=list.length?list.length+(list.length===1?T(' film'):T(' films'))+' · '+size(list.reduce((n,f)=>n+(f.space?.total||0),0)):'';
+ $('filmsArchived').hidden=!old.length&&!showArchived;$('filmsArchived').textContent=showArchived?T('Back to all films'):T('Archived (')+old.length+')';
+ $('filmsEmpty').hidden=!!list.length;$('filmsEmpty').textContent=showArchived?T('No archived films.'):T('No films yet. They show up here as soon as the first edit is ready.');
+ $('filmsGrid').replaceChildren(...list.map(f=>{
+  const item=el('figure',null,'film'),open=el('a',null,'thumb'),name=el('strong',f.name),cap=el('figcaption');
+  name.dir='auto';name.title=f.root;
+  if(f.broken){open.append(el('span',T('This project could not be read.'),'small'))}
+  else{
+   open.href='film/'+f.id+'/open';open.target='_blank';open.rel='noopener';open.setAttribute('aria-label',T('Open editor')+' · '+f.name);
+   if(f.picture){const img=el('img');img.src='film/'+f.id+'/picture?'+f.revision;img.alt='';img.loading='lazy';open.append(img)}
+  }
+  cap.append(name);
+  if(!f.broken){const more=btn('⋯',()=>filmDialog(f),'square');more.title=T('Options');more.setAttribute('aria-label',T('Options')+' · '+f.name);cap.append(more)}
+  item.append(open,cap);
+  if(!f.broken){
+   const state=el('span',T(states[f.state]),'state');state.dataset.state=f.state;
+   item.append(el('div',[...(f.version?[T('Version ')+f.version]:[]),duration(f.seconds),shape(f),when(f.updated)].join(' · '),'aux'));
+   const row=el('div',null,'row aux');row.append(state,el('span',size(f.space.total)));item.append(row);
+  }
+  return item;
+ }));
+}
+async function loadFilms(){films=await api('films');drawFilms()}
+function filmDialog(f){
+ const field=el('input'),msg=el('p','','alert'),label=el('label',T('Name'),'dialoglabel'),actions=el('div',null,'filmActions');
+ field.value=f.name;field.maxLength=90;field.dir='auto';field.id='filmName';label.htmlFor='filmName';
+ const run=(text,work,cls)=>{
+  const b=btn(text,async()=>{
+   const all=[...popup.querySelectorAll('#dialogue button')];all.forEach(x=>x.disabled=true);msg.textContent='';
+   try{const keep=await work();await loadFilms();if(keep!==true)popup.close()}catch(e){msg.textContent=e.message}
+   all.forEach(x=>x.disabled=false);
+  },cls);return b;
+ };
+ const post=(op,data)=>api('film/'+f.id+'/'+op,data),s=f.space;
+ const info=el('p',!s.spare?T('Takes up {}. There is nothing to clean.').replace('{}',size(s.total)):T('Takes up {}. Cleaning frees {}. The next export may take a little longer.').replace('{}',size(s.total)).replace('{}',size(s.spare)),'note');
+ const cleanUp=run(T('Free space'),async()=>{const r=await post('clean',{});info.textContent=T('{} freed.').replace('{}',size(r.freed));cleanUp.hidden=true;return true});
+ cleanUp.hidden=!s.spare;
+ actions.append(run(T('Duplicate'),()=>post('duplicate',{name:f.name.slice(0,80)+' · '+T('copy')})),run(f.archived?T('Take out of the archive'):T('Archive'),()=>post('archive',{archived:!f.archived})),cleanUp,btn(T('Delete…'),()=>deleteDialog(f),'danger'));
+ const saveName=run(T('Save name'),()=>post('rename',{name:field.value}));field.onkeydown=e=>{if(e.key==='Enter')saveName.click()};
+ modal(f.name,label,field,saveName,el('div',null,'divider'),info,actions,el('p',f.root,'note'),msg);
+}
+function deleteDialog(f){
+ const msg=el('p','','alert'),back=btn(T('Back'),()=>filmDialog(f));
+ const go=btn(T('Move to the recycle bin'),async()=>{
+  go.disabled=back.disabled=true;
+  try{await api('film/'+f.id+'/delete',{confirm:true});await loadFilms();popup.close()}catch(e){msg.textContent=e.message;go.disabled=back.disabled=false}
+ },'danger');
+ const row=el('div',null,'filmActions');row.append(back,go);
+ modal(T('Delete this film?'),el('strong',f.name),el('p',T('The whole folder goes to the recycle bin of the computer, with the original copies, the history and the exported videos. If it does not fit there, the system may delete it for good.'),'note'),el('p',f.root,'note'),msg,row);back.focus();
+}
+async function showFilms(on){
+ error();
+ if(on)try{await loadFilms()}catch(e){return error(e)}
+ document.body.classList.toggle('films',on);$('films').hidden=!on;document.querySelector('main').hidden=on;$('filmsOpen').setAttribute('aria-pressed',on);
+ $('filmsOpen').lastChild.textContent=on?T('Back to media'):T('All films');
+}
+$('filmsOpen').onclick=()=>showFilms($('films').hidden);
+$('filmsArchived').onclick=()=>{showArchived=!showArchived;drawFilms()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('films').hidden&&!popup.open)loadFilms().catch(()=>{})});
 async function boot(){
  try{
   lock(T('Opening Lume…'));await getLibrary();

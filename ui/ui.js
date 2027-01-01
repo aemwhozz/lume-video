@@ -743,7 +743,10 @@ async function operate(op,opts,text){
   if(text)show(text,true);
   const r=await api(op,{...opts,revision:e.revision});
   if(op==='social')lastDelivery=r;
+  const before=clone(e);
   await load();
+  // Undo takes back the whole step to the earlier version.
+  if(op==='restore'){undo=[{...before,revision:e.revision}];redo=[];go(tab);$('undo').disabled=false;$('redo').disabled=true;return show(T('Version {} is back. Undo returns to what you had.').replace('{}',opts.to))}
   if(op==='approve'&&!opts.quiet)go(opts.stage==='cut'?'board':'review');
   if(op==='render')go('review');
   if(op==='social')$('side').scrollTop=$('side').scrollHeight;
@@ -869,6 +872,28 @@ $('tellSend').onclick=async()=>{
  }catch(err){$('tellInfo').textContent=err.message}
  finally{$('tellSend').disabled=false}
 };
+// The versions of the film, in words.
+const made={take:['New take of the picture'],'shots-added':['1 new shot','{} new shots'],'shots-removed':['1 shot removed','{} shots removed'],'shots-trimmed':['1 shot trimmed','{} shots trimmed'],'shots-moved':['Shots in another order'],titles:['1 title changed','{} titles changed'],looks:['Look of 1 shot','Look of {} shots'],
+ style:['Style'],mix:['Voice and volume'],music:['Music'],corrections:['Captions corrected'],notes:['Notes'],sounds:['1 sound changed','{} sounds changed'],layers:['1 layer changed','{} layers changed'],'approved-cut':['Cut approved'],'approved-board':['Storyboard approved'],'approved-final':['Final version approved'],rendered:['Video rendered']};
+let pastBefore=null;
+function pastRow(x){
+ const row=el('li'),info=el('div'),what=x.first?T('First version'):x.changes.map(c=>{const [one,many]=made[c.what]||[c.what];return T(c.n>1&&many?many:one).replace('{}',c.n)}).join(' · ')||T('Nothing visible changed');
+ const at=x.at?new Date(x.at).toLocaleString(T.pt?'pt-PT':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ const top=el('strong');top.textContent='v'+x.revision+(x.current?' · '+T('now'):'');
+ const who=x.changes.some(c=>c.what==='rendered')?'Lume':x.by==='person'?T('You'):x.by==='agent'?T('Agent'):'';
+ const line=el('span'),meta=el('small');line.textContent=what;meta.textContent=[who,at,x.shots+T(x.shots===1?' shot':' shots'),x.seconds.toFixed(1)+' s'].filter(Boolean).join(' · ');
+ info.append(top,line,meta);row.append(info);
+ if(!x.current){const b=el('button');b.textContent=T('Bring back');b.setAttribute('aria-label',T('Bring back')+' v'+x.revision);b.onclick=()=>{$('historyDialog').close();operate('restore',{to:x.revision})};row.append(b)}
+ return row;
+}
+async function pastPage(){
+ $('historyMore').disabled=true;$('historyStatus').textContent='';
+ try{const r=await api('history'+(pastBefore?'?before='+pastBefore:''));$('historyList').append(...r.items.map(pastRow));pastBefore=r.more;$('historyMore').hidden=!r.more}
+ catch(err){$('historyStatus').textContent=err.message}
+ finally{$('historyMore').disabled=false}
+}
+$('historyOpen').onclick=()=>{if(locked||!e)return;pastBefore=null;$('historyList').replaceChildren();$('historyDialog').showModal();pastPage()};
+$('historyClose').onclick=()=>$('historyDialog').close();$('historyMore').onclick=pastPage;
 const steps={listen:T('Transcribing speech'),apply:T('Editing the shots'),reframe:T('Following faces'),index:T('Looking through the images'),audit:T('Checking picture and sound'),rough:T('Rendering the rough cut'),render:T('Rendering the video'),social:T('Preparing the formats'),export:T('Exporting'),timeline:T('Preparing the timeline'),music:T('Adding music'),align:T('Aligning to the music'),assemble:T('Assembling the cut')};
 async function pollLive(){
  if(document.hidden)return;

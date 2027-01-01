@@ -323,7 +323,7 @@ export function replaceSource(p,file,revision){
  fs.copyFileSync(src,take,fs.constants.COPYFILE_EXCL);
  const {wave}=sound?listenTo(take):{wave:[]};proxy(take,p.cfg.fps,small);
  let n=1;while(fs.readdirSync(p.f('raw')).some(f=>f.startsWith('previous-'+String(n).padStart(3,'0')+'.')))n++;
- const e=structuredClone(p.edit);for(const c of e.clips)c.end=Math.min(c.end,duration);e.approvals={};delete e.render;
+ const e=structuredClone(p.edit);for(const c of e.clips)c.end=Math.min(c.end,duration);e.approvals={};delete e.render;e.take=sha.slice(0,16);
  const cfg={...p.cfg,source,sha,duration,sound},next={...p,cfg,raw:p.f('raw',source)};validate(e,next);
  const old=p.f('raw','previous-'+String(n).padStart(3,'0')+path.extname(p.raw));fs.renameSync(p.raw,old);
  try{fs.renameSync(take,next.raw)}catch(err){fs.renameSync(old,p.raw);throw err}
@@ -444,16 +444,19 @@ const stillArgs=(p,b,dest)=>{
  const file=b.asset&&!b.missing?asset(p.root,'B-roll',b.asset):null;
  // Seeking past the end yields no frame, so stay inside the B-roll.
  const at=file?(videoAsset(file)&&b.offset?Math.max(0,Math.min(b.offset,media(file).format.duration-.12)):null):Math.max(0,Math.min(p.cfg.duration-.12,b.start+(b.end-b.start)*.35));
- return [...(at===null?[]:['-ss',at]),...input(file||p.raw),'-frames:v',1,'-vf','scale=540:-2','-q:v',3,dest];
+ // The editor copy has the same times and is much quicker to search than the recording.
+ const light=p.f('cache','preview.mp4');
+ return [...(at===null?[]:['-ss',at]),...input(file||(fs.existsSync(light)?light:p.raw)),'-frames:v',1,'-vf','scale=540:-2','-q:v',3,dest];
 };
 const videoAsset=file=>/\.(mp4|mov|mkv|webm|m4v)$/i.test(file);
 export function refresh(p){
  const beats=board(p);write(p.board,beats);
- for(const b of beats){
-  const dest=p.f('cache',still(b));
-  if(fs.existsSync(dest))continue;
-  video(stillArgs(p,b,dest));
- }
+ const todo=[...new Map(beats.map(b=>[p.f('cache',still(b)),b]))].filter(([dest])=>!fs.existsSync(dest)).map(([dest,b])=>stillArgs(p,b,dest));
+ // One or two are quicker right here than starting a helper.
+ if(todo.length<3){for(const args of todo)video(args);return}
+ const made=spawnSync(process.execPath,[path.join(app,'stills.mjs')],{input:JSON.stringify(todo),env:{...childRunEnv(),LUME_RUNTIME:rt},windowsHide:true,encoding:'utf8',maxBuffer:16*1024*1024});
+ if(made.error)throw made.error;
+ check(made.status===0,String(made.stderr||'').slice(-1900)||'Could not draw the shots.');
 }
 export async function refreshAsync(p){
  const beats=board(p);write(p.board,beats);
@@ -547,6 +550,8 @@ export function commit(p,e){
  validate(e,p);
  write(p.f('history',String(p.edit.revision).padStart(5,'0')+'.json'),p.edit);
  e.revision=p.edit.revision+1;
+ // Who made this version, for the history the person sees.
+ e.saved={by:p.by||'agent',at:new Date().toISOString()};
  write(p.editPath,e);
  const next={...p,edit:e};refresh(next);return next;
 }
@@ -562,6 +567,49 @@ export function prepare(p,data){
  return e;
 }
 export function update(p,data){return commit(p,prepare(p,data))}
+const pastFile=(p,n)=>p.f('history',String(n).padStart(5,'0')+'.json');
+/** Brings an earlier version back as a new revision. What came after it stays in the history. */
+export function restore(p,number,revision){
+ check(Number.isSafeInteger(number)&&number>0&&number<p.edit.revision&&fs.existsSync(pastFile(p,number)),'This version is not in the history.');
+ const old=read(pastFile(p,number));
+ return update(p,{...old,mix:old.mix??null,brand:old.brand??null,score:old.score??null,corrections:old.corrections??{},overlays:old.overlays??[],audioTracks:old.audioTracks??[],revision});
+}
+/** What one version changed compared with the one before it, as counts the app can put into words. */
+export function difference(a,b){
+ const same=(x,y)=>hash(x??null)===hash(y??null),out=[],add=(what,n=1)=>{if(n)out.push({what,n})};
+ const was=new Map(a.clips.map(c=>[c.id,c])),now=new Map(b.clips.map(c=>[c.id,c]));
+ add('take',same(a.take,b.take)?0:1);
+ add('shots-added',b.clips.filter(c=>!was.has(c.id)).length);add('shots-removed',a.clips.filter(c=>!now.has(c.id)).length);
+ add('shots-trimmed',b.clips.filter(c=>was.has(c.id)&&!same([was.get(c.id).start,was.get(c.id).end],[c.start,c.end])).length);
+ const order=(l,o)=>l.filter(c=>o.has(c.id)).map(c=>c.id);
+ add('shots-moved',same(order(a.clips,now),order(b.clips,was))?0:1);
+ const designs=[...new Set([...Object.keys(a.designs||{}),...Object.keys(b.designs||{})])].filter(k=>now.has(k)&&!same(a.designs?.[k],b.designs?.[k]));
+ const title=k=>!same(a.designs?.[k]?.title,b.designs?.[k]?.title);
+ add('titles',designs.filter(title).length);add('looks',designs.filter(k=>!title(k)).length);
+ add('style',same(a.style,b.style)&&same(a.brand,b.brand)?0:1);add('mix',same(a.mix,b.mix)?0:1);add('music',same(a.score,b.score)?0:1);
+ add('corrections',same(a.corrections||{},b.corrections||{})?0:1);add('notes',same(a.notes||[],b.notes||[])?0:1);
+ for(const [k,what] of [['audioTracks','sounds'],['overlays','layers']]){
+  const x=new Map((a[k]||[]).map(i=>[i.id,i])),y=new Map((b[k]||[]).map(i=>[i.id,i]));
+  add(what,[...new Set([...x.keys(),...y.keys()])].filter(i=>!same(x.get(i),y.get(i))).length);
+ }
+ for(const s of ['cut','board','final'])add('approved-'+s,b.approvals?.[s]&&!same(a.approvals?.[s],b.approvals[s])?1:0);
+ add('rendered',b.render&&!same(a.render?.sha,b.render.sha)?1:0);
+ return out;
+}
+/** The versions of a film, newest first. */
+export function versions(p,{before=p.edit.revision+1,limit=40}={}){
+ check(Number.isSafeInteger(before)&&before>0&&Number.isSafeInteger(limit)&&limit>0&&limit<=200,'Invalid page of the history.');
+ const load=n=>{if(n===p.edit.revision)return p.edit;try{return read(pastFile(p,n))}catch{return null}},items=[];
+ // Versions from before Lume noted the time: one was finished when the version before it went into the history.
+ const time=(n,x)=>{try{return x.saved?.at||new Date(n>1?fs.statSync(pastFile(p,n-1)).mtimeMs:fs.statSync(p.f('project.json')).mtimeMs).toISOString()}catch{return null}};
+ let n=Math.min(before-1,p.edit.revision),x=load(n);
+ for(;n>0&&items.length<limit;n--){
+  const older=n>1?load(n-1):null;
+  if(x)items.push({revision:n,current:n===p.edit.revision,at:time(n,x),by:x.saved?.by||null,shots:x.clips.length,seconds:sec(x.clips.reduce((s,c)=>s+(c.end-c.start)/(x.designs?.[c.id]?.speed||1),0)),changes:older?difference(older,x):[],first:n===1});
+  x=older;
+ }
+ return {items,more:n>0&&fs.existsSync(pastFile(p,n))?n+1:null};
+}
 export function approve(p,stage,revision,opt={}){
  check(revision===p.edit.revision,'Stale revision.');
  check(['cut','board','final','all'].includes(stage),'Invalid approval stage.');

@@ -11,6 +11,7 @@ import {indexBroll} from '../broll.mjs';
 import {buildAss} from '../ass.mjs';
 import {measure,preview} from '../preview.mjs';
 import {shapes} from '../layouts.mjs';
+import {working} from '../tidy.mjs';
 import {render} from '../render.mjs';
 import {audit} from '../audit.mjs';
 import {serve, stream} from '../server.mjs';
@@ -167,7 +168,9 @@ test('loud mixes stay below the limiter ceiling, and review timing honours overl
     audioTracks: [{id: 'l', asset: 'loud.wav', at: 0}],
   });
   p = approve(p, 'all', p.edit.revision);
-  const qa = await render(p, 'hyperframes', false, null, {fast: true});
+  // The mix before AAC is measured below, so the cache is held as it is.
+  const release = working(p), qa = await render(p, 'hyperframes', false, null, {fast: true});
+  release();
   assert.equal(qa.duration, summary(open(p.root)).seconds);
   assert.deepEqual(qa.joins.map(x => x.at), [0, 1.5]);
   const mixes = fs.readdirSync(p.f('cache')).filter(f => /^mt-audio-.*\.wav$/.test(f));
