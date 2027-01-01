@@ -28,6 +28,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Agents now learn the whole of Lume** from one guide, `craft`: which tool suits each need, how to raise a request without changing it, and a pass over frames, joins and sound before showing a film. The skill, the MCP sessions and `lume brief` point to it.
 - **Creative prompts in `inspect`:** `craft` measures repeated layouts, side-by-side framing, identical joins, missing designed sound, captions or voice mix. They never block an edit.
 - **Real sounds ship with Lume:** `lume sounds`, `lume sounds add` and the `lume_sounds` and `lume_sound_add` MCP tools search and place 43 CC0 recordings with their exact hit.
+- **Sounds that belong to the picture:** every sound can say what on screen makes it (`cue`), and `inspect` lists the ones that do not.
+  - `lume sounds match` and `lume_sound_match` start from what is seen at each moment. They return recordings that fit, with what the picture must contain, and a request ready for a sound model of the host. Lume contacts no service.
+  - `lume sounds bring`, or `file` in `lume_sound_add`, prepares a generated, recorded or downloaded sound: silent head, level and exact hit.
+  - `lume sounds check` and `lume_sound_check` put the picture at the loudest instant of every sound on one sheet.
+  - In the Timeline, a selected sound shows its source and has **Doesn't fit the picture**, which sends the exact moment to the agent.
 - **Seven guides**: `brief`, `concept`, `look`, `transitions` (including morphs), `effects` and `soundscape`, with sources, and `live`.
 
 ### Fixed

@@ -21,7 +21,7 @@ Use `lume` (or `node <repo>/lume.mjs` when running from source). See `lume capab
 
 ## 2. Route by Objective
 
-**Creating a film?** Read `lume guide craft` once: what Lume can do and the check before you show it. Otherwise open only the matching `lume guide <topic>`:
+**Creating a film?** Read `lume guide craft` once: what Lume can do and how to check it. Otherwise open only the matching `lume guide <topic>`:
 
 | User Goal | Minimal Command Flow | Reference (if needed) |
 |---|---|---|
@@ -32,7 +32,7 @@ Use `lume` (or `node <repo>/lume.mjs` when running from source). See `lume capab
 | **Social reframe & export** | `lume formats --json` → set `focus` & `placement` → `lume social PROJECT --targets LIST --dry-run` → run without `--dry-run` | `delivery`, `picture` |
 | **Motion design, titles, animated overlays** | `lume motion --json` → set `title`, `label`, `motion`, `effect` via `apply` | `movement`, `styles` |
 | **Start without a direction** | `lume brief [ANSWERS\|-] --json` | `brief`, `concept`, `look` |
-| **Develop an idea, brand kit, 3D, effects, sound** | `lume direct [DIR] --json` · `lume cues AUDIO --json` · `lume sounds WORDS` (real) · `lume sfx KIND` · `lume studio` | `creative`, `transitions`, `effects`, `soundscape` |
+| **Develop an idea, brand kit, 3D, effects, sound** | `lume direct [DIR] --json` · `lume cues AUDIO --json` · `lume sounds match` · `lume sfx KIND` · `lume studio` | `creative`, `transitions`, `effects`, `soundscape` |
 | **Product walkthrough / app demo** | `lume showcase PROJECT --scan --url URL` → `lume showcase PROJECT plan.json --dry-run` | `showcase`, `direction-film` |
 | **Analyze a reference video** | `lume watch PROJECT FILE` (or `URL --allow-web`) | `watch` |
 | **Export editable NLE timeline (Resolve / Premiere / Final Cut / OTIO)** | `lume timeline PROJECT --format resolve|premiere|finalcut|otio|all --dry-run --json` → run without `--dry-run` | `timeline` |
@@ -43,7 +43,7 @@ Use `lume` (or `node <repo>/lume.mjs` when running from source). See `lume capab
 
 - **One edit schema (`lume apply`):** First `lume apply PROJECT FILE|- --dry-run --json`, check `changed`, `removed`, `issues`, and `gates`, then run without `--dry-run`.
 - **Enums:** exact values are in `lume capabilities --json` (`shotFields`, `style`, `mix`).
-- **Picture:** use the whole frame. No text on one side and image on the other by default (`lume guide look`).
-- **Before you show a film:** do the `craft` pass and read `craft` in `lume inspect`.
+- **Picture:** use the whole frame, not text beside image (`lume guide look`).
+- **Before you show a film:** do the `craft` pass. Sounds need a source on screen: `lume sounds check`.
 - **Approvals:** Human approvals (`cut`, `board`, `final`, or `all`) stay with the user — never self-approve without explicit confirmation.
 - **MCP:** Respect `--share-text`, `--share-media`, `--write`; never bypass via shell. Always `lume_preview` → `lume_apply` with `changeToken`.

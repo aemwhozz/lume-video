@@ -70,7 +70,7 @@ An animated masthead for this repository. Curves pass through each other at diff
 
 **1:1**　·　10 s　·　[Full MP4](films/metamorfose.mp4)　·　[GIF](films/metamorfose.gif)　·　[Plan a morph](../lume-video/references/transitions.md)
 
-One outline passes through a sun, a lemon, a fish, a leaf and a moon, then returns to the start. Each word is as tall as the frame and folds away as the next one pushes in. Every shape has the same number of points, so the outline never breaks. A knife and a fizz open the lemon, the fish dives and the moon has crickets and an owl.
+One outline passes through a sun, a lemon, a fish, a leaf and a moon, then returns to the start. Each word is as tall as the frame and folds away as the next one pushes in. Every shape has the same number of points, so the outline never breaks. Each sound has its source in the picture: birds cross the sun, a knife cuts the lemon, water jumps when the fish lands and an owl calls from the moon.
 
 > *"Turn one shape into five things. Use the whole frame and let each sound belong to what we see."*
 
@@ -82,11 +82,11 @@ One outline passes through a sun, a lemon, a fish, a leaf and a moon, then retur
 
 **16:9**　·　21 s　·　[Full MP4](films/passagens.mp4)　·　[GIF](films/passagens.gif)　·　[Choose a transition](../lume-video/references/transitions.md)
 
-Every transition Lume offers, in one cut. Each word fills the frame and moves the way its join moves. One shape travels through all twenty-two, changing on the way, and carries the meaning of the next join. Each has the sound it would make in a room: a map unfolding, a door, a camera, wings.
+Every transition Lume offers, in one cut. Each word fills the frame and moves the way its join moves. One round picture travels through all twenty-two and shows what you hear: a bell, a camera, a map, the door of a van, a pigeon taking off. The loudest instant of each recording falls in the middle of the join.
 
 > *"Show me all the transitions in one short film so I can choose."*
 
-<p align="center"><a href="films/passagens.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/passagens.jpg"><img src="films/passagens.gif" width="640" alt="Words as tall as the frame bend, tunnel and break apart while one changing shape crosses every transition."></picture></a></p>
+<p align="center"><a href="films/passagens.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/passagens.jpg"><img src="films/passagens.gif" width="640" alt="Words as tall as the frame bend and break apart. A round picture in front shows a bell, a camera, a van, a knife and an owl in turn."></picture></a></p>
 
 <a name="sons"></a>
 
@@ -106,11 +106,11 @@ Ten recordings, ten ways to fill the frame. Everything that moves is measured fr
 
 **9:16**　·　14 s　·　[Full MP4](films/luz.mp4)　·　[GIF](films/luz.gif)　·　[Work on the look](../lume-video/references/look.md)
 
-The day is a band as tall as its light, from sunrise to sunset in Lisbon in 2026. Each new day squeezes the ones before it, and the digits stand inside the days they count. At the end the year closes into a flower. The two steps are the clock changes. Times come from standard solar equations, calculated in the script. You hear wind, birds, cicadas and rain as the seasons pass.
+The day is a band as tall as its light, from sunrise to sunset in Lisbon in 2026. Each new day squeezes the ones before it, and the digits stand inside the days they count. At the end the year closes into a flower. The two steps are the clock changes. Times come from standard solar equations, calculated in the script. One tree lives through the year and makes its sounds: a winter storm, birds in the new leaves, cicadas on the trunk, leaves in the wind and rain.
 
 > *"Turn a year of data into a vertical film with one clear image."*
 
-<p align="center"><a href="films/luz.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/luz.jpg"><img src="films/luz.gif" width="270" alt="A band of daylight swells through the year with the hours written inside it, then closes into a flower."></picture></a></p>
+<p align="center"><a href="films/luz.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/luz.jpg"><img src="films/luz.gif" width="270" alt="A band of daylight swells through the year with the hours written inside it, beside a tree that changes with the seasons, then closes into a flower."></picture></a></p>
 
 <a name="legendas"></a>
 
@@ -118,7 +118,7 @@ The day is a band as tall as its light, from sunrise to sunset in Lisbon in 2026
 
 **16:9**　·　16 s　·　[Full MP4](films/legendas.mp4)　·　[GIF](films/legendas.gif)　·　[Style captions](../lume-video/references/operations.md)
 
-Sunrise, noon, sunset and moonlight in a single shot. The camera dips to the water and comes back up, and the same boat crosses the whole day. Each hour has its own recording of the sea and its own caption style: <code>classic</code>, <code>karaoke</code>, <code>pill</code> and <code>pop</code>. The word timings were written for this study. With a recording, Lume takes them from the voice.
+Sunrise, noon, sunset and moonlight in a single shot. The camera dips to the water and comes back up, and the same boat crosses the whole day. Each hour has its own moment of real sea and its own caption style: <code>classic</code>, <code>karaoke</code>, <code>pill</code> and <code>pop</code>. The word timings were written for this study. With a recording, Lume takes them from the voice.
 
 > *"Take me through a day at the sea in one shot, and change the caption style with the light."*
 

@@ -19,7 +19,7 @@ const actions={
  set:['id','anchor','fields'],trim:['id','anchor','start','end'],split:['id','anchor','at','newId'],
  remove:['id','anchor'],insert:['id','start','end','index','repeat'],reorder:['order'],
  overlay:['id','asset','start','end','offset','mode','x','y','width','height','opacity','remove'],
- audio:['id','asset','at','start','end','gainDb','duck','remove'],
+ audio:['id','asset','at','start','end','gainDb','duck','cue','remove'],
  correct:['word','text'],note:['id','anchor','at','text'],
  style:['fields'],mix:['fields']
 };
@@ -32,7 +32,7 @@ export const contract={
  style:{...defaults,captionStyles,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
-  brief:'[ANSWERS.json|-] [--brief SUBJECT --target TARGET --duration SECONDS --lang TAG] --json · guided start for people without a direction',sfx:'[whoosh|riser|reverse|impact|sub|pop|click|tick|shimmer|swell] [--duration SECONDS --seed N --output FILE.wav] --json',sounds:'[WORDS] --json · real CC0 recordings that ship with Lume, in English or Portuguese, or add PROJECT ID to place one in references/',
+  brief:'[ANSWERS.json|-] [--brief SUBJECT --target TARGET --duration SECONDS --lang TAG] --json · guided start for people without a direction',sfx:'[whoosh|riser|reverse|impact|sub|pop|click|tick|shimmer|swell] [--duration SECONDS --seed N --output FILE.wav] --json',sounds:'[WORDS] --json · real CC0 recordings that ship with Lume, in English or Portuguese, add PROJECT ID puts one in references/ · match PROJECT FILE|- [{at,see,seconds}] finds or describes the right sound · bring PROJECT FILE [--title NAME --start S --duration S] prepares a generated or recorded one · check PROJECT [--offset N] shows the picture at each sound',
   moments:'VIDEO_OR_COLLECTION [--asset ID] [--duration 4 --limit 3 | --query PHRASE] --json',clip:'VIDEO [--start SECONDS --end SECONDS | --from-frame FIRST --to-frame EXCLUSIVE] [--output FILE.mp4] --json',gif:'VIDEO [--start SECONDS --duration SECONDS] [--width 540 --fps 20 --output FILE.gif] --json',
   direct:'[COLLECTION|PROJECT [FILE.json|-] --revision HASH] [--brief TEXT --target TARGET --duration SECONDS --subject-known] --json',template:'COLLECTION|PROJECT list|save|load [NAME] --scope project|brand --revision HASH --json',privacy:'--json',assistants:'[dot|duet|muse|other] --json',discovery:'--json',
   timeline:'PROJECT_OR_SHOWCASE_REVIEW [--format resolve|premiere|finalcut|otio|all] [--handles 0..2] [--graphics] [--notes] [--dry-run] --json',relink:'TIMELINE_FOLDER --json',
@@ -90,6 +90,8 @@ function action(p,e,o){
   const prev=idx>=0?e.audioTracks[idx]:{};
   const next={...prev,id:o.id};
   for(const k of ['asset','at','start','end','gainDb','duck'])if(o[k]!==undefined)next[k]=o[k];
+  // What on screen makes this sound. An empty text removes it.
+  if(o.cue!==undefined){check(typeof o.cue==='string','Invalid audio track cue.');if(o.cue.trim())next.cue=o.cue.trim();else delete next.cue}
   if(idx>=0)e.audioTracks[idx]=next;else e.audioTracks.push(next);
   return;
  }
@@ -238,7 +240,9 @@ export function craft(p,all=outputBoard(p)){
  if(same)add('SAME_LAYOUT','Every title enters the same way in the same place. Change the scale, the place or the movement at the turn of the film.','movement',titled);
  if(joins.length>2&&joins.every(b=>b.transition===joins[0].transition))add('SAME_JOIN','Every visible join is the same transition. Keep it for the turn and try cuts elsewhere.','transitions',joins);
  else if(all.length>4&&joins.length===all.length-1)add('NO_CUTS','Every join is a visible transition. Most joins should be cuts.','transitions',joins);
- if(seconds>=6&&!p.words.length&&!(e.audioTracks||[]).length)add('NO_DESIGNED_SOUND','Nobody speaks and no sound was placed. Keep the real sound of the footage, try lume sounds, or confirm that silence is the choice.','soundscape');
+ if(seconds>=6&&!p.words.length&&!(e.audioTracks||[]).length)add('NO_DESIGNED_SOUND','Nobody speaks and no sound was placed. Keep the real sound of the footage, use lume sounds match, or confirm that silence is the choice.','soundscape');
+ const loose=(e.audioTracks||[]).filter(a=>!a.cue&&!a.duck);
+ if(loose.length)add('SOUND_WITHOUT_CAUSE','Sounds that do not say what on screen makes them: '+loose.slice(0,12).map(a=>a.id).join(', ')+'. Look at each moment with lume sounds check. Write the cue, change the sound or remove it.','soundscape');
  if(p.words.length&&!e.mix)add('VOICE_NOT_MIXED','There is speech and no voice treatment or loudness target.','sound');
  if(p.words.length&&!e.style.captions&&p.cfg.height>p.cfg.width)add('NO_CAPTIONS','A vertical film with speech has captions off. Many people watch without sound.','styles');
  return out;

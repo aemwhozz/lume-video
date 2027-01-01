@@ -75,6 +75,8 @@ export interface LumeAudioTrack {
   end?: number;
   gainDb?: number;
   duck?: boolean;
+  /** What on screen makes this sound. */
+  cue?: string;
 }
 
 export interface LumeStyle {

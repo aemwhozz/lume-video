@@ -260,7 +260,7 @@ function film(a,kept,l,assumed,idea){
  const choice=(id,en,pte,den,dpt)=>({id,label:pt?pte:en,description:pt?dpt:den});
  return {stage:'ready',answers:kept,decisions:a,assumed,summary,target,seconds:total,
   idea,type:{id:a.type,name:type.name[l],avoid:type.avoid[l]},look:{id:a.look,name:look.name[l],picture:look.picture[l],colors:look.colors,fonts:[look.font,look.body]},
-  beats,sfx,sfxRule:'Create each with lume sfx KIND --duration SECONDS and place it at "at". If the picture changes, use the new moment minus the peakAt it returned. Delete any effect the picture does not need.',
+  beats,sfx,sfxRule:'First the real sound: write what is seen in each beat and run lume sounds match PROJECT FILE. Every sound needs its source on screen. The effects here are only for movement without a real sound. Create each with lume sfx KIND --duration SECONDS and place it at "at". If the picture changes, use the new moment minus the peakAt it returned. Delete any effect the picture does not need.',
   direction,needs:[need],brand:'An approved brand kit, font or colour always replaces the suggested look.',
   proof:{seconds:proof,from:Math.max(0,seconds(Math.min(total-proof,beats[type.turn].start-proof/2))),rule:'Build only this passage first, at the final size and with sound. It contains the turn, which is the hardest moment.'},
   questions:[{id:'next',header:words.header.next[l],question:words.ask.next[l],multiSelect:false,options:[
