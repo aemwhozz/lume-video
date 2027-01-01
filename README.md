@@ -36,6 +36,18 @@
 
 ---
 
+## One film, one live Timeline
+
+<p align="center">
+  <img src="docs/timeline.jpg" width="100%" alt="The Lume Timeline with a film of 23 shots. An owl is on screen, its sound is selected, and the panel names what makes it.">
+</p>
+
+- **Press play without exporting.** Lume opens on the Timeline with the shots, transitions, captions, music and sounds in place. Titles and captions show their text, place and time here. Their animation appears in the exported video.
+- **Keep changing the same film.** Ask for a change at the moment you are watching and it lands in the same project. `lume replace PROJECT NEW_TAKE.mp4` swaps the footage and keeps the cuts, transitions and sounds. A video file is made when you export.
+- **Give every sound a cause on screen.** `lume sounds match` goes from what is seen to recordings that fit, or writes a request for an assistant that can generate audio. `lume sounds check` shows the picture at the loudest moment of each sound. If one is wrong, select it and press **Doesn't fit the picture**.
+
+---
+
 ## What you can ask for
 
 <table>
@@ -182,7 +194,9 @@ Lume does not include a video generation model. Use your own footage, or the gen
 | **No idea where to start** | `lume brief` · **Not sure what to make?** in the app · `lume guide brief` · [brief.md](lume-video/references/brief.md) |
 | **Work with your agent in the app** | **Send to agent** in the app and editor · `lume wait` · `lume say` · [live.md](lume-video/references/live.md) |
 | **Concept, look, transitions, morphs & effects** | `lume guide concept` · `look` · `transitions` · `effects` |
-| **Real recordings, ready to place** | `lume sounds "waves"` · [sources](examples/sounds/SOURCES.md) |
+| **Real recordings, ready to place** | `lume sounds "waves"` · `lume sounds add` · [sources](examples/sounds/SOURCES.md) |
+| **Sounds that match the picture** | `lume sounds match` · `bring` · `check` · [soundscape.md](lume-video/references/soundscape.md) |
+| **New footage in the same film** | `lume replace PROJECT NEW_TAKE.mp4` · [operations.md](lume-video/references/operations.md) |
 | **Everything Lume can do, and the check before showing a film** | `lume guide craft` · [craft.md](lume-video/references/craft.md) |
 | **Original sound effects** | `lume sfx` · [soundscape.md](lume-video/references/soundscape.md) |
 | **Creative direction, brand kits, 3D & sound** | `lume direct` · `lume cues` · `lume guide creative` · [creative.md](lume-video/references/creative.md) |

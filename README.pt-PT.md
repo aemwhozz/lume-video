@@ -14,6 +14,16 @@ Monta uma gravação a partir da fala e de um pedido criativo. Revê os cortes, 
 
 [Ver onze filmes](docs/GALLERY.md) · [Galeria para ver offline](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip)
 
+## Um filme, uma Timeline ao vivo
+
+<p align="center">
+  <img src="docs/timeline.jpg" width="100%" alt="A Timeline do Lume com um filme de 23 planos. Vê-se uma coruja, o som dela está selecionado e o painel diz o que o causa.">
+</p>
+
+- **Vê o filme sem exportar.** O Lume abre na Timeline, com os planos, as transições, as legendas, a música e os sons no lugar. Os títulos e as legendas mostram aqui o texto, a posição e o tempo. A animação deles aparece no vídeo exportado.
+- **Muda sempre o mesmo filme.** Pede uma alteração no momento que estás a ver e ela entra no mesmo projeto. `lume replace PROJETO NOVA_VERSAO.mp4` troca as imagens e mantém os cortes, as transições e os sons. O ficheiro de vídeo só é criado quando exportas.
+- **Dá a cada som uma causa na imagem.** `lume sounds match` parte do que se vê e encontra gravações que servem, ou escreve um pedido para um assistente que saiba gerar áudio. `lume sounds check` mostra a imagem no momento mais forte de cada som. Se algum não combinar, seleciona-o e carrega em **Doesn't fit the picture**.
+
 ## O que podes pedir
 
 <table>
