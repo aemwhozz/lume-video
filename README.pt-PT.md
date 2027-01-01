@@ -22,7 +22,9 @@ Monta uma gravação a partir da fala e de um pedido criativo. Revê os cortes, 
 
 - **Vê o filme sem exportar.** O Lume abre na Timeline, com os planos, as transições, as legendas, a música e os sons no lugar. Os títulos e as legendas mostram aqui o texto, a posição e o tempo. A animação deles aparece no vídeo exportado.
 - **Muda sempre o mesmo filme.** Pede uma alteração no momento que estás a ver e ela entra no mesmo projeto. `lume replace PROJETO NOVA_VERSAO.mp4` troca as imagens e mantém os cortes, as transições e os sons. O ficheiro de vídeo só é criado quando exportas.
-- **Dá a cada som uma causa na imagem.** `lume sounds match` parte do que se vê e encontra gravações que servem, ou escreve um pedido para um assistente que saiba gerar áudio. `lume sounds check` mostra a imagem no momento mais forte de cada som. Se algum não combinar, seleciona-o e carrega em **Doesn't fit the picture**.
+- **Volta a qualquer versão.** O **Histórico** mostra o que mudou, quando, e se foste tu ou o agente. Podes recuperar qualquer versão, e Anular volta ao que tinhas.
+- **Encontra todos os filmes num só sítio.** **Todos os filmes** mostra cada um com a imagem, a duração, o estado e o tamanho. Depois de exportar, o Lume limpa os ficheiros temporários de que já não precisa. Os originais, as exportações e o histórico ficam.
+- **Dá a cada som uma causa na imagem.** `lume sounds match` parte do que se vê e encontra gravações que servem, ou escreve um pedido para um assistente que saiba gerar áudio. `lume sounds check` mostra a imagem no momento mais forte de cada som. Se algum não combinar, seleciona-o e carrega em **Não combina com a imagem**.
 
 ## O que podes pedir
 

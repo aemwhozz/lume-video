@@ -44,6 +44,8 @@
 
 - **Press play without exporting.** Lume opens on the Timeline with the shots, transitions, captions, music and sounds in place. Titles and captions show their text, place and time here. Their animation appears in the exported video.
 - **Keep changing the same film.** Ask for a change at the moment you are watching and it lands in the same project. `lume replace PROJECT NEW_TAKE.mp4` swaps the footage and keeps the cuts, transitions and sounds. A video file is made when you export.
+- **Go back to any version.** **History** shows what changed, when, and whether it was you or the agent. Bring back any version, and Undo returns to what you had.
+- **Find every film in one place.** **All films** shows each one with its picture, length, state and size. After an export, Lume clears cached files it no longer needs. Your originals, exports and history stay.
 - **Give every sound a cause on screen.** `lume sounds match` goes from what is seen to recordings that fit, or writes a request for an assistant that can generate audio. `lume sounds check` shows the picture at the loudest moment of each sound. If one is wrong, select it and press **Doesn't fit the picture**.
 
 ---
@@ -197,6 +199,7 @@ Lume does not include a video generation model. Use your own footage, or the gen
 | **Real recordings, ready to place** | `lume sounds "waves"` · `lume sounds add` · [sources](examples/sounds/SOURCES.md) |
 | **Sounds that match the picture** | `lume sounds match` · `bring` · `check` · [soundscape.md](lume-video/references/soundscape.md) |
 | **New footage in the same film** | `lume replace PROJECT NEW_TAKE.mp4` · [operations.md](lume-video/references/operations.md) |
+| **Every film, its versions, and its disk space** | `lume projects` · `lume history` · `lume clean` · [GUIDE.md](GUIDE.md) |
 | **Everything Lume can do, and the check before showing a film** | `lume guide craft` · [craft.md](lume-video/references/craft.md) |
 | **Original sound effects** | `lume sfx` · [soundscape.md](lume-video/references/soundscape.md) |
 | **Creative direction, brand kits, 3D & sound** | `lume direct` · `lume cues` · `lume guide creative` · [creative.md](lume-video/references/creative.md) |

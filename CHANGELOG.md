@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+---
+
+## [2.3.0] - 2027-01-01
+
 ### Added
 - **All films in one place.** The app lists every film with its picture, length, state and size. Films can be renamed, duplicated, archived and sent to the recycle bin. Films made outside the library appear after they are opened once.
 - **History in the editor.** Every version shows what changed, when, and whether it was you or the agent. Any of them can be brought back, and Undo returns to what you had.
