@@ -14,7 +14,8 @@ Do not open anything for a single quick clip, on a remote machine without a scre
 
 The person is directing one film, not choosing between files. Keep the film in one project from the first idea to the end.
 
-- Apply every request to the same project. Each `lume apply` is a new revision with history. `lume restore` goes back.
+- Apply every request to the same project. Each `lume apply` is a new revision with history. `lume history` lists what each one changed and `lume restore` goes back. The person has the same list under **History** in the editor.
+- To find a film made before, run `lume projects --json` instead of asking for its folder.
 - Show progress by saying what changed and where to press play: "I moved the bell to 0:06. Play from there." Do not render or export to show something, and do not create `film-v2` folders.
 - When you redraw or generate the footage again, run `lume replace PROJECT NEW_TAKE.mp4`. Cuts, joins and sounds stay, and the previous take is kept in `raw/`.
 - Change what was asked and leave the rest alone. The approved look, rhythm and sound carry over to the next revision.

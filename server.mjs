@@ -8,11 +8,12 @@ import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {audiences} from './audiences.mjs';
 import {boardCopy} from './copy.mjs';
-import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,transitions,nameOK,asset,audioAsset,refreshAsync,sharpenPreview} from './core.mjs';
+import {app,open,read,update,restore,versions,approve,board,still,gates,summary,check,fonts,motions,transitions,nameOK,asset,audioAsset,refreshAsync,sharpenPreview} from './core.mjs';
 import {publish} from './render.mjs';
 import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
 import {openLine,post,lineState} from './live.mjs';
+import {card} from './projects.mjs';
 import {profiles,resolveTargets,framing,design,saveDesign} from './layouts.mjs';
 
 export function stream(req,res,f){
@@ -42,6 +43,8 @@ export function serve(project,opt={}){
  const folders=new Set(),clients=new Set();
  const prefix='/'+randomBytes(24).toString('hex')+'/';
  let origin,busy=false,watcher=null,watchTimer=null;
+ // What is saved from this page was decided by the person.
+ const current=()=>({...open(project.root),by:'person'});
  const notify=()=>{
   if(!clients.size)return;
   try{
@@ -68,7 +71,7 @@ export function serve(project,opt={}){
     try{const rev=read(path.join(project.root,'edit','cuts.json')).revision;res.write('event: revision\ndata: '+JSON.stringify({revision:rev})+'\n\n')}catch{}
     return;
    }
-   let p=open(project.root);
+   let p=current();
    if(req.method==='POST'){
     check(!busy,'A renderizar. Aguarda.');
     check(req.headers.origin===origin&&req.headers['content-type']==='application/json','Origem inválida');
@@ -90,6 +93,7 @@ export function serve(project,opt={}){
      post(p.root,{kind:'edit',revision:p.edit.revision,note:body.note,...(body.beat===undefined?{}:{beat:body.beat}),...(body.track===undefined?{}:{track:body.track}),...(body.at===undefined?{}:{at:body.at}),text:'I am in the Lume editor, at revision '+p.edit.revision+'.'+shot+' '+(body.note.trim()?'My note: “'+body.note.trim()+'”.':'I finished my changes.')+' Inspect this revision before editing, keep my changes and edit this same project. I am watching it in the timeline, so do not render or export to show me.'});
      return json(lineState(p.root));
     }
+    else if(route==='restore')p=restore(p,body.to,body.revision);
     else if(route==='export')return json(publish(p));
     else if(route==='timeline'){
      check(['resolve','premiere','finalcut','otio','all'].includes(body.format)&&[0,.5,1,2].includes(body.handles),'Formato ou margem inválida.');
@@ -149,7 +153,7 @@ export function serve(project,opt={}){
       await new Promise((resolve,reject)=>{
        let log='';const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'render',p.root,'--engine',body.engine,...(body.master===true?['--master']:[])],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','ignore','pipe']});
        sub.stderr.on('data',d=>log=(log+d).slice(-1400));sub.on('error',reject);sub.on('close',n=>n?reject(Error(log||'Falha na renderização')):resolve());
-      });p=open(project.root);
+      });p=current();
      }finally{busy=false}
     }else throw Error('Operação desconhecida');
     return json(summary(p));
@@ -177,9 +181,14 @@ export function serve(project,opt={}){
    if(route.startsWith('sound/')){
     let name;
     try{name=decodeURIComponent(route.slice(6))}catch{return json({error:'Invalid sound path.'},400)}
-    if((p.edit.audioTracks||[]).some(a=>a.asset===name)&&fs.existsSync(audioAsset(p.root,name)))return stream(req,res,audioAsset(p.root,name));
+    // Undo can bring back a sound that the saved film no longer uses, so any sound of this project plays.
+    if(fs.existsSync(audioAsset(p.root,name)))return stream(req,res,audioAsset(p.root,name));
    }
    if(route==='live')return json(lineState(p.root));
+   if(route==='history'){
+    const before=new URL(req.url,origin).searchParams.get('before');
+    return json(versions(p,before===null?{}:{before:Number(before)}));
+   }
    if(route==='state'){
     await refreshAsync(p);
     const currentBoard=board(p);
@@ -187,7 +196,7 @@ export function serve(project,opt={}){
     // When a file is replaced under the same name, its stamp changes and the players fetch it again.
     const stamps={},used=[...(p.edit.audioTracks||[]).map(a=>['references',a.asset]),...(p.edit.score?[['references',p.edit.score.file]]:[]),...currentBoard.filter(b=>b.asset).map(b=>['B-roll',b.asset]),...(p.edit.overlays||[]).map(o=>['B-roll',o.asset])];
     for(const [where,name] of used)try{stamps[name]=Math.round(fs.statSync(p.f(where,name)).mtimeMs).toString(36)}catch{}
-    return json({cfg:p.cfg,typography:type,stack:stack(type),audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(currentBoard,p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:currentBoard.map(b=>({...b,still:still(b)+'?'+p.cfg.sha.slice(0,12)})),stamps,gates:gates(p),fonts,motions,transitions,
+    return json({cfg:{...p.cfg,...card(p.root)},typography:type,stack:stack(type),audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(currentBoard,p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:currentBoard.map(b=>({...b,still:still(b)+'?'+p.cfg.sha.slice(0,12)})),stamps,gates:gates(p),fonts,motions,transitions,
      profiles:profiles(),plan:design(p),base:hash(design(p)),assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpg|webp|jpeg|png|mp4|mov|mkv|webm|m4v)$/i.test(n))});
    }
    if(/^social-[0-9a-f]{20}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));

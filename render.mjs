@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import {gradeFilter,hdrTonemapFilter,atempoChain,voiceFilter,isHDR,mixdown,meter} from './finish.mjs';
 import {scoped} from './privacy.mjs';
 import path from 'node:path';
-import {app,video,videoAsync,media,mediaAsync,hash,write,read,sec,digest,fastDigest,renameSafe,check,board,gates,outputTimes,commit,asset,audioAsset,mkdir,input,fingerprints,validate,mapPool,workerCount,defaultThreads,codecArgs,codecSpec} from './core.mjs';
+import {app,open,video,videoAsync,media,mediaAsync,hash,write,read,sec,digest,fastDigest,renameSafe,check,board,gates,outputTimes,commit,asset,audioAsset,mkdir,input,fingerprints,validate,mapPool,workerCount,defaultThreads,codecArgs,codecSpec} from './core.mjs';
 import {phrases,props,needsBrowserOverlay,overlayAsync} from './motion.mjs';
 import {buildAss,assFilter} from './ass.mjs';
 import {layoutGraph,primaryLayout} from './layouts.mjs';
+import {working,tidy} from './tidy.mjs';
 import {VALID_CODECS,encoderInputArgs,encoderVideoFilter} from './hwaccel.mjs';
 
 const stamp=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',');
@@ -252,6 +253,13 @@ async function applyMultiTrackAudio(p,baseAudioArgs,audioTracks,totalSamples,dur
 }
 
 export async function render(p,engine='hyperframes',master=false,layout=null,opt={}){
+ const done=working(p);let qa;
+ try{qa=await renderFilm(p,engine,master,layout,opt)}finally{done()}
+ // The film is ready. Tidying up after it can never make it fail.
+ if(!layout)try{tidy(open(p.root))}catch{}
+ return qa;
+}
+async function renderFilm(p,engine,master,layout,opt){
  validate(p.edit,p); const rough=engine==='rough';
  check(['hyperframes','remotion','rough'].includes(engine),'Invalid render engine.');
  check(rough||gates(p).board,'Approve both cut and storyboard for this revision first.');

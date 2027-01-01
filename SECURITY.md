@@ -1,6 +1,6 @@
 # Security and Privacy in Lume Video
 
-This document describes **Lume Video 2.2.2** for local desktop and CLI use. Its goal is to minimize data shared by default and make every authorization explicit and inspectable. These safeguards do not certify the software and cannot secure a compromised computer or an unconstrained third-party agent.
+This document describes **Lume Video 2.3.0** for local desktop and CLI use. Its goal is to minimize data shared by default and make every authorization explicit and inspectable. These safeguards do not certify the software and cannot secure a compromised computer or an unconstrained third-party agent.
 
 ## Privacy and Permissions
 
@@ -21,7 +21,7 @@ Combine flags only when needed. To revoke permissions, disconnect the MCP sessio
 ## Working with Private Footage
 
 1. **Verify the installer origin.** Use the official [GitHub repository](https://github.com/aemwhozz/lume-video) and verify release checksums (`Get-FileHash -Algorithm SHA256` on Windows or `sha256sum` on Linux/macOS).
-2. **Use a private OS account and local folder.** Source copies, transcripts, caches, history, and exports are standard local files. Lume does not implement custom encryption at rest; disk encryption, backups, and OS permissions remain under your control.
+2. **Use a private OS account and local folder.** To list your films, Lume keeps the folder path of each project you open in its own folder on this computer, and sends it nowhere. Source copies, transcripts, caches, history, and exports are standard local files. Lume does not implement custom encryption at rest; disk encryption, backups, and OS permissions remain under your control.
 3. **Keep session URLs private.** Each local editor session uses a cryptographically random URL prefix, strict `Origin` validation, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, and `Cross-Origin-Resource-Policy: same-origin`. Anyone with local access to the full session URL can interact with that session while it is running. Stop standalone `lume serve` sessions with `Ctrl+C`.
 4. **Keep sensitive data local.** Never paste API keys, medical records, client PII, or credentials into prompts, style files, notes, or test videos. Video frames can contain identifiable information even when transcripts are disabled. Lume does not automatically blur faces or redact audio/text.
 5. **Review deliverables before sharing.** A project folder can contain raw footage, unused takes, and review notes. Export the final MP4/GIF (or an NLE timeline without handles/notes) when sharing with external parties.

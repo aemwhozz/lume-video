@@ -11,6 +11,8 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {app,open,check} from './core.mjs';
 import {serve,stream} from './server.mjs';
+import {projects,findProject,projectId,picture,rename,archive,duplicate,remove} from './projects.mjs';
+import {clean} from './tidy.mjs';
 import {typeFile} from './type.mjs';
 import {profiles} from './layouts.mjs';
 import {assistants,plannerZip,plannerText} from './assistants.mjs';
@@ -43,6 +45,15 @@ export function desk(directory,opt={}){
  const base='/'+randomBytes(24).toString('hex')+'/';
  const busy=new Set(),opened=new Map();
  let origin;
+ const editor=async project=>{
+  const key=projectId(project);
+  if(!opened.has(key)){
+   const child=serve(open(project),{quiet:true});opened.set(key,child);
+   await once(child,'listening');
+  }
+  const url=opened.get(key).localURL;
+  check(url,'Tenta abrir o editor novamente.');return url;
+ };
  const server=http.createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
   localHeaders(res);
@@ -66,6 +77,13 @@ export function desk(directory,opt={}){
     }
     if(route==='library')return json({parent,creative:{choices,colors},collections:collections(parent),assistants:assistants(),accept,targets:profiles().map(f=>[f.id,f.name])});
     if(route==='live')return json(lineState(parent));
+    if(route==='films')return json(projects(parent));
+    if(route==='film'){
+     const {root}=findProject(parent,id);
+     if(key==='picture')return stream(req,res,picture(root));
+     check(key==='open'&&req.method==='GET','Pedido desconhecido.');
+     res.writeHead(302,{Location:await editor(root)});return res.end();
+    }
     const root=locate(parent,id);
     if(route==='state')return json({...inventory(root,false),busy:busy.has(id)});
     if(/^sample[012]$/.test(route))return stream(req,res,sample(root,key,Number(route.at(-1))));
@@ -77,14 +95,7 @@ export function desk(directory,opt={}){
     }
     if(route==='rough')return stream(req,res,scoped(versionFolder(root,key),'exports','rough.mp4'));
     if(route==='editor'){
-     const project=versionFolder(root,key);
-     if(!opened.has(project)){
-      const child=serve(open(project),{quiet:true});opened.set(project,child);
-      await once(child,'listening');
-     }
-     const url=opened.get(project).localURL;
-     check(url,'Tenta abrir o editor novamente.');
-     res.writeHead(302,{Location:url});return res.end();
+     res.writeHead(302,{Location:await editor(versionFolder(root,key))});return res.end();
     }
     throw Error('Ficheiro desconhecido.');
    }
@@ -112,6 +123,23 @@ export function desk(directory,opt={}){
    }
    if(route==='new'){
     const {name}=await body(req);return json(inventory(createCollection(parent,name),false));
+   }
+   if(route==='film'){
+    const {root}=findProject(parent,id),input=await body(req),child=opened.get(id);
+    check(!busy.has(id)&&!child?.isBusy(),'Espera que a tarefa termine.');
+    busy.add(id);
+    try{
+     if(key==='rename')rename(root,input.name);
+     else if(key==='archive')archive(root,input.archived);
+     else if(key==='duplicate')await duplicate(root,input.name);
+     else if(key==='clean')return json(clean(open(root)));
+     else if(key==='delete'){
+      check(input.confirm===true,'Pedido inválido.');
+      if(child){const closed=once(child,'close');child.close();child.closeAllConnections();await closed;opened.delete(id)}
+      await remove(root);
+     }else throw Error('Operação inválida.');
+     return json({ok:true});
+    }finally{busy.delete(id)}
    }
    const root=locate(parent,id);
    check(!busy.has(id),'A preparar o projeto. Aguarda.');

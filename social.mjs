@@ -4,6 +4,7 @@ import {open,gates,check,media,video,write,sec,input,digest,fastDigest,renameSaf
 import {gallery} from './gallery.mjs';
 import {reviewLayouts} from './preview.mjs';
 import {render} from './render.mjs';
+import {working,tidy} from './tidy.mjs';
 import {presets,resolveTargets,shapes,framing,layoutGraph,dimensions,blueprint} from './layouts.mjs';
 
 const videoStream=m=>m.streams.find(s=>s.codec_type==='video'&&!s.disposition?.attached_pic);
@@ -81,6 +82,8 @@ export async function social(root,opt={}){
  const report={mode:p?'from-project':'from-file',sourceSHA256:identity,seconds,results};
  const save=()=>write(manifest,report);
  save();
+ const done=p?working(p):()=>{};
+ try{
  for(const {id,name,shape,layout,skip,maxBytes} of plan){
   if(skip){results.push({id,name,status:'skipped',reason:skip});save();continue}
   const filename=id+'.mp4',dest=path.join(dir,filename),designKey=hash(layout),copyKey=designKey+'-'+(maxBytes||0);
@@ -99,6 +102,9 @@ export async function social(root,opt={}){
   }catch(err){results.push({id,name,status:'error',reason:err.message});}
   save();
  }
+ }finally{done()}
+ // Each target has its own copy by now.
+ if(p)try{tidy(open(p.root))}catch{}
  report.ready=results.filter(r=>r.status==='ready').length;
  report.skipped=results.filter(r=>r.status==='skipped').length;
  report.errors=results.filter(r=>r.status==='error').length;save();

@@ -6,7 +6,7 @@ import {home,mkdir,windows} from './core.mjs';
 import {updateRelease,notice} from './updates.mjs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {app,rt,py,ff,probe,hf,gsap,chrome,playwright,read,write,open,init,replaceSource,approve,update,summary,check,run,validStyle,styleFile} from './core.mjs';
+import {app,rt,py,ff,probe,hf,gsap,chrome,playwright,read,write,open,init,replaceSource,approve,update,restore,versions,summary,check,run,validStyle,styleFile} from './core.mjs';
 import {brand,applyBrand,music,align,plan,avatar,proofPage} from './extras.mjs';
 import {render,publish} from './render.mjs';
 import {serve} from './server.mjs';
@@ -32,7 +32,9 @@ import {cues,scene} from './scene.mjs';
 import {interview,terminal} from './brief.mjs';
 import {sfx} from './sfx.mjs';
 import {sounds as recordings,addSound,bringSound,matchSounds,checkSounds} from './sounds.mjs';
-import {listenForApp,say,activity} from './live.mjs';
+import {libraryFolder,listenForApp,say,activity} from './live.mjs';
+import {projects,remember} from './projects.mjs';
+import {clean} from './tidy.mjs';
 import {colors,choices,creativePlan,directionState,setDirection,template,templates} from './creative.mjs';
 import {assistants,discovery} from './assistants.mjs';
 import {timeline,relink} from './timeline.mjs';
@@ -49,7 +51,7 @@ for(const k of ['notes','graphics','open','list-support','silent','consent','pai
 async function main(){
  const {positionals:[cmd,root,a,b],values:opt}=parseArgs({options,allowPositionals:true});
  const rev=Number(opt.revision);
- if(opt['dry-run'])check(['edit','plan','apply','social','showcase','assemble','timeline','reframe'].includes(cmd),'This command does not support --dry-run. No changes applied.');
+ if(opt['dry-run'])check(['clean','edit','plan','apply','social','showcase','assemble','timeline','reframe'].includes(cmd),'This command does not support --dry-run. No changes applied.');
  if(opt.write)check(['mcp','connect'].includes(cmd),'--write is only valid with mcp and connect.');
  if(opt['share-text']||opt['share-media'])check(root&&['connect','mcp'].includes(cmd),'Sharing flags require an MCP connection to a project or collection.');
  if(cmd==='privacy')return privacyInfo();
@@ -165,6 +167,7 @@ async function main(){
   if(cmd==='mcp')return stdio(dir,!!opt.write,grants);
   return {mcpServers:{'lume-video':{command:process.execPath,args:[path.join(app,'lume.mjs'),'mcp',...(dir?[dir]:[]),...['share-text','share-media','write'].filter(k=>opt[k]).map(k=>'--'+k)]}}};
  }
+ if(cmd==='projects')return projects(libraryFolder(root));
  check(root,'Specify a project or video path.');
  if(['clip','gif','moments'].includes(cmd)){
   check(!a&&!b,'Use --output to specify the destination file.');
@@ -191,14 +194,17 @@ async function main(){
   }
   if(opt.profile)opt.profileStyle=look(opt.profile,opt.variation);
   else check(!opt.variation,'Specify --profile when selecting a variation.');
-  const p=init(root,a,opt);
+  const p=init(root,a,opt);remember(p.root);
   if(opt.brief)write(p.f('edit','request.txt'),opt.brief);
   return summary(p);
  }
  const p=open(root);let next;
+ remember(p.root);
  switch(cmd){
   case 'social-plan':if(a)saveDesign(p,read(a));return design(p);
   case 'status':return summary(p);
+  case 'history':return versions(p,opt.limit===undefined?{}:{limit:Number(opt.limit)});
+  case 'clean':return clean(p,{dryRun:!!opt['dry-run']});
   case 'inspect':return inspect(p,{...opt,includeWords:opt['include-words']});
   case 'apply':check(a,'Specify an operations JSON file or - for stdin.');return apply(p,payload(a),!!opt['dry-run']);
   case 'audit':return audit(p,opt.stage);
@@ -226,8 +232,7 @@ async function main(){
   case 'avatar':return avatar(p,a,b,opt);
   case 'restore':{
    check(/^\d+$/.test(a),'Specify the revision number to restore.');
-   const old=read(p.f('history',a.padStart(5,'0')+'.json'));
-   next=update(p,{...old,mix:old.mix??null,brand:old.brand??null,score:old.score??null,corrections:old.corrections??{},overlays:old.overlays??[],audioTracks:old.audioTracks??[],revision:rev});break;
+   next=restore(p,Number(a),rev);break;
   }
   case 'save-style':{
    const dest=styleFile(a);check(!fs.existsSync(dest),'Style name already exists.');

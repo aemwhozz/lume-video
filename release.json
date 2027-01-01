@@ -1,5 +1,5 @@
 {
-  "version": "2.2.2",
+  "version": "2.3.0",
   "build": "stable",
   "files": [
     "LICENSE",
@@ -26,6 +26,9 @@
     "brief.mjs",
     "sfx.mjs",
     "sounds.mjs",
+    "tidy.mjs",
+    "projects.mjs",
+    "stills.mjs",
     "examples",
     "live.mjs",
     "excerpt.mjs",

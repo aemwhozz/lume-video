@@ -8,6 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.3.0] - 2027-01-01
+
+### Added
+- **All films in one place.** The app lists every film with its picture, length, state and size. Films can be renamed, duplicated, archived and sent to the recycle bin. Films made outside the library appear after they are opened once.
+- **History in the editor.** Every version shows what changed, when, and whether it was you or the agent. Any of them can be brought back, and Undo returns to what you had.
+- `lume projects`, `lume history` and `lume clean`, also for agents.
+
+### Changed
+- **Projects take less space.** After an export, Lume removes cached files that the current film and the previous export do not need. Originals, exports and history are never touched.
+- **Long films open and split faster.** Shot pictures come from the light editor copy, several at once. In a 5-minute video, 300 shots took 11 s instead of 53 s.
+
+### Fixed
+- A sound brought back with Undo is heard at once, without saving first.
+
+---
+
 ## [2.2.2] - 2027-01-01
 
 ### Fixed

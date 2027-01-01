@@ -87,4 +87,7 @@ lume export PROJECT
 - `lume sfx KIND [--duration S] [--seed N] [--output FILE.wav]`: synthesise an original, licence-free effect (`whoosh`, `riser`, `reverse`, `impact`, `sub`, `pop`, `click`, `tick`, `shimmer`, `swell`) and return its `peakAt` for exact sync
 - `lume guide [TOPIC]`: read focused reference guides (`craft` first for any film, then `live`, `brief`, `concept`, `look`, `transitions`, `effects`, `soundscape`, `operations`, `inbox`, `moments`, `editing`, `hooks`, `styles`, `picture`, `sound`, `movement`, `creative`, `direction`, `direction-film`, `showcase`, `watch`, `timeline`, `delivery`, `audiences`, `languages`, `assistants`, `trends`)
 - `lume connect [COLLECTION_OR_PROJECT] [--write] [--share-text] [--share-media]`: print MCP client configuration (`lume mcp [DIR] --http [--port PORT]` starts a local Bearer-authenticated Streamable HTTP MCP server with `resources`, `prompts`, and `notifications/progress`)
+- `lume projects [LIBRARY] --json`: every film on this computer, its state and the space it takes. The same list is in the app under **All films**
+- `lume history PROJECT [--limit N] --json`: versions, who made each one and what it changed. `lume restore PROJECT N --revision CURRENT` brings one back
+- `lume clean PROJECT [--dry-run] --json`: free the cache. Originals, exports and history stay
 - `lume doctor`: verify runtime binaries, Python, Chrome/Edge, and models
