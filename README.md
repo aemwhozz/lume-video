@@ -31,8 +31,28 @@
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
   <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/orbita.mp4">Órbita · Motion</a><br>
-  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">download all six films with an offline player</a>.</sub>
+  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">download the first six films with an offline player</a>.</sub>
 </p>
+
+---
+
+## What you can ask for
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#passagens"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/passagens.jpg"><img src="docs/films/passagens.gif" width="100%" alt="Bold geometric plates follow one another, each with the name of the transition that brought it in."></picture></a><br><strong>22 transitions</strong><br><sub>“Show me all the transitions in one short film so I can choose.”</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#sons"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/sons.jpg"><img src="docs/films/sons.gif" width="100%" alt="Sound waves scroll past a red playhead and turn from grey to ink as they are heard."></picture></a><br><strong>Original sound effects</strong><br><sub>“Make original effects for my film and show me where each one peaks.”</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#metamorfose"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/metamorfose.jpg"><img src="docs/films/metamorfose.gif" width="270" alt="A yellow sun becomes a lemon, a fish, a leaf and a moon without a cut."></picture></a><br><strong>Morphs</strong><br><sub>“Turn one shape into five things and let the sound land on each change.”</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#luz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/luz.jpg"><img src="docs/films/luz.gif" width="200" alt="A ring of light grows day by day through the year above the length of each day in Lisbon."></picture></a><br><strong>Data films</strong><br><sub>“Turn a year of data into a vertical film with one clear image.”</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="docs/GALLERY.md#legendas"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/legendas.jpg"><img src="docs/films/legendas.gif" width="100%" alt="Four seas at different hours carry the same sentence in four caption styles."></picture></a><br><strong>Four caption styles</strong><br><sub>“Show me this line in every caption style before I pick one.”</sub></td>
+</tr>
+</table>
+
+Lume edited all five on a local computer, with no stock footage or sampled sounds. [Watch them with sound](docs/GALLERY.md#metamorfose) or [run the script that makes them](examples/studies.mjs).
 
 ---
 

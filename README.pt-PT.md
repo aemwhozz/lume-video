@@ -12,7 +12,25 @@ Monta uma gravação a partir da fala e de um pedido criativo. Revê os cortes, 
 <a href="docs/GALLERY.md#orbita"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/orbita.jpg"><img src="docs/films/orbita.gif" alt="A copper ribbon folds around two points of light against a dark sky." width="50.7%"></picture></a>
 </p>
 
-[Ver seis filmes](docs/GALLERY.md) · [Galeria para ver offline](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip)
+[Ver onze filmes](docs/GALLERY.md) · [Galeria para ver offline](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip)
+
+## O que podes pedir
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#passagens"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/passagens.jpg"><img src="docs/films/passagens.gif" width="100%" alt="Bold geometric plates follow one another, each with the name of the transition that brought it in."></picture></a><br><strong>22 transições</strong><br><sub>«Mostra-me todas as transições num filme curto para eu escolher.»</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#sons"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/sons.jpg"><img src="docs/films/sons.gif" width="100%" alt="Sound waves scroll past a red playhead and turn from grey to ink as they are heard."></picture></a><br><strong>Efeitos sonoros originais</strong><br><sub>«Cria efeitos originais para o meu filme e mostra onde cada um é mais forte.»</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#metamorfose"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/metamorfose.jpg"><img src="docs/films/metamorfose.gif" width="270" alt="A yellow sun becomes a lemon, a fish, a leaf and a moon without a cut."></picture></a><br><strong>Morfismos</strong><br><sub>«Transforma uma forma em cinco coisas e põe o som em cada mudança.»</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#luz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/luz.jpg"><img src="docs/films/luz.gif" width="200" alt="A ring of light grows day by day through the year above the length of each day in Lisbon."></picture></a><br><strong>Filmes com dados</strong><br><sub>«Transforma um ano de dados num filme vertical com uma imagem clara.»</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="docs/GALLERY.md#legendas"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/legendas.jpg"><img src="docs/films/legendas.gif" width="100%" alt="Four seas at different hours carry the same sentence in four caption styles."></picture></a><br><strong>Quatro estilos de legenda</strong><br><sub>«Mostra-me esta frase em todos os estilos antes de eu escolher.»</sub></td>
+</tr>
+</table>
+
+O Lume montou os cinco num computador local, sem imagens de banco nem sons gravados. [Ver com som](docs/GALLERY.md#metamorfose) ou [correr o script que os cria](examples/studies.mjs).
 
 ## Cortar um vídeo ou criar um GIF
 
@@ -201,7 +219,7 @@ Para comparar duas montagens equivalentes, executa `lume compare pasta filme1.mp
 
 ## Primeiro vídeo
 
-Reabre o agente e pede-lhe que use **lume-video** no Codex, Claude Code, Gemini CLI ou noutro agente com acesso à pasta e ao terminal. A [skill](lume-video/SKILL.md) orienta o trabalho criativo. O [guia](GUIA.md) descreve a edição manual e os comandos.
+Reabre o agente e pede-lhe que use **lume-video** no Codex, Claude Code, Gemini CLI ou noutro agente com acesso à pasta e ao terminal. A [skill](lume-video/SKILL.md) orienta o trabalho criativo. O [guia](GUIDE.md) descreve a edição manual e os comandos.
 
 > Edita a entrevista para Reels. Preserva a primeira frase e as pausas intencionais. Usa o kit da marca e mostra o produto em grande plano quando a pessoa o apresentar. Quero ver o corte e o storyboard antes de animar. Faz também uma versão para Stories.
 
