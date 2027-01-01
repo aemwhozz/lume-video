@@ -50,10 +50,9 @@ export function videoCodecArgs(profile='review',{encoder='libx264',threads,fps=3
   return ['-c:v',encoder,'-quality',quality,'-rc','cqp','-qp_i',qp,'-qp_p',qp,'-bf','0',...tag];
  }
  if(encoder==='h264_mf'||encoder==='hevc_mf'||encoder==='av1_mf'){
-  // Media Foundation at a fixed bitrate breaks fast motion into blocks. It is kept for drafts;
-  // x264 veryfast takes about as long, looks better and writes a smaller file.
+  // Media Foundation at a fixed bitrate breaks fast motion into blocks, in drafts too. x264 looks better and is no slower.
   const draft=profile==='rough'||profile==='preview';
-  if(!draft&&encoder==='h264_mf')return videoCodecArgs('segment',{encoder:'libx264',threads,fps});
+  if(encoder==='h264_mf')return videoCodecArgs(draft?profile:'segment',{encoder:'libx264',threads,fps});
   const bitrate=draft?'6000k':profile==='segment'?'28000k':'20000k';
   const extra=profile==='preview'?['-g',String(fps)]:[];
   return ['-c:v',encoder,'-rate_control','cbr','-b:v',bitrate,'-bf','0',...extra,...tag];

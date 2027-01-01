@@ -299,6 +299,14 @@ function proxy(raw,fps,file){
  const pv=codecSpec('preview',{fps,codec:'h264'});
  video([...pv.hwIn,...input(raw),'-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(iw,1280)':h='min(ih,900)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"+pv.hwVf,...pv.codec,...(pv.hwVf?[]:['-pix_fmt','yuv420p']),'-c:a','aac','-movflags','+faststart',file]);
 }
+/** Redraws a blocky editor copy left by the generic Windows encoder. Long films keep theirs, so opening stays quick. */
+export function sharpenPreview(p){
+ const file=p.f('cache','preview.mp4'),small=p.f('cache','preview-'+randomUUID().slice(0,8)+'.mp4');
+ try{
+  if(p.cfg.duration>120||!fs.existsSync(file)||!media(file).streams.some(s=>/h264_mf/.test(s.tags?.encoder||'')))return false;
+  proxy(p.raw,p.cfg.fps,small);renameSafe(small,file);return true;
+ }catch{return false}finally{fs.rmSync(small,{force:true})}
+}
 /** Puts a new take of the picture under the same edit, so a redrawn or regenerated film stays one project. */
 export function replaceSource(p,file,revision){
  check(revision===undefined||revision===p.edit.revision,'Stale revision. Reload the project.');
