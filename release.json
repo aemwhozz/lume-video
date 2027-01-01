@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "build": "stable",
   "files": [
     "LICENSE",
@@ -23,6 +23,11 @@
     "desk.mjs",
     "inbox.mjs",
     "creative.mjs",
+    "brief.mjs",
+    "sfx.mjs",
+    "sounds.mjs",
+    "examples",
+    "live.mjs",
     "excerpt.mjs",
     "provider.mjs",
     "scene.mjs",

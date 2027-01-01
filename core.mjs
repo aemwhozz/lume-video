@@ -127,7 +127,8 @@ export const defaults={ink:'#f2f0eb',accent:'#b7b6b2',paper:'#121212',titleFont:
 export const motions=['rise','slide','dissolve','static'];
 export const effects=['natural','zoom-in','zoom-out','contrast','mono'];
 export const captionStyles=['classic','karaoke','pill','pop'];
-export const transitions=['none','fade','dissolve','wipeleft','wiperight','slideleft','slideright'];
+// Names are FFmpeg xfade names, limited to those present since FFmpeg 5.
+export const transitions=['none','fade','dissolve','fadeblack','fadewhite','wipeleft','wiperight','wipeup','wipedown','slideleft','slideright','slideup','slidedown','smoothleft','smoothright','smoothup','smoothdown','circleopen','circleclose','radial','zoomin','hblur','pixelize'];
 export const overlayModes=['pip','split-left','split-right','overlay'];
 export function audioAsset(root,file){
  check(nameOK(file)&&/\.(mp3|wav|m4a|flac|ogg|aac|opus)$/i.test(file),'Invalid audio track file.');
@@ -288,6 +289,41 @@ export function open(root){
  const raw=asset(p.root,'raw',cfg.source),transcript=read(p.trans),words=transcript.words,edit=read(p.editPath);
  const result={...p,cfg,raw,words,edit,language:cfg.lang&&cfg.lang!=='auto'?cfg.lang:transcript.language||'und'};validate(edit,result);return result;
 }
+function listenTo(raw){
+ const wave=[],pcm=video([...input(raw),'-map','0:a:0','-af','aresample=async=1:first_pts=0','-ac',1,'-ar',16000,'-f','s16le','pipe:1'],undefined,true);
+ for(let i=0;i<pcm.length;i+=640){let peak=0;for(let j=i;j<Math.min(i+640,pcm.length);j+=2)peak=Math.max(peak,Math.abs(pcm.readInt16LE(j)));wave.push(sec(peak/32768))}
+ return {wave,pcm};
+}
+// The editor plays this small copy.
+function proxy(raw,fps,file){
+ const pv=codecSpec('preview',{fps,codec:'h264'});
+ video([...pv.hwIn,...input(raw),'-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(iw,1280)':h='min(ih,900)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"+pv.hwVf,...pv.codec,...(pv.hwVf?[]:['-pix_fmt','yuv420p']),'-c:a','aac','-movflags','+faststart',file]);
+}
+/** Puts a new take of the picture under the same edit, so a redrawn or regenerated film stays one project. */
+export function replaceSource(p,file,revision){
+ check(revision===undefined||revision===p.edit.revision,'Stale revision. Reload the project.');
+ const src=path.resolve(file),ext=path.extname(src).toLowerCase();
+ check(/^\.(mp4|mov|mkv|m4v|webm)$/.test(ext)&&fs.existsSync(src),'Choose an existing video file.');
+ const info=media(src),v=info.streams.find(s=>s.codec_type==='video'),sound=info.streams.some(s=>s.codec_type==='audio');
+ check(v,'The file has no video track.');
+ const duration=sec(+(v.duration||info.format.duration)),last=Math.max(...p.edit.clips.map(c=>c.end),0);
+ check(duration>=last-.05,'The new take has '+duration+' s and the edit uses '+last+' s. Shorten the edit first.');
+ check(!p.words.length||Math.abs(duration-p.cfg.duration)<=.1,'This project has a transcript. The new take must keep the same timing.');
+ const sha=fastDigest(src);if(sha===p.cfg.sha)return p;
+ const source='source'+ext,tag=randomUUID().slice(0,8),take=p.f('raw','take-'+tag+ext),small=p.f('cache','preview-'+tag+'.mp4');
+ // Everything slow or likely to fail happens before the project changes.
+ fs.copyFileSync(src,take,fs.constants.COPYFILE_EXCL);
+ const {wave}=sound?listenTo(take):{wave:[]};proxy(take,p.cfg.fps,small);
+ let n=1;while(fs.readdirSync(p.f('raw')).some(f=>f.startsWith('previous-'+String(n).padStart(3,'0')+'.')))n++;
+ const e=structuredClone(p.edit);for(const c of e.clips)c.end=Math.min(c.end,duration);e.approvals={};delete e.render;
+ const cfg={...p.cfg,source,sha,duration,sound},next={...p,cfg,raw:p.f('raw',source)};validate(e,next);
+ const old=p.f('raw','previous-'+String(n).padStart(3,'0')+path.extname(p.raw));fs.renameSync(p.raw,old);
+ try{fs.renameSync(take,next.raw)}catch(err){fs.renameSync(old,p.raw);throw err}
+ fs.copyFileSync(small,p.f('cache','preview.mp4'));fs.rmSync(small,{force:true});
+ for(const f of fs.readdirSync(p.f('cache')))if(/^still-[0-9a-f]{18}\.jpg$/.test(f))fs.rmSync(p.f('cache',f),{force:true});
+ write(p.wave,wave);write(p.f('project.json'),cfg);
+ return commit(next,e);
+}
 export function init(root,file,opt){
  const locale=opt.lang&&opt.lang!=='auto'?lang.locale(opt.lang):'auto';
  let speakerCount=null;
@@ -321,13 +357,9 @@ export function init(root,file,opt){
  check(['base','turbo'].includes(model),'Choose base or turbo model.');
  const cfg={lume:1,...(opt.profile?{profile:opt.profile}:{}),...(opt.target?{target:opt.target}:{}),name:path.basename(p.root),source,sha,duration,sound,width,height,fps,reference,lang:locale,model};
  write(p.cfg,cfg);write(p.f('.gitignore'),'/raw/\n/references/\n/B-roll/\n/cache/\n/history/\n/exports/\n/edit/\n/project.json\n');
- const wave=[];
+ const {wave,pcm}=sound?listenTo(raw):{wave:[]};
  let pcmFile=null;
- if(sound){
-  const pcm=video([...input(raw),'-map','0:a:0','-af','aresample=async=1:first_pts=0','-ac',1,'-ar',16000,'-f','s16le','pipe:1'],undefined,true);
-  for(let i=0;i<pcm.length;i+=640){let peak=0;for(let j=i;j<Math.min(i+640,pcm.length);j+=2)peak=Math.max(peak,Math.abs(pcm.readInt16LE(j)));wave.push(sec(peak/32768))}
-  if(!opt.words&&!opt.silent){pcmFile=p.f('cache','init-'+randomUUID()+'.pcm');fs.writeFileSync(pcmFile,pcm,{mode:0o600})}
- }
+ if(sound&&!opt.words&&!opt.silent){pcmFile=p.f('cache','init-'+randomUUID()+'.pcm');fs.writeFileSync(pcmFile,pcm,{mode:0o600})}
  write(p.wave,wave);
  let transcript;
  try{
@@ -339,8 +371,7 @@ export function init(root,file,opt){
  write(p.trans,{language:transcript.language||cfg.lang,method:opt.words?'import':(!sound||opt.silent)?'none':'faster-whisper',...(speakers.length?{speakers}:{}),words});
  const s=suggest(words,duration,wave,opt.hook,{lang:transcript.language||cfg.lang,cutFillers:!!opt['cut-fillers']});
  write(p.f('edit','suggestions.json'),s);
- const pv=codecSpec('preview',{fps,codec:'h264'});
- video([...pv.hwIn,...input(raw),'-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(iw,1280)':h='min(ih,900)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"+pv.hwVf,...pv.codec,...(pv.hwVf?[]:['-pix_fmt','yuv420p']),'-c:a','aac','-movflags','+faststart',p.f('cache','preview.mp4')]);
+ proxy(raw,fps,p.f('cache','preview.mp4'));
  const edit={revision:1,clips:s.clips,designs:{},style,notes:[],approvals:{}};
  write(p.editPath,edit);const project=open(p.root);refresh(project);return project;
 }
@@ -393,7 +424,7 @@ export function fingerprints(p,e=p.edit){
  const overlayFiles=(e.overlays||[]).map(o=>{const f=asset(p.root,'B-roll',o.asset);return fs.existsSync(f)?memo(f):null});
  const audioFiles=(e.audioTracks||[]).map(a=>{const f=audioAsset(p.root,a.asset);return fs.existsSync(f)?memo(f):null});
  const files=[e.brand?.logo,e.brand?.font,e.score?.file].filter(Boolean).map(n=>memo(p.f('references',n)));
- const storyboard=hash([cut,e.style,e.designs,assets,luts,e.brand,e.score,files,...(e.mix?[e.mix]:[]),...(e.overlays?.length?[e.overlays,overlayFiles]:[]),...(e.audioTracks?.length?[e.audioTracks,audioFiles]:[])]);
+ const storyboard=hash([cut,e.style,e.designs,assets,luts,e.brand,e.score,files,...(e.mix?[e.mix]:[]),...(e.overlays?.length?[e.overlays,overlayFiles]:[]),...(e.audioTracks?.length?[e.audioTracks.map(({cue,...a})=>a),audioFiles]:[])]);
  return {cut,board:storyboard};
 }
 export function gates(p,e=p.edit){
@@ -457,7 +488,8 @@ export function validate(e,p){
    if(k==='audioLead'||k==='audioTrail'){check(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=2,'audioLead/audioTrail must be between 0 and 2 seconds.');continue}
    if(k==='focus'){check(Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>=0&&n<=1),'Invalid focal point.');continue}
    if(k==='placement'){check(['top','left','center','right'].includes(v),'Invalid title placement.');continue}
-   check(['title','label','asset','motion','visual','tint','captions','effect','offset'].includes(k),'Unknown field '+k);
+   check(['title','label','asset','motion','visual','tint','captions','captionStyle','effect','offset'].includes(k),'Unknown field '+k);
+   if(k==='captionStyle'){check(captionStyles.includes(v),'Invalid captionStyle.');continue}
    if(k==='offset'){check(Number.isFinite(v)&&v>=0&&v<86400,'Invalid B-roll offset.');continue}
    if(k==='effect'){const val=normalizeEffect(v);d.effect=val;check(effects.includes(val),'Invalid effect.');continue}
    if(k==='motion'){const val=normalizeMotion(v);d.motion=val;check(motions.includes(val),'Invalid motion.');continue}
@@ -498,6 +530,7 @@ export function validate(e,p){
    if(a.end!==undefined)check(Number.isFinite(a.end)&&a.end>(a.start??0),'Invalid audio track end.');
    if(a.gainDb!==undefined)check(Number.isFinite(a.gainDb)&&a.gainDb>=-40&&a.gainDb<=12,'Invalid audio track gainDb.');
    if(a.duck!==undefined)check(typeof a.duck==='boolean','Invalid audio track duck flag.');
+   if(a.cue!==undefined)check(typeof a.cue==='string'&&a.cue.trim()&&a.cue.length<=200&&!/[\u0000-\u001f]/.test(a.cue),'Invalid audio track cue.');
   }
  }
 }

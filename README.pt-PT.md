@@ -12,7 +12,25 @@ Monta uma gravação a partir da fala e de um pedido criativo. Revê os cortes, 
 <a href="docs/GALLERY.md#orbita"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/orbita.jpg"><img src="docs/films/orbita.gif" alt="A copper ribbon folds around two points of light against a dark sky." width="50.7%"></picture></a>
 </p>
 
-[Ver seis filmes](docs/GALLERY.md) · [Galeria para ver offline](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip)
+[Ver onze filmes](docs/GALLERY.md) · [Galeria para ver offline](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip)
+
+## O que podes pedir
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#passagens"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/passagens.jpg"><img src="docs/films/passagens.gif" width="100%" alt="Words as tall as the frame bend and break apart. A round picture in front shows a bell, a camera, a van, a knife and an owl in turn."></picture></a><br><strong>22 transições</strong><br><sub>«Mostra-me todas as transições num filme curto para eu escolher.»</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#sons"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/sons.jpg"><img src="docs/films/sons.gif" width="100%" alt="The word knife is sliced in two, a shutter opens, a bell rings and a wave swallows its own name."></picture></a><br><strong>Som real</strong><br><sub>«Quero ver cada som. Usa gravações reais e deixa-as mexer nas letras.»</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#metamorfose"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/metamorfose.jpg"><img src="docs/films/metamorfose.gif" width="270" alt="A sun becomes a lemon, a fish, a leaf and a moon while each word folds into the next across the whole frame."></picture></a><br><strong>Morfismos</strong><br><sub>«Transforma uma forma em cinco coisas. Usa o quadro inteiro e dá a cada uma o som que lhe pertence.»</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/GALLERY.md#luz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/luz.jpg"><img src="docs/films/luz.gif" width="200" alt="A band of daylight swells through the year with the hours written inside it, beside a tree that changes with the seasons, then closes into a flower."></picture></a><br><strong>Filmes com dados</strong><br><sub>«Transforma um ano de dados num filme vertical com uma imagem clara.»</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="docs/GALLERY.md#legendas"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/legendas.jpg"><img src="docs/films/legendas.gif" width="100%" alt="One sea from sunrise to moonlight in a single shot, with captions that change style along the way."></picture></a><br><strong>Quatro estilos de legenda</strong><br><sub>«Leva-me por um dia no mar, num só plano, e muda o estilo da legenda com a luz.»</sub></td>
+</tr>
+</table>
+
+Os cinco foram desenhados com código e montados no Lume, num computador local. Os sons são [gravações reais](examples/sounds/SOURCES.md) em domínio público. [Ver com som](docs/GALLERY.md#metamorfose) ou [correr o script que os cria](examples/studies.mjs).
 
 ## Cortar um vídeo ou criar um GIF
 
@@ -40,6 +58,15 @@ Abre **Abrir.cmd** ou usa `lume start --open`. Mantém o terminal aberto enquant
 
 O Lume não envia ficheiros ao chat. O texto e os anexos que partilhares passam a ficar disponíveis para o serviço escolhido. O pedido local contém o caminho da pasta e os nomes. Usa dados fictícios ou anonimizados para testar projetos sensíveis. Consulta `lume guide inbox` para o formato dos planos.
 
+### O resultado depende dos modelos que usas
+
+O Lume é o editor. Corta, junta, legenda, mistura e exporta, e fá-lo da mesma forma com qualquer assistente. O resto vem dos modelos à volta:
+
+- **O modelo que dirige a montagem** escolhe a ideia, os planos, o ritmo e o som. Um modelo mais forte, com um pedido claro e boas referências, costuma fazer um filme melhor.
+- **O modelo que gera vídeo, imagem, voz ou música** define a qualidade desse material. O Lume pode contornar um plano fraco na montagem. Não consegue acrescentar detalhe nem movimento credível que o modelo não tenha criado.
+
+O Lume não inclui um modelo de geração de vídeo. Usa as tuas filmagens ou o serviço de geração que preferires, na tua conta, e testa um plano curto antes de pagares um filme inteiro. Os cinco filmes acima não usaram nenhum modelo de geração de vídeo: um assistente escreveu o código que os desenha e o Lume montou o resultado.
+
 ## Começar com uma ideia ou rever uma prova
 
 Escreve o que queres mostrar, mesmo sem ficheiros. Em **Direção e som** escolhe apenas as opções que já tens decididas. Por exemplo, «Quando a roda gira, a luz percorre o alumínio. Só no último plano vemos o leitor inteiro. Quero ouvir cada clique.» Usa **Ver pedido** e envia-o ao teu agente. Ele deve observar as referências, esclarecer até três decisões em conjunto e mostrar uma prova curta do momento mais difícil. Se alguma coisa falhar, indica o segundo, o que queres manter e o que deve mudar. Confirma a direção antes de fazer o resto.
@@ -50,6 +77,13 @@ Em **Novo projeto → Direção e som → Guardar como modelo**, escolhe **Só n
 
 ### Ferramentas do agente
 
+- **Send to agent**, na aplicação e no editor, entrega as tuas escolhas ao agente sem copiar e colar. O agente abre o Lume no início, espera com `lume wait` e mostra na aplicação o que está a fazer. Tudo fica no computador.
+- `lume brief` guia quem ainda não tem uma direção. Faz no máximo três rondas de escolhas, propõe três ideias com uma recomendação e devolve um plano com ambiente, transições e sons. Na aplicação usa **Not sure what to make?**. Num agente, basta dizer que queres fazer um vídeo com o Lume.
+- `lume sounds ondas` procura nas 43 gravações reais que vêm com o Lume, em português ou inglês. `lume sounds add PROJETO sea-dawn` põe uma no projeto.
+- `lume sounds match PROJETO momentos.json` parte do que se vê em cada momento e devolve gravações que servem, com um pedido pronto para um modelo que gere som. `lume sounds bring PROJETO ficheiro.mp3` prepara o som gerado ou gravado. `lume sounds check PROJETO` mostra a imagem no instante de cada som, para confirmar que combinam.
+- `lume guide craft` é o mapa de tudo o que o Lume faz e a verificação que os agentes fazem antes de te mostrar um filme.
+- `lume sfx whoosh --output som.wav` cria efeitos sonoros originais no computador. `lume sfx` lista os dez tipos. O valor `peakAt` indica onde cai o momento forte.
+- `lume guide concept`, `look`, `transitions`, `effects` e `soundscape` explicam conceito, direção visual, transições e morfismos, efeitos e som.
 - `lume guide creative` explica a prova, a revisão e a opção de guardar. `lume direct --json` lista as escolhas. O MCP oferece `lume_direct` para planear sem ler ficheiros.
 - `lume direct PASTA --json` mostra a direção e a revisão. `lume direct PASTA escolhas.json --revision HASH --json` define as escolhas. Exemplo de ficheiro `{"subject":"object","source":"geometry","light":"strip","camera":"macro","sound":"original","rhythm":"beat"}`. Volta a ler a revisão após cada alteração.
 - `lume template PASTA save "Estúdio" --scope brand --revision HASH` guarda um modelo. Troca `brand` por `project` para uso local ao projeto. Lista com `lume template PASTA list`. Para carregar, troca `save` por `load` e usa a revisão atual da direção. Numa montagem existente a direção orienta o agente. Para mudar o vídeo revê e aplica uma edição.
@@ -197,18 +231,17 @@ Para comparar duas montagens equivalentes, executa `lume compare pasta filme1.mp
 
 ## Primeiro vídeo
 
-Reabre o agente e pede-lhe que use **lume-video** no Codex, Claude Code, Gemini CLI ou noutro agente com acesso à pasta e ao terminal. A [skill](lume-video/SKILL.md) orienta o trabalho criativo. O [guia](GUIA.md) descreve a edição manual e os comandos.
+Reabre o agente e pede-lhe que use **lume-video** no Codex, Claude Code, Gemini CLI ou noutro agente com acesso à pasta e ao terminal. A [skill](lume-video/SKILL.md) orienta o trabalho criativo. O [guia](GUIDE.md) descreve a edição manual e os comandos.
 
 > Edita a entrevista para Reels. Preserva a primeira frase e as pausas intencionais. Usa o kit da marca e mostra o produto em grande plano quando a pessoa o apresentar. Quero ver o corte e o storyboard antes de animar. Faz também uma versão para Stories.
 
 ```sh
 lume doctor
 lume init videos/piloto take.mp4 --target instagram-reels --lang pt
-lume rough videos/piloto
 lume serve videos/piloto --open
 ```
 
-O original mantém-se intacto. Cada vídeo tem as suas próprias pastas para gravações, referências, planos de apoio, revisões, cache e exportações. Revê e aprova o corte e o storyboard no leitor. Renderiza e aprova a versão final. A exportação é local.
+O original mantém-se intacto. Cada vídeo tem as suas próprias pastas para gravações, referências, planos de apoio, revisões, cache e exportações. O editor abre na **Timeline**, com planos, passagens, música e sons, pronta para dar play sem exportar. Cada pedido muda esse mesmo projeto. Exporta uma vez, quando estiver como queres.
 
 ## Operar com um agente
 

@@ -8,6 +8,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.2.0] - 2027-01-01
+
+### Added
+- **Guided start for people without a direction** (`brief.mjs`): `lume brief`, the read-only `lume_brief` MCP tool, a `start` MCP prompt and a **Not sure what to make?** button in the desktop app.
+  - At most three rounds of ready-made options, with "decide for me" on every choice. Known answers are skipped and delegated ones are listed as assumptions.
+  - Three ideas that differ in concept, one of them recommended, then a timed plan with look, palette, fonts, transitions, sound effects and a first test. 16 film types, 8 looks and 13 concepts, in English and European Portuguese.
+  - The skill, the planner skill and the prompts copied from the app now tell assistants to offer buttons or numbered options instead of open questions.
+- **The app and the agent now talk to each other** (`live.mjs`), only on this computer:
+  - **Send to agent** in the collections app and in the editor delivers the brief, target, direction, note and selected shot. Approvals made in the editor are delivered too. Agents receive them with `lume wait` or the `lume_messages` MCP tool, without copy and paste.
+  - The app shows when an agent is connected and what it is doing, from long commands and from `lume say`.
+  - The skill asks agents to open Lume at the start. See `lume guide live`.
+- **Original sound effects** (`sfx.mjs`): `lume sfx` and the write-enabled `lume_sfx` MCP tool synthesise ten effects locally, without samples or licences, and return `peakAt` for exact sync.
+- **16 more transitions**: `fadeblack`, `fadewhite`, `wipeup`, `wipedown`, `slideup`, `slidedown`, `smoothleft`, `smoothright`, `smoothup`, `smoothdown`, `circleopen`, `circleclose`, `radial`, `zoomin`, `hblur` and `pixelize`.
+- **A live Timeline** is now the first screen of the editor (`ui/play.js`). It plays the film as it stands, with shots, joins, overlays, captions, music and every sound, without rendering.
+  - Changes made by an agent appear in the open page at the same moment of the film, and what changed is highlighted.
+  - Sounds show their waveform and can be dragged. Joins, volumes and titles can be edited beside the picture. A request to the agent carries the moment and the selected shot or sound.
+  - **Export video** approves and renders only when a person asks for it. Older review renders move to `cache`, so `exports` holds only what you meant to keep.
+- **One project per film:** `lume replace PROJECT NEW_TAKE.mp4` puts new footage under the same cuts, joins and sounds. The previous take stays in `raw`. The skill and the guides now ask agents to keep changing one project and to export at the end.
+- **Caption style per shot:** `captionStyle` is accepted in `set`, over the style of the project.
+- **Composition rules in the guides:** use the whole frame, make the word part of the picture and let one thing turn into the next. Text on one side and an image on the other is no longer a default. Real recordings come before synthetic effects.
+- **Five new films in the gallery**, each reproducible with `examples/studies.mjs`: a morph, every transition, ten sounds, a year of daylight and a day at the sea. The sounds are 43 excerpts of CC0 recordings in `examples/sounds`.
+- **Agents now learn the whole of Lume** from one guide, `craft`: which tool suits each need, how to raise a request without changing it, and a pass over frames, joins and sound before showing a film. The skill, the MCP sessions and `lume brief` point to it.
+- **Creative prompts in `inspect`:** `craft` measures repeated layouts, side-by-side framing, identical joins, missing designed sound, captions or voice mix. They never block an edit.
+- **Real sounds ship with Lume:** `lume sounds`, `lume sounds add` and the `lume_sounds` and `lume_sound_add` MCP tools search and place 43 CC0 recordings with their exact hit.
+- **Sounds that belong to the picture:** every sound can say what on screen makes it (`cue`), and `inspect` lists the ones that do not.
+  - `lume sounds match` and `lume_sound_match` start from what is seen at each moment. They return recordings that fit, with what the picture must contain, and a request ready for a sound model of the host. Lume contacts no service.
+  - `lume sounds bring`, or `file` in `lume_sound_add`, prepares a generated, recorded or downloaded sound: silent head, level and exact hit.
+  - `lume sounds check` and `lume_sound_check` put the picture at the loudest instant of every sound on one sheet.
+  - In the Timeline, a selected sound shows its source and has **Doesn't fit the picture**, which sends the exact moment to the agent.
+- **Seven guides**: `brief`, `concept`, `look`, `transitions` (including morphs), `effects` and `soundscape`, with sources, and `live`.
+
+### Fixed
+- **Blocky exports on Windows without NVENC or AMF:** finished renders used the generic Windows encoder at a fixed 12 Mbps, which broke fast motion into blocks. They now use x264; drafts keep the fast encoder.
+- `replaceSource` now saves the project it changes and puts the old take back if the new one cannot be stored.
+
+---
+
 ## [2.1.0] - 2026-12-30
 
 ### Added

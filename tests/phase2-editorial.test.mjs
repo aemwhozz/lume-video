@@ -138,6 +138,13 @@ test('hwaccel exposes Linux VAAPI/QSV plus HEVC and AV1 codec args', () => {
   assert.equal(encoderVideoFilter('h264_vaapi'), ',format=nv12,hwupload');
 });
 
+test('Windows generic encoder is for drafts; finished renders use x264 or a high bitrate', () => {
+  for (const profile of ['rough', 'preview']) assert.equal(videoCodecArgs(profile, {encoder: 'h264_mf'})[1], 'h264_mf');
+  for (const profile of ['review', 'segment', 'clip']) assert.equal(videoCodecArgs(profile, {encoder: 'h264_mf'})[1], 'libx264');
+  const hevc = videoCodecArgs('review', {encoder: 'hevc_mf'});
+  assert.ok(hevc.includes('hvc1') && parseInt(hevc[hevc.indexOf('-b:v') + 1]) >= 20000);
+});
+
 test('3+ shots mixed transitions (none -> fade -> none -> dissolve), rough with speed, and slow-mo J-cut render cleanly', {skip: !hasFF}, async t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p2-mixed-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));

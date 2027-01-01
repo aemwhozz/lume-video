@@ -384,6 +384,11 @@ export async function render(p,engine='hyperframes',master=false,layout=null,opt
  else if(voiceAppliedPreMix)qa.audio={profile:p.edit.mix.voice,targetLUFS:null,after:meter(dest,-16)};
  if(master)qa.master={file:masterFile,sha:fastDigest(masterFile)};
  write(p.f(area,out+'.qa.json'),qa);write(p.f(area,out+'.srt'),subs.join('\n'));
+ // One film, one current version. Earlier working renders move to the cache. Exported finals stay.
+ if(!rough&&!layout)for(const f of fs.readdirSync(p.f('exports'))){
+  if(!/^review-[a-f0-9]{16}\.(mp4|mov|srt|qa\.json)$/.test(f)||f.startsWith(out+'.'))continue;
+  try{fs.rmSync(p.f('cache',f),{force:true});fs.renameSync(p.f('exports',f),p.f('cache',f))}catch{}
+ }
  if(!rough&&!layout){
   const e=structuredClone(p.edit);e.render={key,sha:qa.sha,engine,board:boardHash,master:qa.master?.sha};delete e.approvals.final;commit(p,e);
  }

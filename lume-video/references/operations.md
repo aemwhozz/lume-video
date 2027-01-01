@@ -18,9 +18,11 @@ The human gives the creative request. The agent translates it into a small set o
 
 Run `lume apply PROJECT FILE --dry-run --json`. Check changed, removed, seconds, issues and gates. Run the identical command without --dry-run only for intended changes. Stdin uses a dash as FILE. A stale revision means reload and rebase each decision. Do not resend blindly. Use `lume restore PROJECT OLD --revision CURRENT` for a requested rollback. Notes are part of the project. An edit can require renewed approval.
 
-All input times in operations are original source seconds. For trim give start or end. For split provide at and a fresh newId. Set the insert on the new ID, and split again to stop it. remove takes an ID. insert restores an unused range with a fresh id, start and end, preserving chronology. correct takes a word ID and text. note takes id, text and optional at. A null field in set removes the override. mix affects the whole programme. style changes the shared project appearance. Use a per-shot tint for a single accent. If a beat is split, inspect separate social overrides and create the necessary entries for its new ID.
+All input times in operations are original source seconds. For trim give start or end. For split provide at and a fresh newId. Set the insert on the new ID, and split again to stop it. remove takes an ID. insert restores an unused range with a fresh id, start and end, preserving chronology. correct takes a word ID and text. note takes id, text and optional at. A null field in set removes the override. mix affects the whole programme. style changes the shared project appearance. Use a per-shot tint for a single accent and a per-shot captionStyle when one passage speaks differently. If a beat is split, inspect separate social overrides and create the necessary entries for its new ID.
 
 Use `lume frame PROJECT --beat ID --target instagram-reels` for a static composition with safe zones. Preview the actual result with --stage review --at SECONDS after approvals and rendering. The CLI returns a local path. MCP with --share-media also returns inline JPEG. Review at real speed with sound before describing the result as verified.
+
+Keep one project per film and let the person play it in `lume serve PROJECT --open`. Use `lume replace PROJECT NEW_TAKE.mp4` for new footage under the same edit. Render and export when they ask for the file. See [live](live.md).
 
 ## MCP
 

@@ -30,7 +30,7 @@ export function phrases(b,fps){
  flush();return out;
 }
 export function props(p,b){
- const {width:w,height:h,fps}=p.cfg,s=p.edit.style;
+ const {width:w,height:h,fps}=p.cfg,s=b.captionStyle?{...p.edit.style,captionStyle:b.captionStyle}:p.edit.style;
  const brand=p.edit.brand;
  const data=(key,mime)=>brand?.[key]?'data:'+mime+';base64,'+fs.readFileSync(p.f('references',brand[key])).toString('base64'):null;
  const font=data('font','font/woff2'),logo=data('logo','image/png');

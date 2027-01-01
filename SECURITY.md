@@ -1,6 +1,6 @@
 # Security and Privacy in Lume Video
 
-This document describes **Lume Video 2.1.0** for local desktop and CLI use. Its goal is to minimize data shared by default and make every authorization explicit and inspectable. These safeguards do not certify the software and cannot secure a compromised computer or an unconstrained third-party agent.
+This document describes **Lume Video 2.2.0** for local desktop and CLI use. Its goal is to minimize data shared by default and make every authorization explicit and inspectable. These safeguards do not certify the software and cannot secure a compromised computer or an unconstrained third-party agent.
 
 ## Privacy and Permissions
 

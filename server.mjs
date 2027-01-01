@@ -8,10 +8,11 @@ import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {audiences} from './audiences.mjs';
 import {boardCopy} from './copy.mjs';
-import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,nameOK,asset,refreshAsync} from './core.mjs';
+import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,transitions,nameOK,asset,audioAsset,refreshAsync} from './core.mjs';
 import {publish} from './render.mjs';
 import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
+import {openLine,post,lineState} from './live.mjs';
 import {profiles,resolveTargets,framing,design,saveDesign} from './layouts.mjs';
 
 export function stream(req,res,f){
@@ -78,7 +79,16 @@ export function serve(project,opt={}){
     if(route==='save'){
      const {revision,clips,notes,designs,style,corrections,mix,overlays,audioTracks}=body;
      p=update(p,{revision,clips,notes,designs,style,corrections,mix,overlays,audioTracks});
-    }else if(route==='approve')p=approve(p,body.stage,body.revision,{strictCopy:body.strictCopy===true});
+    }else if(route==='approve'){
+     p=approve(p,body.stage,body.revision,{strictCopy:body.strictCopy===true});
+     // An agent that is waiting can carry on. The approval itself lives in the project, not in this message.
+     post(p.root,{kind:'approval',stage:body.stage,revision:p.edit.revision,text:'I approved '+({cut:'the cut',board:'the storyboard',final:'the final video',all:'the cut and the storyboard'})[body.stage]+' in the Lume editor at revision '+p.edit.revision+'. Confirm with lume status, then do the next step.'});
+    }else if(route==='send'){
+     check(typeof body.note==='string'&&body.note.length<=2000&&(body.beat===undefined||p.edit.clips.some(c=>c.id===body.beat))&&(body.track===undefined||(p.edit.audioTracks||[]).some(a=>a.id===body.track))&&(body.at===undefined||Number.isFinite(body.at)&&body.at>=0&&body.at<=86400),'Mensagem inválida.');
+     const shot=(body.beat===undefined?'':' The selected shot is '+body.beat+'.')+(body.track===undefined?'':' The selected sound is '+body.track+'.')+(body.at===undefined?'':' The playhead is at '+body.at.toFixed(2)+' s of the film.');
+     post(p.root,{kind:'edit',revision:p.edit.revision,note:body.note,...(body.beat===undefined?{}:{beat:body.beat}),...(body.track===undefined?{}:{track:body.track}),...(body.at===undefined?{}:{at:body.at}),text:'I am in the Lume editor, at revision '+p.edit.revision+'.'+shot+' '+(body.note.trim()?'My note: “'+body.note.trim()+'”.':'I finished my changes.')+' Inspect this revision before editing, keep my changes and edit this same project. I am watching it in the timeline, so do not render or export to show me.'});
+     return json(lineState(p.root));
+    }
     else if(route==='export')return json(publish(p));
     else if(route==='timeline'){
      check(['resolve','premiere','finalcut','otio','all'].includes(body.format)&&[0,.5,1,2].includes(body.handles),'Formato ou margem inválida.');
@@ -144,7 +154,7 @@ export function serve(project,opt={}){
     return json(summary(p));
    }
    check(['GET','HEAD'].includes(req.method),'Método inválido');
-   if(['','ui.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
+   if(['','ui.js','play.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
    if(route==='language.js'){
     res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});return res.end('window.lumeText=('+languageKit.toString()+')()');
    }
@@ -162,11 +172,21 @@ export function serve(project,opt={}){
     if(fs.existsSync(file))return stream(req,res,file);
    }
    if(['font','logo'].includes(route)&&p.edit.brand?.[route])return stream(req,res,p.f('references',p.edit.brand[route]));
+   if(route==='score'&&p.edit.score)return stream(req,res,p.f('references',p.edit.score.file));
+   if(route.startsWith('sound/')){
+    let name;
+    try{name=decodeURIComponent(route.slice(6))}catch{return json({error:'Invalid sound path.'},400)}
+    if((p.edit.audioTracks||[]).some(a=>a.asset===name)&&fs.existsSync(audioAsset(p.root,name)))return stream(req,res,audioAsset(p.root,name));
+   }
+   if(route==='live')return json(lineState(p.root));
    if(route==='state'){
     await refreshAsync(p);
     const currentBoard=board(p);
     const type=typography(p.edit.style,[...p.words.map(w=>w.text),...currentBoard.flatMap(b=>[b.title,b.label,b.line])],p.language);
-    return json({cfg:p.cfg,typography:type,stack:stack(type),audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(currentBoard,p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:currentBoard.map(b=>({...b,still:still(b)})),gates:gates(p),fonts,motions,
+    // When a file is replaced under the same name, its stamp changes and the players fetch it again.
+    const stamps={},used=[...(p.edit.audioTracks||[]).map(a=>['references',a.asset]),...(p.edit.score?[['references',p.edit.score.file]]:[]),...currentBoard.filter(b=>b.asset).map(b=>['B-roll',b.asset]),...(p.edit.overlays||[]).map(o=>['B-roll',o.asset])];
+    for(const [where,name] of used)try{stamps[name]=Math.round(fs.statSync(p.f(where,name)).mtimeMs).toString(36)}catch{}
+    return json({cfg:p.cfg,typography:type,stack:stack(type),audience:audiences.find(a=>a.id===p.cfg.profile),copy:boardCopy(currentBoard,p.cfg.profile),words:p.words,edit:p.edit,wave:read(p.wave),suggest:read(p.f('edit','suggestions.json')),beats:currentBoard.map(b=>({...b,still:still(b)+'?'+p.cfg.sha.slice(0,12)})),stamps,gates:gates(p),fonts,motions,transitions,
      profiles:profiles(),plan:design(p),base:hash(design(p)),assets:fs.readdirSync(p.f('B-roll')).filter(n=>nameOK(n)&&/\.(jpg|webp|jpeg|png|mp4|mov|mkv|webm|m4v)$/i.test(n))});
    }
    if(/^social-[0-9a-f]{20}\.jpg$/.test(route))return stream(req,res,p.f('cache',route));
@@ -176,6 +196,7 @@ export function serve(project,opt={}){
  });
  server.isBusy=()=>busy;
  server.on('close',()=>{watcher?.close();clearTimeout(watchTimer);for(const c of clients)try{c.end()}catch{}clients.clear()});
+ openLine(project.root);
  server.listen(Number(opt.port||0),'127.0.0.1',()=>{
   origin='http://127.0.0.1:'+server.address().port;
   server.localURL=origin+prefix;if(!opt.quiet)console.log(origin+prefix);

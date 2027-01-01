@@ -1,0 +1,64 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {once} from 'node:events';
+import {spawn} from 'node:child_process';
+import {app,write} from '../core.mjs';
+import {createCollection} from '../inbox.mjs';
+import {desk} from '../desk.mjs';
+import {bridge} from '../bridge.mjs';
+import {post,take,listenForApp,activity,say,lineState,openLine} from '../live.mjs';
+
+function folder(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-live-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir}
+test('a choice sent in the app wakes the waiting agent exactly once',async t=>{
+ const parent=folder(t),root=createCollection(parent,'Private name'),server=desk(parent);
+ t.after(()=>{server.close();server.closeAllConnections()});
+ await once(server,'listening');
+ const origin=new URL(server.localURL).origin;
+ const call=async(route,data)=>{const r=await fetch(server.localURL+route,data?{method:'POST',headers:{Origin:origin,'X-Lume':'studio','Content-Type':'application/json'},body:JSON.stringify(data)}:{});return [r.status,await r.json()]};
+ assert.deepEqual((await call('live'))[1],{listening:false,pending:0,activity:null});
+ const child=spawn(process.execPath,[path.join(app,'lume.mjs'),'wait',parent,'--timeout','30','--json'],{stdio:['ignore','pipe','inherit']});
+ t.after(()=>child.kill());
+ let out='';child.stdout.on('data',d=>out+=d);
+ for(let i=0;i<100&&!lineState(parent).listening;i++)await new Promise(r=>setTimeout(r,100));
+ assert.equal((await call('live'))[1].listening,true);
+ const closed=once(child,'close');
+ assert.equal((await call('send/'+path.basename(root),{brief:'Um filme',target:'youtube',provider:'native'}))[0],200);
+ await closed;
+ const {data}=JSON.parse(out);
+ assert.equal(data.kind,'request');assert.equal(data.brief,'Um filme');assert.equal(data.target,'youtube');assert.equal(data.collection,path.basename(root));assert.match(data.text,/Um filme/);
+ assert.equal(take(parent),null);assert.deepEqual(lineState(parent),{listening:false,pending:0,activity:null});
+ await call('send',{brief:'Só uma ideia',direction:{light:'natural'}});
+ assert.match(take(parent).text,/Só uma ideia/);
+ assert.equal((await call('send',{brief:'x',target:'x'.repeat(200)}))[0],409);
+ assert.equal((await fetch(server.localURL+'send',{method:'POST',headers:{Origin:'http://evil.test','X-Lume':'studio','Content-Type':'application/json'},body:'{}'})).ok,false);
+});
+test('versions share the library line, scoped sessions only see their own and paths stay out of MCP',async t=>{
+ const parent=folder(t),a=createCollection(parent,'A'),b=createCollection(parent,'B');
+ const version=path.join(a,'versions','v123456789abc');write(path.join(version,'project.json'),{lume:1});
+ openLine(parent);
+ post(b,{kind:'request',text:'secret '+parent,brief:'B'});
+ assert.equal(take(a,{only:true}),null);
+ post(version,{kind:'approval',stage:'cut'});
+ const m=take(version,{only:true});
+ assert.equal(m.collection,path.basename(a));assert.equal(m.project,'v123456789abc');
+ const dispatch=bridge(b,false),reply=await dispatch({jsonrpc:'2.0',id:1,method:'initialize',params:{}});
+ assert.ok(reply.result);await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
+ const got=await dispatch({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'lume_messages',arguments:{}}});
+ const text=JSON.stringify(got);
+ assert.match(text,/request/);assert.ok(!/secret|lume-live-/.test(text));
+});
+test('activity is visible while a step runs, disappears when it dies and never creates folders',async t=>{
+ const parent=folder(t);
+ activity(parent,{cmd:'render',state:'working',pid:process.pid});
+ assert.ok(!fs.existsSync(path.join(parent,'.lume-live')));
+ say(parent,'A ouvir o som');assert.equal(lineState(parent).activity.text,'A ouvir o som');
+ activity(parent,{cmd:'render',state:'working',pid:process.pid});assert.equal(lineState(parent).activity.cmd,'render');
+ activity(parent,{cmd:'render',state:'working',pid:2**30});assert.equal(lineState(parent).activity,null);
+ assert.throws(()=>say(parent,''));assert.throws(()=>say(parent,'x'.repeat(201)));
+ const nothing=await listenForApp(parent,{timeout:0});assert.equal(nothing.kind,'nothing');
+ for(let i=0;i<25;i++)post(parent,{kind:'edit',text:String(i)});
+ assert.equal(lineState(parent).pending,20);
+});

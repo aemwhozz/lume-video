@@ -17,8 +17,8 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:950}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);
- await page.waitForSelector('.word');
- await page.click('[data-tab="review"]');
+ await page.click('nav [data-tab="cut"]');await page.waitForSelector('.word');
+ await page.click('nav [data-tab="review"]');
  assert.equal(await page.locator('.social-target').count(),14);
  assert.equal(await page.getByText(/desfocado/i).count(),0);
  await page.getByRole('button',{name:'Ver guias'}).click();
