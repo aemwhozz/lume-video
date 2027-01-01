@@ -1,8 +1,8 @@
 [← Lume Video](../README.md) &nbsp; / &nbsp; [Português](../README.pt-PT.md) &nbsp; / &nbsp; [Offline cinema · ZIP](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip)
 
-# Six short films
+# Eleven short films
 
-The GIFs are silent excerpts exported by Lume. Click a preview to get the full MP4. The first film includes sound. The other five are visual studies. [Download the offline player](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip), extract it and open **index.html** to play them all without a connection.
+The GIFs are silent excerpts exported by Lume. Click a preview for the full MP4. Films 01 and 07 to 10 have sound. Films 07 to 11 are drawn and edited by [one script](../examples/studies.mjs) that you can run and change. [Download the offline player for the first six](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip), extract it and open **index.html** to play them without a connection.
 
 <a name="model-01"></a>
 
@@ -63,6 +63,77 @@ Eight illustrated openings for different audiences. A record sleeve, a bakery po
 An animated masthead for this repository. Curves pass through each other at different speeds while the small playhead marks one lap.
 
 <p align="center"><a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/lume.jpg"><img src="films/lume.gif" width="850" alt="Fine copper lines drift behind a cream Lume wordmark."></picture></a></p>
+
+<a name="metamorfose"></a>
+
+## 07　Metamorfose
+
+**1:1**　·　10 s　·　[Full MP4](films/metamorfose.mp4)　·　[GIF](films/metamorfose.gif)　·　[Plan a morph](../lume-video/references/transitions.md)
+
+One outline passes through a sun, a lemon, a fish, a leaf and a moon, then returns to the start. Every shape has the same number of points and each point travels to its nearest partner. Details leave before the change and arrive after it, so the middle of each move stays clean.
+
+> *"Turn one shape into five things. Keep it in the same place and let the sound land on each change."*
+
+<p align="center"><a href="films/metamorfose.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/metamorfose.jpg"><img src="films/metamorfose.gif" width="270" alt="A yellow sun becomes a lemon, a fish, a leaf and a moon without a cut."></picture></a></p>
+
+<a name="passagens"></a>
+
+## 08　Twenty-two joins
+
+**16:9**　·　21 s　·　[Full MP4](films/passagens.mp4)　·　[GIF](films/passagens.gif)　·　[Choose a transition](../lume-video/references/transitions.md)
+
+Every transition Lume offers, in one cut. The plates are drawn for this study. The joins are made by the editor, each with a sound placed on its fastest moment.
+
+> *"Show me all the transitions in one short film so I can choose."*
+
+<p align="center"><a href="films/passagens.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/passagens.jpg"><img src="films/passagens.gif" width="640" alt="Bold geometric plates follow one another, each with the name of the transition that brought it in."></picture></a></p>
+
+<a name="sons"></a>
+
+## 09　Ten sounds
+
+**16:9**　·　18 s　·　[Full MP4](films/sons.mp4)　·　[GIF](films/sons.gif)　·　[Make a sound](../lume-video/references/soundscape.md)
+
+A score you can read. The bars are measured from the same effects you hear, and the red line marks the present. Nothing was sampled or downloaded. Turn the sound on.
+
+> *"Make original effects for my film and show me where each one peaks."*
+
+<p align="center"><a href="films/sons.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/sons.jpg"><img src="films/sons.gif" width="640" alt="Sound waves scroll past a red playhead and turn from grey to ink as they are heard."></picture></a></p>
+
+<a name="luz"></a>
+
+## 10　Luz de Lisboa
+
+**9:16**　·　14 s　·　[Full MP4](films/luz.mp4)　·　[GIF](films/luz.gif)　·　[Work on the look](../lume-video/references/look.md)
+
+One ray for each day of 2026, from sunrise to sunset. Midnight is at the centre and at the rim. The two steps in the ring are the clock changes. Times come from standard solar equations, calculated in the script.
+
+> *"Turn a year of data into a vertical film with one clear image."*
+
+<p align="center"><a href="films/luz.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/luz.jpg"><img src="films/luz.gif" width="270" alt="A ring of light grows day by day through the year above the length of each day in Lisbon."></picture></a></p>
+
+<a name="legendas"></a>
+
+## 11　One line, four voices
+
+**20:9**　·　5.5 s · silent　·　[Full MP4](films/legendas.mp4)　·　[GIF](films/legendas.gif)　·　[Style captions](../lume-video/references/operations.md)
+
+The same sentence at four hours of the day, in the styles <code>classic</code>, <code>karaoke</code>, <code>pill</code> and <code>pop</code>. Each panel is a close-up of a vertical frame. The word timings were written for this study. With a recording, Lume takes them from the voice.
+
+> *"Show me this line in every caption style before I pick one."*
+
+<p align="center"><a href="films/legendas.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/legendas.jpg"><img src="films/legendas.gif" width="850" alt="Four seas at different hours carry the same sentence in four caption styles."></picture></a></p>
+
+## Make these films yourself
+
+Run this from a source checkout with Lume installed. Each study takes a few minutes and opens as a normal Lume project, so you can change the text, colours, timing and sounds.
+
+```sh
+node examples/studies.mjs metamorfose proof   # sample frames only
+node examples/studies.mjs metamorfose         # the finished film
+```
+
+The other names are `passagens`, `sons`, `luz` and `legendas`. Results are saved in `work/`.
 
 ## Try a different cut
 

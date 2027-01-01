@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - The skill asks agents to open Lume at the start. See `lume guide live`.
 - **Original sound effects** (`sfx.mjs`): `lume sfx` and the write-enabled `lume_sfx` MCP tool synthesise ten effects locally, without samples or licences, and return `peakAt` for exact sync.
 - **16 more transitions**: `fadeblack`, `fadewhite`, `wipeup`, `wipedown`, `slideup`, `slidedown`, `smoothleft`, `smoothright`, `smoothup`, `smoothdown`, `circleopen`, `circleclose`, `radial`, `zoomin`, `hblur` and `pixelize`.
+- **Five new films in the gallery**, each reproducible with `examples/studies.mjs`: a morph, every transition, the ten sound effects, a year of daylight and the four caption styles.
 - **Seven guides**: `brief`, `concept`, `look`, `transitions` (including morphs), `effects` and `soundscape`, with sources, and `live`.
 
 ---
