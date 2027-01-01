@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {app,defaults,ff,fingerprints,init,open,video,transitions} from '../core.mjs';
+import {app,defaults,ff,fingerprints,init,media,open,sharpenPreview,video,transitions} from '../core.mjs';
 import {craft,guide,inspect,apply,contract} from '../agent.mjs';
 import {projectReply,toolsFor} from '../bridge.mjs';
 import {sounds,addSound,bringSound,matchSounds,checkSounds,soundRequest} from '../sounds.mjs';
@@ -89,4 +89,14 @@ test('a generated sound is trimmed, levelled and shown beside its picture',{skip
  const shared=projectReply('lume_sound_check',seen,false);assert.equal(shared.file,undefined);assert.equal(shared.sounds[0].cue,undefined);
  put({cue:''});assert.equal(open(root).edit.audioTracks[0].cue,undefined);
  const names=(...a)=>toolsFor(...a).map(x=>x.name);assert.ok(names(false).includes('lume_sound_match')&&names(false,{shareMedia:true}).includes('lume_sound_check')&&!names(false,{shareText:true}).includes('lume_sound_check'));
+});
+
+test('a blocky editor copy from an older version is redrawn once',{skip:!fs.existsSync(ff)},t=>{
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'lume-copy-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+ const raw=path.join(folder,'raw.mp4'),dir=path.join(folder,'film');video(['-f','lavfi','-i','testsrc2=s=640x360:r=30:d=1','-pix_fmt','yuv420p',raw]);init(dir,raw,{fps:30,silent:true});
+ const copy=path.join(dir,'cache','preview.mp4'),old=path.join(folder,'old.mp4'),made=()=>media(copy).streams[0].tags?.encoder||'';
+ assert.equal(sharpenPreview(open(dir)),false,'a fresh copy is left alone');
+ video(['-i',copy,'-c','copy','-metadata:s:v','encoder=Lavc h264_mf',old]);fs.copyFileSync(old,copy);assert.match(made(),/h264_mf/);
+ assert.equal(sharpenPreview(open(dir)),true);assert.doesNotMatch(made(),/h264_mf/);
+ assert.deepEqual(fs.readdirSync(path.join(dir,'cache')).filter(f=>/^preview-/.test(f)),[]);
 });

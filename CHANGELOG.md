@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.2.1] - 2027-01-01
+
+### Fixed
+- **Blocky picture in the Timeline and in rough cuts on Windows without NVENC or AMF:** both still used the generic Windows encoder. They now use x264, which looked better and was faster on the film tested.
+- Projects up to two minutes long get a sharp copy the next time the editor opens. In longer ones, `lume replace` with a new take redraws it.
+
+### Changed
+- The home page shows the live Timeline and explains how to keep one project per film and match sounds to the picture.
+
+---
+
 ## [2.2.0] - 2027-01-01
 
 ### Added

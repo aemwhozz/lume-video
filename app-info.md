@@ -1,4 +1,4 @@
-# Lume Video 2.2.0
+# Lume Video 2.2.1
 
 Lume Video combines a local browser-based video editor, a deterministic CLI, a scoped local MCP server, and a multi-agent skill. The primary tested platform is **Windows x64**, with experimental support on **Linux x64** and **Apple Silicon (macOS arm64)**. On Windows, the installer places the engine under `%LOCALAPPDATA%\LumeVideo` (and `~/.local/share/lume-video` on Linux/macOS). The `.agents/skills` folder is also discovered by Gemini CLI. Lume never installs background daemons or requires an account.
 
@@ -33,6 +33,7 @@ Integration verification (`tests/workflow.mjs`) uses synthetic inputs: a recordi
 
 See [CHANGELOG.md](CHANGELOG.md) for the full structured changelog.
 
+- **2.2.1** — Sharp Timeline and rough cuts on Windows without NVENC or AMF, for new and existing projects.
 - **2.2.0** — Guided creation and sounds that belong to the picture: a guided start with ready-made choices, a live Timeline that plays without rendering, one project per film, a live line between the app and the agent, 16 more transitions, 43 CC0 recordings, and tools to match, generate through the host and check sounds. Fixes blocky exports on Windows without NVENC or AMF.
 - **2.1.0** — Timelines that match the render's timing and layout: transitions, positioned transparent overlays, J/L-cuts and crossfades now travel to Resolve, Premiere, Final Cut and OTIO. Fixes across timing with transitions, audio limiting, captions, B-roll sync, the editor and the local server, with 18 new regression tests.
 - **2.0.0** — Major AGPL-3.0 open-source release: editorial engine v2 (non-chronological clip reordering, `repeat: true` hooks, word-by-word karaoke ASS captions, per-shot `speed` with `atempo`, automatic HDR → SDR tone-mapping, 3D `.cube` LUTs, `xfade`/`acrossfade` transitions, J/L-cuts, H.264/HEVC/AV1 + Linux VAAPI/QSV), 100% offline local AI (multilingual filler-word detection/cutting, RNNoise neural voice denoising, YuNet ONNX face-tracking auto-reframe, local speaker diarization, bilingual visual B-roll search), multi-track overlays (`pip`/`split-left`/`split-right`/`overlay`) & ducked SFX/voiceover `audioTracks`, WYSIWYG browser preview stage + NLE shortcuts, advanced MCP (`notifications/progress`, `resources`, `prompts`, localhost Bearer-authenticated Streamable HTTP), TypeScript definitions (`types/lume.d.ts`), zero-cost local CI (`npm run ci`), Dockerfile, and free one-line installers.

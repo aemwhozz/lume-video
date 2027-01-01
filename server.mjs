@@ -8,7 +8,7 @@ import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {audiences} from './audiences.mjs';
 import {boardCopy} from './copy.mjs';
-import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,transitions,nameOK,asset,audioAsset,refreshAsync} from './core.mjs';
+import {app,open,read,update,approve,board,still,gates,summary,check,fonts,motions,transitions,nameOK,asset,audioAsset,refreshAsync,sharpenPreview} from './core.mjs';
 import {publish} from './render.mjs';
 import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
@@ -38,6 +38,7 @@ export function stream(req,res,f){
  const file=fs.createReadStream(f,{start,end});file.on('error',()=>res.destroy());res.on('close',()=>file.destroy());file.pipe(res);
 }
 export function serve(project,opt={}){
+ sharpenPreview(project);
  const folders=new Set(),clients=new Set();
  const prefix='/'+randomBytes(24).toString('hex')+'/';
  let origin,busy=false,watcher=null,watchTimer=null;
