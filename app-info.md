@@ -1,4 +1,4 @@
-# Lume Video 2.3.0
+# Lume Video 2.3.1
 
 Lume Video combines a local browser-based video editor, a deterministic CLI, a scoped local MCP server, and a multi-agent skill. The primary tested platform is **Windows x64**, with experimental support on **Linux x64** and **Apple Silicon (macOS arm64)**. On Windows, the installer places the engine under `%LOCALAPPDATA%\LumeVideo` (and `~/.local/share/lume-video` on Linux/macOS). The `.agents/skills` folder is also discovered by Gemini CLI. Lume never installs background daemons or requires an account.
 
@@ -33,6 +33,7 @@ Integration verification (`tests/workflow.mjs`) uses synthetic inputs: a recordi
 
 See [CHANGELOG.md](CHANGELOG.md) for the full structured changelog.
 
+- **2.3.1** — The history shows the real length of films with overlapping transitions.
 - **2.3.0** — Every film in one place, a visible history you can go back to, smaller projects and faster shot pictures.
 - **2.2.2** — Your edits and the agent's no longer overwrite each other, the Timeline plays the film's real sound, and each screen uses one language.
 - **2.2.1** — Sharp Timeline and rough cuts on Windows without NVENC or AMF, for new and existing projects.

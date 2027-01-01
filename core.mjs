@@ -418,6 +418,11 @@ export function outputTimes(beats,fps){
  const starts=beats.map((b,i)=>{const start=(frames-overlaps[i])/fps;frames+=b.frames-overlaps[i];return start});
  return {overlaps,starts,frames};
 }
+/** How long the exported film is, in seconds. Reads only the edit, so it also works for versions in the history. */
+export function filmSeconds(p,e=p.edit){
+ const {fps}=p.cfg,shots=e.clips.map(c=>{const d=e.designs?.[c.id]||{};return {...d,frames:Math.max(1,Math.round((c.end-c.start)/(d.speed??1)*fps))}});
+ return sec(outputTimes(shots,fps).frames/fps);
+}
 export function outputBoard(p,e=p.edit){
  const beats=board(p,e),{starts}=outputTimes(beats,p.cfg.fps);
  return beats.map((b,i)=>({...b,at:starts[i]}));
@@ -605,7 +610,7 @@ export function versions(p,{before=p.edit.revision+1,limit=40}={}){
  let n=Math.min(before-1,p.edit.revision),x=load(n);
  for(;n>0&&items.length<limit;n--){
   const older=n>1?load(n-1):null;
-  if(x)items.push({revision:n,current:n===p.edit.revision,at:time(n,x),by:x.saved?.by||null,shots:x.clips.length,seconds:sec(x.clips.reduce((s,c)=>s+(c.end-c.start)/(x.designs?.[c.id]?.speed||1),0)),changes:older?difference(older,x):[],first:n===1});
+  if(x)items.push({revision:n,current:n===p.edit.revision,at:time(n,x),by:x.saved?.by||null,shots:x.clips.length,seconds:filmSeconds(p,x),changes:older?difference(older,x):[],first:n===1});
   x=older;
  }
  return {items,more:n>0&&fs.existsSync(pastFile(p,n))?n+1:null};
