@@ -1,6 +1,6 @@
 <p align="center">
-  <a href="https://aemwhozz.github.io/lume-video/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/promo.jpg"><img src="docs/films/promo.gif" width="100%" alt="A typed request becomes a sun. Clips cross a playhead, two filler words are cut out, a sunset changes colour and the film ends on the Nooncut logo."></picture></a><br>
-  <a href="https://aemwhozz.github.io/lume-video/"><strong>Watch the film with sound</strong></a> &nbsp; · &nbsp; 68 s, edited in Nooncut &nbsp; · &nbsp; <a href="examples/promo.mjs">See how it was made</a>
+  <a href="https://nooncut.eu/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/promo.jpg"><img src="docs/films/promo.gif" width="100%" alt="A typed request becomes a sun. Clips cross a playhead, two filler words are cut out, a sunset changes colour and the film ends on the Nooncut logo."></picture></a><br>
+  <a href="https://nooncut.eu/"><strong>Watch the film with sound</strong></a> &nbsp; · &nbsp; 68 s, edited in Nooncut &nbsp; · &nbsp; <a href="examples/promo.mjs">See how it was made</a>
 </p>
 
 <h1 align="center">Nooncut</h1>
@@ -14,7 +14,7 @@
   <a href="#install"><strong>Install</strong></a> &nbsp; · &nbsp;
   <a href="#quickstart"><strong>Quickstart</strong></a> &nbsp; · &nbsp;
   <a href="#work-with-an-ai-agent"><strong>AI Agents &amp; MCP</strong></a> &nbsp; · &nbsp;
-  <a href="https://aemwhozz.github.io/lume-video/"><strong>Watch the Films</strong></a> &nbsp; · &nbsp;
+  <a href="https://nooncut.eu/"><strong>Watch the Films</strong></a> &nbsp; · &nbsp;
   <a href="nooncut/SKILL.md"><strong>Agent Skill</strong></a> &nbsp; · &nbsp;
   <a href="GUIDE.md"><strong>CLI Guide</strong></a> &nbsp; · &nbsp;
   <a href="CHANGELOG.md"><strong>Changelog</strong></a> &nbsp; · &nbsp;
@@ -29,9 +29,9 @@
 </p>
 
 <p align="center">
-  <a href="https://aemwhozz.github.io/lume-video/films/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
-  <a href="https://aemwhozz.github.io/lume-video/films/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
-  <a href="https://aemwhozz.github.io/lume-video/films/orbita.mp4">Órbita · Motion</a><br>
+  <a href="https://nooncut.eu/films/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
+  <a href="https://nooncut.eu/films/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
+  <a href="https://nooncut.eu/films/orbita.mp4">Órbita · Motion</a><br>
   <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip">download every film with an offline page</a>.</sub>
 </p>
 
@@ -67,7 +67,7 @@
 </tr>
 </table>
 
-All five were drawn with code and edited in Nooncut on a local computer. The sounds are [real recordings](examples/sounds/SOURCES.md) in the public domain. [Watch them with sound](https://aemwhozz.github.io/lume-video/#metamorfose) or [run the script that makes them](examples/studies.mjs).
+All five were drawn with code and edited in Nooncut on a local computer. The sounds are [real recordings](examples/sounds/SOURCES.md) in the public domain. [Watch them with sound](https://nooncut.eu/#metamorfose) or [run the script that makes them](examples/studies.mjs).
 
 ---
 
@@ -137,7 +137,7 @@ nooncut start --open
 
 ### From the Command Line
 
-**Instant clip or GIF** (try with [model-01.mp4](https://aemwhozz.github.io/lume-video/films/model-01.mp4)):
+**Instant clip or GIF** (try with [model-01.mp4](https://nooncut.eu/films/model-01.mp4)):
 
 ```sh
 # Find visual changes & sound cues

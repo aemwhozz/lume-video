@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - **Lume Video is now Nooncut.** The logo is the same. The command is `nooncut`, the skill is `nooncut` and the MCP tools start with `nooncut_`.
 - The films, the recordings of the editor and the pictures in the docs show the new name.
+- The page with the films is now at [nooncut.eu](https://nooncut.eu/).
 
 ### Fixed
 - The header of the editor stays on one line in a window 1280 px wide, in English and in Portuguese, and no longer runs off the side of a narrow window.

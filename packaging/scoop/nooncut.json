@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut.zip",
-      "hash": "a1b10f82990ba2d221d530c583a18bf815771fe28e1384309c4827c5053346b2"
+      "hash": "284d432906e7338421afd85291c739460e8d6c8c12165ffbd95056de64ca00ea"
     }
   },
   "extract_dir": "nooncut",
