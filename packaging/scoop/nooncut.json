@@ -1,12 +1,12 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Local, private video editor, CLI, MCP server, and AI agent skill",
   "homepage": "https://github.com/aemwhozz/nooncut",
   "license": "AGPL-3.0-only",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/aemwhozz/nooncut/releases/download/v2.5.0/nooncut.zip",
-      "hash": "284d432906e7338421afd85291c739460e8d6c8c12165ffbd95056de64ca00ea"
+      "url": "https://github.com/aemwhozz/nooncut/releases/download/v2.6.0/nooncut.zip",
+      "hash": "0ecb60ee5f8d0dcebead3a42bab5668a44e1089c2dde1cf96ceefe91df706579"
     }
   },
   "extract_dir": "nooncut",

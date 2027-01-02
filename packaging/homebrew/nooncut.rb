@@ -1,8 +1,8 @@
 class Nooncut < Formula
   desc "Local, private video editor, CLI, MCP server, and AI agent skill"
   homepage "https://github.com/aemwhozz/nooncut"
-  url "https://github.com/aemwhozz/nooncut/releases/download/v2.5.0/nooncut.tgz"
-  sha256 "b6f9baad534bc0801abf6b5f89eff78bb9ba838105d3f0c1cde5ec70009799d7"
+  url "https://github.com/aemwhozz/nooncut/releases/download/v2.6.0/nooncut.tgz"
+  sha256 "f3f75aba871c378cd7f5ff614a06b0ae045dc0e4500310254ae2210044223efd"
   license "AGPL-3.0-only"
 
   on_macos do

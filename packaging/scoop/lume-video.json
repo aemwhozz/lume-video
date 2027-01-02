@@ -1,12 +1,12 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Local, private video editor, CLI, MCP server, and AI agent skill",
   "homepage": "https://github.com/aemwhozz/nooncut",
   "license": "AGPL-3.0-only",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/aemwhozz/nooncut/releases/download/v2.5.0/lume-video.zip",
-      "hash": "273e25e27b9c1b6ea126bdbeb3baf3edd3a15476af961f44f97d1567cc9f31c4"
+      "url": "https://github.com/aemwhozz/nooncut/releases/download/v2.6.0/lume-video.zip",
+      "hash": "a4faece4508c7da98345a24d5e65bd1fa698a3880cd6f560247d041e1acf9389"
     }
   },
   "extract_dir": "lume-video",

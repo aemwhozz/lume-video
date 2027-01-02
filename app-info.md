@@ -1,4 +1,4 @@
-# Nooncut 2.5.0
+# Nooncut 2.6.0
 
 Nooncut combines a local browser-based video editor, a deterministic CLI, a scoped local MCP server, and a multi-agent skill. The primary tested platform is **Windows x64**, with experimental support on **Linux x64** and **Apple Silicon (macOS arm64)**. On Windows, the installer places the engine under `%LOCALAPPDATA%\LumeVideo` (and `~/.local/share/lume-video` on Linux/macOS). The `.agents/skills` folder is also discovered by Gemini CLI. Nooncut never installs background daemons or requires an account.
 
@@ -33,6 +33,7 @@ Integration verification (`tests/workflow.mjs`) uses synthetic inputs: a recordi
 
 See [CHANGELOG.md](CHANGELOG.md) for the full structured changelog.
 
+- **2.6.0** — The editor and the agent tell you when there is a new version, with one daily question to GitHub that you can turn off.
 - **2.5.0** — Lume Video is now Nooncut. Projects, the `lume` command and agent connections made before keep working.
 - **2.4.0** — Points to recorded music that is free to use, with the licence rules, and no longer asks for songs made in code.
 - **2.3.2** — Caption boxes are one even colour, with no darker stripes between words or lines.

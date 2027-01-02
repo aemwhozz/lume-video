@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+---
+
+## [2.6.0] - 2027-01-02
+
 ### Added
 - **Notice of new versions.** The editor shows a small card, and your agent tells you, when there is a newer Nooncut. Nothing is installed until you run `nooncut update`.
 
