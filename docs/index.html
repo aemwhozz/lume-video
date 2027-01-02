@@ -3,96 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lume Video · Films</title>
-<meta name="description" content="Eleven short films made with Lume, an open source video editor that runs on your computer, on its own or with an AI agent.">
-<meta property="og:title" content="Lume Video · Films">
-<meta property="og:description" content="Eleven short films made with an open source video editor that runs on your computer.">
+<title>Lume Video · Ask. Watch. Change.</title>
+<meta name="description" content="A free, open source video editor that runs on your computer. Ask your AI agent for a film, play it in the Timeline and change it together.">
+<meta property="og:title" content="Lume Video · Ask. Watch. Change.">
+<meta property="og:description" content="A free, open source video editor that runs on your computer, on its own or with your AI agent.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aemwhozz.github.io/lume-video/">
-<meta property="og:image" content="https://aemwhozz.github.io/lume-video/films/lume.jpg">
-<meta name="theme-color" content="#101112">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23debb87'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://aemwhozz.github.io/lume-video/films/promo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4ead6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2315131a'/%3E%3Cpath d='M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2' fill='%23f4ead6'/%3E%3Cpath d='M5 26 27 6' stroke='%23f4572e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bigshoulders.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:dark;--dim:#aaa9aa;--warm:#debb87}
+@font-face{font-family:Big;src:url(fonts/bigshoulders.woff2) format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:Hanken;src:url(fonts/hankengrotesk.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--cream:#f4ead6;--ink:#15131a;--hot:#f4572e;--sun:#ffcf3f;--green:#0f6b52;--blue:#1746d1;--pad:clamp(16px,3.4vw,56px)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#101112;color:#f2f0eb;font:17px/1.55 system-ui,'Segoe UI',sans-serif}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 clamp(17px,1.35vw,21px)/1.5 Hanken,system-ui,sans-serif;overflow-x:hidden}
 html[lang=en] [lang=pt-PT],html[lang=pt-PT] [lang=en]{display:none}
-header,main,footer{max-width:1080px;margin:auto;padding:0 20px}
-header{padding-top:clamp(40px,9vw,96px);padding-bottom:clamp(32px,6vw,64px)}
-h1{font:400 clamp(44px,10vw,92px)/1 Georgia,serif;letter-spacing:-.035em;margin:0 0 20px}
-header p{max-width:34em;margin:0 0 24px;font-size:19px}
-a{color:var(--warm);text-underline-offset:4px}
-nav{display:flex;flex-wrap:wrap;gap:4px 24px}nav a{padding:10px 0}
-button{font:inherit;color:var(--dim);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(--warm);outline-offset:4px}
-section{padding-bottom:clamp(48px,8vw,96px);scroll-margin-top:16px}
-video{display:block;width:100%;height:auto;background:#080809;border-radius:8px}
-h2{font:400 30px/1.15 Georgia,serif;letter-spacing:-.02em;margin:18px 0 4px}
-section p{margin:0 0 6px;max-width:36em}.meta{color:var(--dim);font-size:15px}
-.tall video{width:min(100%,calc(82vh*9/16));min-width:min(100%,280px);margin:0}.square video{width:min(100%,82vh)}
-@media(min-width:800px){.tall,.square{display:flex;gap:40px;align-items:flex-end}.tall video,.square video{flex:none;max-width:62%}}
-footer{border-top:1px solid #303133;padding-top:24px;padding-bottom:48px;color:var(--dim);font-size:15px}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}
+p{margin:0;max-width:38em;text-wrap:pretty}
+h1,h2{container-type:inline-size;margin:0;font-family:Big,Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.84}
+h3{margin:0;font:900 30px/1 Big,Impact,sans-serif}
+/* Each line is as wide as the page. --w is the width of its letters, in em. */
+.fit{display:block;white-space:nowrap;font-size:calc(100cqi / var(--w))}
+.up{padding-top:.16em}
+header,section,footer{padding:var(--pad)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin-bottom:clamp(20px,3vw,44px);font-weight:700}
+nav a,nav button{min-height:44px;display:inline-flex;align-items:center}
+.brand{margin-right:auto;gap:10px;font:400 30px/1 Georgia,serif;text-decoration:none;letter-spacing:-.03em}.brand svg{width:32px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+nav button{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:2px;font-weight:700}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.lead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px 60px;margin-top:clamp(22px,3vw,44px)}
+.lead p{flex:1 1 20em;font-size:1.18em;line-height:1.4}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.button{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;background:var(--ink);color:var(--cream);font-weight:800;text-decoration:none}
+.button.line{background:none;color:inherit;box-shadow:inset 0 0 0 3px}
+.button:hover{background:var(--hot);color:var(--ink);box-shadow:none}
+video{display:block;width:100%;height:auto;background:var(--ink)}
+.dark{background:var(--ink);color:var(--cream)}
+#film{padding:0}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:20px var(--pad) 28px}.under p{flex:1 1 22em}
+.under .button{background:var(--cream);color:var(--ink);min-height:50px}.under .button:hover{background:var(--sun)}
+.stop{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+#editor>p{margin:clamp(20px,2.6vw,40px) 0;font-size:1.18em;line-height:1.4}
+#editor .stop{margin-top:12px}
+.band p{margin-top:clamp(20px,2.6vw,40px);margin-left:auto;font-size:1.18em;line-height:1.4}
+.blue{background:var(--blue);color:var(--cream)}.sun{background:var(--sun)}.hot{background:var(--hot)}
+.row{display:flex;gap:clamp(14px,1.6vw,28px);margin-top:clamp(36px,4vw,64px)}
+figure{margin:0;flex:var(--r) 1 0;min-width:0;scroll-margin-top:16px}
+figcaption{padding-top:14px}figcaption h3{margin-bottom:8px}figcaption .ask{font-weight:600}
+.meta{opacity:.72;font-size:.85em;margin-top:6px}
+.green{background:var(--green);color:var(--cream)}
+.steps{margin-top:clamp(24px,3vw,48px);display:grid;gap:28px}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:3px solid;padding-top:14px;gap:10px}.cmd h3{grid-column:1/-1}
+pre{margin:0;padding:18px;background:var(--ink);color:var(--cream);font:15px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto}
+.copy{min-width:104px;min-height:56px;background:var(--sun);color:var(--ink);font-weight:800}.copy:hover{background:var(--cream)}
+.need{margin-top:36px;display:grid;gap:12px}
+footer{font-size:16px;display:grid;gap:12px}footer p{max-width:60em}
+@media(max-width:759px){nav{column-gap:16px}.brand{font-size:27px}.wide{display:none!important}.row{flex-direction:column;gap:44px}figure{flex:none}.button{flex:1 1 auto;justify-content:center}.cmd{grid-template-columns:1fr}.long{display:none!important}}
+@media(min-width:760px){.short{display:none!important}}
 </style>
 </head>
 <body>
 <header>
-<h1>Lume Video</h1>
-<p><span lang="en">Eleven short films made with an open source video editor that runs on your computer, on its own or with an AI agent.</span><span lang="pt-PT">Onze filmes curtos feitos com um editor de vídeo open source que corre no teu computador, sozinho ou com um agente de IA.</span></p>
-<nav><a href="https://github.com/aemwhozz/lume-video#readme" lang="en">Code and installation</a><a href="https://github.com/aemwhozz/lume-video/blob/main/README.pt-PT.md" lang="pt-PT">Código e instalação</a><button type="button" id="language"><span lang="en">Português</span><span lang="pt-PT">English</span></button></nav>
+<nav><a class="brand" href="https://github.com/aemwhozz/lume-video"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2" fill="currentColor"/><path d="M5 26 27 6" stroke="#f4572e" stroke-width="2"/></svg>Lume</a><a href="#films"><span lang="en">Films</span><span lang="pt-PT">Filmes</span></a><a href="#install"><span lang="en">Install</span><span lang="pt-PT">Instalar</span></a><a class="wide" href="https://github.com/aemwhozz/lume-video">GitHub</a><button type="button" id="language"><span lang="en">Português</span><span lang="pt-PT">English</span></button></nav>
+<h1><span lang="en"><span class="long"><span class="fit" style="--w:8.24">Ask. Watch. Change.</span></span><span class="short"><span class="fit" style="--w:4.86">Ask. Watch.</span><span class="fit" style="--w:3.16">Change.</span></span></span><span lang="pt-PT"><span class="long"><span class="fit up" style="--w:6.103">Pede. Vê. Muda.</span></span><span class="short"><span class="fit up" style="--w:3.417">Pede. Vê.</span><span class="fit" style="--w:2.465">Muda.</span></span></span></h1>
+<div class="lead"><p><span lang="en">Lume is a free, open source video editor that runs on your computer. Ask your AI agent for a film, play it in the Timeline and keep changing it together.</span><span lang="pt-PT">O Lume é um editor de vídeo gratuito e de código aberto que corre no teu computador. Pede um filme ao teu agente de IA, vê-o na Timeline e vai mudando com ele.</span></p>
+<div class="go"><a class="button" href="#install"><span lang="en">Install Lume</span><span lang="pt-PT">Instalar o Lume</span></a><a class="button line" href="https://github.com/aemwhozz/lume-video"><span lang="en">See the code</span><span lang="pt-PT">Ver o código</span></a></div></div>
 </header>
 <main>
-<section id="metamorfose" class="square">
-<video controls playsinline preload="none" poster="films/metamorfose.jpg" width="80" height="80" style="aspect-ratio:1/1" aria-label="Metamorfose" src="films/metamorfose.mp4"></video>
-<div><h2>Metamorfose</h2><p class="meta"><span lang="en">10 s · with sound</span><span lang="pt-PT">10 s · com som</span></p><p><span lang="en">One outline becomes a sun, a lemon, a fish, a leaf and a moon. Each sound has its source in the picture.</span><span lang="pt-PT">Um só contorno passa por sol, limão, peixe, folha e lua. Cada som vem do que se vê.</span></p></div>
+<section id="film" class="dark">
+<video class="auto" playsinline loop preload="none" controls poster="films/promo.jpg" width="1280" height="720" style="aspect-ratio:16/9" aria-label="Lume in one minute" src="films/promo.mp4"></video>
+<div class="under"><button type="button" class="button" id="sound"><span lang="en">Play with sound</span><span lang="pt-PT">Ver com som</span></button><p><span lang="en">One minute, every option on screen. The pictures were drawn with code and Lume did the editing, the joins and the sound. <a href="https://github.com/aemwhozz/lume-video/blob/main/examples/promo.mjs">See how it was made</a>.</span><span lang="pt-PT">Um minuto com as opções todas à vista, em inglês. As imagens foram desenhadas com código e o Lume fez a montagem, as passagens e o som. <a href="https://github.com/aemwhozz/lume-video/blob/main/examples/promo.mjs">Vê como foi feito</a>.</span></p></div>
 </section>
-<section id="passagens">
-<video controls playsinline preload="none" poster="films/passagens.jpg" width="1280" height="720" style="aspect-ratio:16/9" aria-label="Twenty-two joins" src="films/passagens.mp4"></video>
-<div><h2><span lang="en">Twenty-two joins</span><span lang="pt-PT">Vinte e duas passagens</span></h2><p class="meta"><span lang="en">21 s · with sound</span><span lang="pt-PT">21 s · com som</span></p><p><span lang="en">Every transition Lume offers, in one cut. Each word moves the way its join moves.</span><span lang="pt-PT">Todas as transições do Lume num só filme. Cada palavra mexe-se como a sua transição.</span></p></div>
+<section id="editor" class="dark">
+<h2><span lang="en"><span class="fit" style="--w:4.937">The Timeline</span> <span class="fit" style="--w:2.468">is live</span></span><span lang="pt-PT"><span class="fit" style="--w:4.099">A Timeline</span> <span class="fit up" style="--w:3.71">está viva</span></span></h2>
+<p><span lang="en">Write what you want to change at the moment you are watching. The agent edits the same project and the change shows up here. There is nothing to export until you like the film.</span><span lang="pt-PT">Escreve o que queres mudar no momento que estás a ver. O agente edita o mesmo projeto e a alteração aparece aqui. Só exportas quando gostares do filme.</span></p>
+<video class="auto" id="live" muted playsinline loop preload="none" controls poster="films/editor-en.jpg" width="1440" height="980" style="aspect-ratio:1440/980" aria-label="The Lume editor" src="films/editor-en.mp4"></video>
 </section>
-<section id="sons">
-<video controls playsinline preload="none" poster="films/sons.jpg" width="1280" height="720" style="aspect-ratio:16/9" aria-label="Ten sounds" src="films/sons.mp4"></video>
-<div><h2><span lang="en">Ten sounds</span><span lang="pt-PT">Dez sons</span></h2><p class="meta"><span lang="en">19 s · with sound</span><span lang="pt-PT">19 s · com som</span></p><p><span lang="en">Ten real recordings move the letters. The wave swallows its own name.</span><span lang="pt-PT">Dez gravações reais mexem nas letras. A onda engole o próprio nome.</span></p></div>
-</section>
-<section id="luz" class="tall">
-<video controls playsinline preload="none" poster="films/luz.jpg" width="720" height="1280" style="aspect-ratio:9/16" aria-label="Luz de Lisboa" src="films/luz.mp4"></video>
-<div><h2>Luz de Lisboa</h2><p class="meta"><span lang="en">14 s · with sound</span><span lang="pt-PT">14 s · com som</span></p><p><span lang="en">A year of daylight in Lisbon, drawn as a band as tall as its light.</span><span lang="pt-PT">Um ano de luz em Lisboa, desenhado como uma faixa tão alta como cada dia.</span></p></div>
-</section>
-<section id="legendas">
-<video controls playsinline preload="none" poster="films/legendas.jpg" width="1280" height="720" style="aspect-ratio:16/9" aria-label="One day at the sea" src="films/legendas.mp4"></video>
-<div><h2><span lang="en">One day at the sea</span><span lang="pt-PT">Um dia no mar</span></h2><p class="meta"><span lang="en">16 s · with sound</span><span lang="pt-PT">16 s · com som</span></p><p><span lang="en">Sunrise to moonlight in a single shot, with four caption styles.</span><span lang="pt-PT">Do nascer do sol ao luar num só plano, com quatro estilos de legenda.</span></p></div>
-</section>
-<section id="model-01" class="tall">
-<video controls playsinline preload="none" poster="films/model-01.jpg" width="720" height="1280" style="aspect-ratio:9/16" aria-label="Model 01" src="films/model-01.mp4"></video>
-<div><h2>Model 01</h2><p class="meta"><span lang="en">10 s · with sound</span><span lang="pt-PT">10 s · com som</span></p><p><span lang="en">A fictional audio player in 3D. The meter follows the music.</span><span lang="pt-PT">Um leitor de música fictício em 3D. O medidor segue a música.</span></p></div>
-</section>
-<section id="vira" class="square">
-<video controls playsinline preload="none" poster="films/vira.jpg" width="80" height="80" style="aspect-ratio:1/1" aria-label="Vira" src="films/vira.mp4"></video>
-<div><h2>Vira</h2><p class="meta"><span lang="en">4.8 s · silent</span><span lang="pt-PT">4,8 s · sem som</span></p><p><span lang="en">A square poster for a fictional Lisbon studio, in four beats.</span><span lang="pt-PT">Um cartaz quadrado para um estúdio fictício de Lisboa, em quatro tempos.</span></p></div>
-</section>
-<section id="orbita">
-<video controls playsinline preload="none" poster="films/orbita.jpg" width="1280" height="720" style="aspect-ratio:16/9" aria-label="Órbita" src="films/orbita.mp4"></video>
-<div><h2>Órbita</h2><p class="meta"><span lang="en">12 s · silent</span><span lang="pt-PT">12 s · sem som</span></p><p><span lang="en">A copper ribbon folds around two points of light.</span><span lang="pt-PT">Uma fita de cobre dobra-se à volta de dois pontos de luz.</span></p></div>
-</section>
-<section id="demo">
-<video controls playsinline preload="none" poster="films/demo.jpg" width="1280" height="720" style="aspect-ratio:16/9" aria-label="Cut by word" src="films/demo.mp4"></video>
-<div><h2><span lang="en">Cut by word</span><span lang="pt-PT">Cortar por palavra</span></h2><p class="meta"><span lang="en">25.5 s · silent</span><span lang="pt-PT">25,5 s · sem som</span></p><p><span lang="en">Search a recording, remove a word and compare the cut for Reels and Stories.</span><span lang="pt-PT">Procura numa gravação, tira uma palavra e compara o corte para Reels e Stories.</span></p></div>
-</section>
-<section id="atelier" class="tall">
-<video controls playsinline preload="none" poster="films/atelier.jpg" width="720" height="1280" style="aspect-ratio:9/16" aria-label="Atelier" src="films/atelier.mp4"></video>
-<div><h2>Atelier</h2><p class="meta"><span lang="en">47 s · silent</span><span lang="pt-PT">47 s · sem som</span></p><p><span lang="en">Eight illustrated openings for different audiences.</span><span lang="pt-PT">Oito aberturas ilustradas para públicos diferentes.</span></p></div>
-</section>
-<section id="lume">
+<section class="band blue"><h2><span lang="en"><span class="fit" style="--w:3.198">On your</span> <span class="fit" style="--w:4.009">computer</span></span><span lang="pt-PT"><span class="fit" style="--w:2.584">No teu</span> <span class="fit" style="--w:5.075">computador</span></span></h2><p><span lang="en">Cutting, captions, mixing and export all run on your machine. Lume does not upload your videos. When you work with an AI agent, you choose what it gets to see.</span><span lang="pt-PT">Os cortes, as legendas, a mistura e a exportação são feitos na tua máquina. O Lume não envia os teus vídeos. Quando trabalhas com um agente de IA, és tu que escolhes o que ele vê.</span></p></section>
+<section class="band sun"><h2><span lang="en"><span class="fit" style="--w:3.197">You and</span> <span class="fit" style="--w:3.888">the agent</span></span><span lang="pt-PT"><span class="fit" style="--w:2.26">Tu e o</span> <span class="fit" style="--w:2.76">agente</span></span></h2><p><span lang="en">Claude Code, Codex, Cursor and other agents edit the same film you have open. Move a shot by hand, ask for the rest. The history keeps every version, whoever made it.</span><span lang="pt-PT">O Claude Code, o Codex, o Cursor e outros agentes editam o mesmo filme que tens aberto. Mexe num plano à mão e pede o resto. O histórico guarda todas as versões, seja quem for que as fez.</span></p></section>
+<section class="band hot"><h2><span lang="en"><span class="fit" style="--w:1.926">Open</span> <span class="fit" style="--w:2.844">source</span></span><span lang="pt-PT"><span class="fit up" style="--w:2.712">Código</span> <span class="fit" style="--w:2.762">aberto</span></span></h2><p><span lang="en">Free, with no account and no watermark, under the AGPL-3.0 licence. Read it, change it, <a href="https://github.com/aemwhozz/lume-video/blob/main/CONTRIBUTING.md">send a pull request</a>.</span><span lang="pt-PT">Gratuito, sem conta e sem marca de água, com licença AGPL-3.0. Lê, muda e <a href="https://github.com/aemwhozz/lume-video/blob/main/CONTRIBUTING.md">envia um pull request</a>.</span></p></section>
+<section id="films">
+<h2><span lang="en"><span class="fit" style="--w:5.161">Eleven films</span></span><span lang="pt-PT"><span class="fit" style="--w:4.77">Onze filmes</span></span></h2>
+<div class="row">
+<figure id="passagens" style="--r:1.7778">
+<video controls playsinline preload="none" poster="films/passagens.jpg" width="1280" height="720" style="aspect-ratio:1280/720" aria-label="Twenty-two joins" src="films/passagens.mp4"></video>
+<figcaption><h3><span lang="en">Twenty-two joins</span><span lang="pt-PT">Vinte e duas passagens</span></h3><p class="ask"><span lang="en">“Show me all the transitions in one short film so I can choose.”</span><span lang="pt-PT">«Mostra-me todas as transições num filme curto para eu escolher.»</span></p><p class="meta"><span lang="en">21 s · with sound</span><span lang="pt-PT">21 s · com som</span></p></figcaption>
+</figure>
+<figure id="metamorfose" style="--r:1.0000">
+<video controls playsinline preload="none" poster="films/metamorfose.jpg" width="1080" height="1080" style="aspect-ratio:1080/1080" aria-label="Metamorfose" src="films/metamorfose.mp4"></video>
+<figcaption><h3>Metamorfose</h3><p class="ask"><span lang="en">“Turn one shape into five things. Use the whole frame and let each sound belong to what we see.”</span><span lang="pt-PT">«Transforma uma forma em cinco coisas. Usa o quadro inteiro e dá a cada uma o som que lhe pertence.»</span></p><p class="meta"><span lang="en">10 s · with sound</span><span lang="pt-PT">10 s · com som</span></p></figcaption>
+</figure>
+</div>
+<div class="row">
+<figure id="luz" style="--r:0.5625">
+<video controls playsinline preload="none" poster="films/luz.jpg" width="720" height="1280" style="aspect-ratio:720/1280" aria-label="Luz de Lisboa" src="films/luz.mp4"></video>
+<figcaption><h3>Luz de Lisboa</h3><p class="ask"><span lang="en">“Turn a year of data into a vertical film with one clear image.”</span><span lang="pt-PT">«Transforma um ano de dados num filme vertical com uma imagem clara.»</span></p><p class="meta"><span lang="en">14 s · with sound</span><span lang="pt-PT">14 s · com som</span></p></figcaption>
+</figure>
+<figure id="sons" style="--r:1.7778">
+<video controls playsinline preload="none" poster="films/sons.jpg" width="1280" height="720" style="aspect-ratio:1280/720" aria-label="Ten sounds" src="films/sons.mp4"></video>
+<figcaption><h3><span lang="en">Ten sounds</span><span lang="pt-PT">Dez sons</span></h3><p class="ask"><span lang="en">“Let me see every sound. Use real recordings and let them move the letters.”</span><span lang="pt-PT">«Quero ver cada som. Usa gravações reais e deixa-as mexer nas letras.»</span></p><p class="meta"><span lang="en">19 s · with sound</span><span lang="pt-PT">19 s · com som</span></p></figcaption>
+</figure>
+</div>
+<div class="row">
+<figure id="legendas" style="--r:1.7778">
+<video controls playsinline preload="none" poster="films/legendas.jpg" width="1280" height="720" style="aspect-ratio:1280/720" aria-label="One day at the sea" src="films/legendas.mp4"></video>
+<figcaption><h3><span lang="en">One day at the sea</span><span lang="pt-PT">Um dia no mar</span></h3><p class="ask"><span lang="en">“Take me through a day at the sea in one shot, and change the caption style with the light.”</span><span lang="pt-PT">«Leva-me por um dia no mar, num só plano, e muda o estilo da legenda com a luz.»</span></p><p class="meta"><span lang="en">16 s · with sound</span><span lang="pt-PT">16 s · com som</span></p></figcaption>
+</figure>
+<figure id="vira" style="--r:1.0000">
+<video controls playsinline preload="none" poster="films/vira.jpg" width="1080" height="1080" style="aspect-ratio:1080/1080" aria-label="Vira" src="films/vira.mp4"></video>
+<figcaption><h3>Vira</h3><p><span lang="en">A square poster for a fictional Lisbon studio.</span><span lang="pt-PT">Um cartaz quadrado para um estúdio fictício de Lisboa.</span></p><p class="meta"><span lang="en">4.8 s · silent</span><span lang="pt-PT">4,8 s · sem som</span></p></figcaption>
+</figure>
+</div>
+<div class="row">
+<figure id="model-01" style="--r:0.5625">
+<video controls playsinline preload="none" poster="films/model-01.jpg" width="720" height="1280" style="aspect-ratio:720/1280" aria-label="Model 01" src="films/model-01.mp4"></video>
+<figcaption><h3>Model 01</h3><p><span lang="en">A fictional audio player in 3D.</span><span lang="pt-PT">Um leitor de música fictício em 3D.</span></p><p class="meta"><span lang="en">10 s · with sound</span><span lang="pt-PT">10 s · com som</span></p></figcaption>
+</figure>
+<figure id="orbita" style="--r:1.7778">
+<video controls playsinline preload="none" poster="films/orbita.jpg" width="1280" height="720" style="aspect-ratio:1280/720" aria-label="Órbita" src="films/orbita.mp4"></video>
+<figcaption><h3>Órbita</h3><p><span lang="en">A copper ribbon folds around two points of light.</span><span lang="pt-PT">Uma fita de cobre dobra-se à volta de dois pontos de luz.</span></p><p class="meta"><span lang="en">12 s · silent</span><span lang="pt-PT">12 s · sem som</span></p></figcaption>
+</figure>
+<figure id="atelier" style="--r:0.5625">
+<video controls playsinline preload="none" poster="films/atelier.jpg" width="720" height="1280" style="aspect-ratio:720/1280" aria-label="Atelier" src="films/atelier.mp4"></video>
+<figcaption><h3>Atelier</h3><p><span lang="en">Eight illustrated openings for different audiences.</span><span lang="pt-PT">Oito aberturas ilustradas para públicos diferentes.</span></p><p class="meta"><span lang="en">47 s · silent</span><span lang="pt-PT">47 s · sem som</span></p></figcaption>
+</figure>
+</div>
+<div class="row">
+<figure id="demo" style="--r:1.7778">
+<video controls playsinline preload="none" poster="films/demo.jpg" width="1280" height="720" style="aspect-ratio:1280/720" aria-label="Cut by word" src="films/demo.mp4"></video>
+<figcaption><h3><span lang="en">Cut by word</span><span lang="pt-PT">Cortar por palavra</span></h3><p><span lang="en">Search a recording, remove a word and compare the cut for Reels and Stories.</span><span lang="pt-PT">Procura numa gravação, tira uma palavra e compara o corte para Reels e Stories.</span></p><p class="meta"><span lang="en">25.5 s · silent</span><span lang="pt-PT">25,5 s · sem som</span></p></figcaption>
+</figure>
+<figure id="lume" style="--r:2.9508">
 <video controls playsinline preload="none" poster="films/lume.jpg" width="1800" height="610" style="aspect-ratio:1800/610" aria-label="Lume" src="films/lume.mp4"></video>
-<div><h2>Lume</h2><p class="meta"><span lang="en">4 s · silent</span><span lang="pt-PT">4 s · sem som</span></p><p><span lang="en">The animated masthead of this project.</span><span lang="pt-PT">O cabeçalho animado deste projeto.</span></p></div>
+<figcaption><h3>Lume</h3><p><span lang="en">The animated masthead of this project.</span><span lang="pt-PT">O cabeçalho animado deste projeto.</span></p><p class="meta"><span lang="en">4 s · silent</span><span lang="pt-PT">4 s · sem som</span></p></figcaption>
+</figure>
+</div>
+</section>
+<section id="install" class="green">
+<h2><span lang="en"><span class="fit" style="--w:3.832">Install it</span></span><span lang="pt-PT"><span class="fit" style="--w:3.982">Instala-o</span></span></h2>
+<div class="steps">
+<div class="cmd"><h3><span lang="en">Windows, in PowerShell</span><span lang="pt-PT">Windows, no PowerShell</span></h3><pre tabindex="0"><code>irm https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.ps1 | iex</code></pre><button type="button" class="copy"><span lang="en">Copy</span><span lang="pt-PT">Copiar</span></button></div>
+<div class="cmd"><h3><span lang="en">Mac with Apple Silicon and Linux x64 (experimental)</span><span lang="pt-PT">Mac com Apple Silicon e Linux x64 (experimental)</span></h3><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.sh | sh</code></pre><button type="button" class="copy"><span lang="en">Copy</span><span lang="pt-PT">Copiar</span></button></div>
+<div class="cmd"><h3><span lang="en">Open the editor</span><span lang="pt-PT">Abrir o editor</span></h3><pre tabindex="0"><code>lume start --open</code></pre><button type="button" class="copy"><span lang="en">Copy</span><span lang="pt-PT">Copiar</span></button></div>
+</div>
+<div class="need"><p><span lang="en">Then tell your agent: “Make me a video with Lume.” It asks what it needs and the film opens in the Timeline.</span><span lang="pt-PT">Depois diz ao teu agente: «Faz-me um vídeo com o Lume.» Ele pergunta o que precisar e o filme abre na Timeline.</span></p>
+<p><span lang="en">You need Node.js 22.19 or newer, Python 3.12 (or uv, which fetches it) and Chrome or Edge.</span><span lang="pt-PT">Precisas do Node.js 22.19 ou mais recente, do Python 3.12 (ou do uv, que o instala) e do Chrome ou do Edge.</span> <span lang="en"><a href="https://github.com/aemwhozz/lume-video#install">Full instructions</a></span><span lang="pt-PT"><a href="https://github.com/aemwhozz/lume-video/blob/main/README.pt-PT.md#instalar-a-skill-a-cli-e-o-editor">Instruções completas</a></span></p></div>
 </section>
 </main>
-<footer><p><span lang="en">The sounds of the first five films are real recordings in the public domain.</span><span lang="pt-PT">Os sons dos primeiros cinco filmes são gravações reais em domínio público.</span> <a href="https://github.com/aemwhozz/lume-video/blob/main/examples/sounds/SOURCES.md"><span lang="en">Sources</span><span lang="pt-PT">Fontes</span></a></p></footer>
+<footer>
+<p><span lang="en">Lume edits video. It does not generate it: bring your own footage, let an agent draw it with code, or use the video model you prefer. The result depends on the models you work with.</span><span lang="pt-PT">O Lume edita vídeo, não o gera. Usa as tuas filmagens, deixa um agente desenhar com código ou escolhe o modelo de vídeo que preferires. O resultado depende dos modelos com que trabalhas.</span></p>
+<p><span lang="en">The sounds of the opening film and of the films with a request are <a href="https://github.com/aemwhozz/lume-video/blob/main/examples/sounds/SOURCES.md">real recordings in the public domain</a>, with a few small clicks made by Lume.</span><span lang="pt-PT">Os sons do filme de abertura e dos filmes com um pedido são <a href="https://github.com/aemwhozz/lume-video/blob/main/examples/sounds/SOURCES.md">gravações reais em domínio público</a>, com alguns cliques feitos pelo Lume.</span> <span lang="en">Type: Big Shoulders and Hanken Grotesk, under the Open Font License.</span><span lang="pt-PT">Letras: Big Shoulders e Hanken Grotesk, com a Open Font License.</span></p>
+</footer>
 <script>
-const root=document.documentElement,films=[...document.querySelectorAll('video')];
-if(/^pt\b/i.test(navigator.language))root.lang='pt-PT';
-document.getElementById('language').onclick=()=>{root.lang=root.lang==='en'?'pt-PT':'en'};
-for(const v of films)v.addEventListener('play',()=>films.forEach(o=>o!==v&&o.pause()));
+const root=document.documentElement,videos=[...document.querySelectorAll('video')],live=document.getElementById('live'),film=document.querySelector('#film video');
+const speak=lang=>{root.lang=lang;const name='films/editor-'+(lang==='en'?'en':'pt');if(!live.src.endsWith(name+'.mp4')){live.poster=name+'.jpg';live.src=name+'.mp4';if(calm&&live.dataset.seen)live.play().catch(()=>{})}};
+// Big screens play the film without sound while it is in view. Phones, saved data and reduced motion wait for a tap.
+const calm=matchMedia('(min-width:760px) and (prefers-reduced-motion:no-preference)').matches&&!navigator.connection?.saveData;
+if(/^pt\b/i.test(navigator.language))speak('pt-PT');
+document.getElementById('language').onclick=()=>speak(root.lang==='en'?'pt-PT':'en');
+for(const v of videos)v.addEventListener('play',()=>videos.forEach(o=>o!==v&&o.pause()));
+if(calm){film.muted=true;const look=new IntersectionObserver(list=>{for(const {target:v,isIntersecting:on} of list){if(on){v.dataset.seen=1;if(!v.dataset.held)v.play().catch(()=>{})}else if(!v.paused){v.dataset.auto=1;if(!v.muted)v.dataset.held=1;v.pause()}}},{threshold:.45});
+ for(const v of document.querySelectorAll('.auto')){v.addEventListener('pause',()=>{if(!v.dataset.auto&&v.getBoundingClientRect().top<innerHeight&&v.getBoundingClientRect().bottom>0&&document.visibilityState==='visible'&&!videos.some(o=>o!==v&&!o.paused))v.dataset.held=1;delete v.dataset.auto});v.addEventListener('play',()=>delete v.dataset.held);look.observe(v)}}
+document.getElementById('sound').onclick=()=>{film.muted=false;film.currentTime=0;film.play();film.scrollIntoView({block:'center'})};
+for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{const text=b.parentElement.querySelector('code').textContent,words=[...b.children],old=words.map(x=>x.textContent);try{await navigator.clipboard.writeText(text);words[0].textContent='Copied';words[1].textContent='Copiado'}catch{getSelection().selectAllChildren(b.parentElement.querySelector('code'));words[0].textContent='Selected';words[1].textContent='Selecionado'}setTimeout(()=>words.forEach((x,i)=>x.textContent=old[i]),1800)};
 </script>
 </body>
 </html>
