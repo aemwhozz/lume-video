@@ -32,7 +32,7 @@
   <a href="https://aemwhozz.github.io/lume-video/films/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
   <a href="https://aemwhozz.github.io/lume-video/films/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
   <a href="https://aemwhozz.github.io/lume-video/films/orbita.mp4">Órbita · Motion</a><br>
-  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">download the first six films with an offline player</a>.</sub>
+  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip">download every film with an offline page</a>.</sub>
 </p>
 
 ---

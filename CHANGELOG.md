@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+---
+
+## [2.5.0] - 2027-01-02
+
 ### Added
 - **Name and logo** (`TRADEMARK.md`): what anyone can do with the name Nooncut and its logo, and when to ask. The license of the code is still AGPL-3.0.
 - **Contributor agreement** (`CLA.md`): contributors keep their copyright, their work stays under AGPL-3.0, and the maintainer can also offer it under other licenses.
@@ -16,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 - The header of the editor stays on one line in a window 1280 px wide, in English and in Portuguese, and no longer runs off the side of a narrow window.
+- The installer tries a download again when the connection drops halfway. It used to stop, and setup had to be started over.
 
 ### Kept
 - Projects and collections open as before, and `Videos/Lume` stays your folder if you already have it.

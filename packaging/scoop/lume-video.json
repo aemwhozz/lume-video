@@ -1,16 +1,17 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Local, private video editor, CLI, MCP server, and AI agent skill",
   "homepage": "https://github.com/aemwhozz/lume-video",
   "license": "AGPL-3.0-only",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.4.0/lume-video.zip",
-      "hash": "5e91890ee9306b1c9eb08363bec59d8f25616e40bfb93bd21102ff36055b0fa0"
+      "url": "https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/lume-video.zip",
+      "hash": "6f2799fddb174cc6e415a1bed719469cd25d555155cdca3634e686c56a3c3e7a"
     }
   },
   "extract_dir": "lume-video",
   "bin": [
+    "nooncut.cmd",
     "lume.cmd"
   ],
   "suggest": {
@@ -18,7 +19,7 @@
     "uv (automatic Python 3.12)": "uv"
   },
   "notes": [
-    "Run 'lume setup' (or 'lume setup --lite') once to download pinned local FFmpeg, fonts, and Whisper speech models."
+    "Run 'nooncut setup' (or 'nooncut setup --lite') once to download pinned local FFmpeg, fonts, and Whisper speech models."
   ],
   "checkver": "github",
   "autoupdate": {

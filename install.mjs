@@ -20,7 +20,9 @@ function command(file,args,cwd=rt){
 }
 function fetchFile(url,dest,sha){
  if(!fs.existsSync(dest)){
-  const tmp=dest+'.part';command(windows?'curl.exe':'curl',['--disable','--fail','--location','--retry','2','--proto','=https','--proto-redir','=https','--silent','--show-error',url,'-o',tmp]);
+  // curl does not retry a connection that drops halfway, so the whole download is tried again.
+  const tmp=dest+'.part',get=()=>command(windows?'curl.exe':'curl',['--disable','--fail','--location','--retry','2','--proto','=https','--proto-redir','=https','--silent','--show-error',url,'-o',tmp]);
+  for(let left=3;;left--)try{get();break}catch(e){if(!left)throw e;console.log('The download of '+path.basename(dest)+' stopped. Trying again.')}
   check(digest(tmp)===sha.toLowerCase(),'Unexpected SHA-256 checksum for '+path.basename(dest));fs.renameSync(tmp,dest);
  }
  check(digest(dest)===sha.toLowerCase(),'File checksum does not match pinned version: '+dest);

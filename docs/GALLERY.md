@@ -1,8 +1,8 @@
-[← Nooncut](../README.md) &nbsp; / &nbsp; [Português](../README.pt-PT.md) &nbsp; / &nbsp; [Offline cinema · ZIP](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip)
+[← Nooncut](../README.md) &nbsp; / &nbsp; [Português](../README.pt-PT.md) &nbsp; / &nbsp; [Offline cinema · ZIP](https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip)
 
 # Eleven short films
 
-The GIFs are silent excerpts exported by Nooncut. Click a preview to [watch the whole film in your browser](https://aemwhozz.github.io/lume-video/), on a phone or a computer. Films 01 and 07 to 11 have sound. Films 07 to 11 are drawn and edited by [one script](../examples/studies.mjs) that you can run and change, with [real recordings](../examples/sounds/SOURCES.md) in the public domain. [Download the offline player for the first six](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip), extract it and open **index.html** to play them without a connection.
+The GIFs are silent excerpts exported by Nooncut. Click a preview to [watch the whole film in your browser](https://aemwhozz.github.io/lume-video/), on a phone or a computer. Films 01 and 07 to 11 have sound. Films 07 to 11 are drawn and edited by [one script](../examples/studies.mjs) that you can run and change, with [real recordings](../examples/sounds/SOURCES.md) in the public domain. [Download every film with this page](https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip), extract it and open **index.html** to play them without a connection.
 
 <a name="model-01"></a>
 

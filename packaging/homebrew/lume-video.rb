@@ -1,8 +1,8 @@
 class LumeVideo < Formula
   desc "Local, private video editor, CLI, MCP server, and AI agent skill"
   homepage "https://github.com/aemwhozz/lume-video"
-  url "https://github.com/aemwhozz/lume-video/releases/download/v2.4.0/lume-video.tgz"
-  sha256 "6f0e9108f1cf0ef9e0dd5fc82daa573677e762260daf0fb3b3cac44dd0cba6be"
+  url "https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/lume-video.tgz"
+  sha256 "acf5d819e2e84a131f4203f81f9d6146fb38afc17c8634c2c4dc4650fa0d94ea"
   license "AGPL-3.0-only"
 
   on_macos do
@@ -15,23 +15,25 @@ class LumeVideo < Formula
 
   def install
     libexec.install Dir["*"]
-    (bin/"lume").write_env_script(
-      libexec/"scripts/cli.mjs",
-      PATH: "#{Formula["node"].opt_bin}:#{Formula["python@3.12"].opt_bin}:#{Formula["ffmpeg"].opt_bin}:$PATH"
-    )
+    %w[nooncut lume].each do |name|
+      (bin/name).write_env_script(
+        libexec/"scripts/cli.mjs",
+        PATH: "#{Formula["node"].opt_bin}:#{Formula["python@3.12"].opt_bin}:#{Formula["ffmpeg"].opt_bin}:$PATH"
+      )
+    end
   end
 
   def caveats
     <<~EOS
       Run the local runtime setup once after installing:
-        lume setup
+        nooncut setup
 
       Use --lite to skip the 1.62 GB Whisper Turbo model:
-        lume setup --lite
+        nooncut setup --lite
     EOS
   end
 
   test do
-    assert_match "Lume Video", shell_output("#{bin}/lume help")
+    assert_match "Nooncut", shell_output("#{bin}/lume help")
   end
 end

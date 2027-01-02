@@ -52,13 +52,19 @@ test('free distribution assets (installers, Dockerfile, Homebrew, Scoop) exist a
   assert.match(dockerfile, /uv venv --python 3\.12/);
   assert.match(dockerfile, /USER nooncut/);
 
-  const brew = fs.readFileSync(path.join(app, 'packaging', 'homebrew', 'lume-video.rb'), 'utf8');
-  assert.match(brew, /license "AGPL-3\.0-only"/);
-  assert.match(brew, /write_env_script/);
+  // The old manifests stay for whoever installed from them, and carry both commands.
+  for (const [name, commands] of [['nooncut', ['nooncut.cmd']], ['lume-video', ['nooncut.cmd', 'lume.cmd']]]) {
+    const brew = fs.readFileSync(path.join(app, 'packaging', 'homebrew', name + '.rb'), 'utf8');
+    assert.match(brew, /license "AGPL-3\.0-only"/);
+    assert.match(brew, /write_env_script/);
+    assert.ok(brew.includes('/' + name + '.tgz"'));
 
-  const scoop = JSON.parse(fs.readFileSync(path.join(app, 'packaging', 'scoop', 'lume-video.json'), 'utf8'));
-  assert.equal(scoop.license, 'AGPL-3.0-only');
-  assert.ok(scoop.suggest);
+    const scoop = JSON.parse(fs.readFileSync(path.join(app, 'packaging', 'scoop', name + '.json'), 'utf8'));
+    assert.equal(scoop.license, 'AGPL-3.0-only');
+    assert.ok(scoop.suggest);
+    assert.equal(scoop.extract_dir, name);
+    assert.deepEqual(scoop.bin, commands);
+  }
 
   const installer = fs.readFileSync(path.join(app, 'install.mjs'), 'utf8');
   assert.ok(installer.indexOf("hasBin('python3.12')") < installer.indexOf('hasBin(uvBin)'), 'local Python 3.12 should be checked before uv fallback');
