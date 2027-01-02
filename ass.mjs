@@ -63,9 +63,10 @@ export function buildAss(x){
  const marginL=box?Math.round(w*box.left/100):Math.round(w*0.06);
  const marginR=box?Math.round(w*box.right/100):Math.round(w*0.06);
  const marginV=box?Math.round(h*box.bottom/100):Math.round(h*(h>w?0.22:0.09));
- const outline=capStyle==='pop'?Math.max(4,Math.round(baseSize*0.14)):Math.max(6,Math.round(baseSize*0.24));
- const borderStyle=capStyle==='pop'?1:3;
- const shadow=capStyle==='pop'?2:0;
+ const outline=capStyle==='pop'?Math.max(4,Math.round(baseSize*0.14)):0;
+ // 4 = one box behind the whole caption. 3 paints a box per word and line, and the overlaps show as darker stripes.
+ const borderStyle=capStyle==='pop'?1:4;
+ const shadow=capStyle==='pop'?2:Math.max(6,Math.round(baseSize*0.24));
  const lines=[
   '[Script Info]',
   'ScriptType: v4.00+',

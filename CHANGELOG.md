@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.3.2] - 2027-01-02
+
+### Fixed
+- **Caption boxes** are one even colour. Karaoke and pill captions showed darker stripes between words, and two line captions a darker strip between the lines.
+
+---
+
 ## [2.3.1] - 2027-01-01
 
 ### Fixed
