@@ -32,7 +32,7 @@ import {audiences,audience} from './audiences.mjs';
 import {creativePlan,choices,colors} from './creative.mjs';
 import {interview,goals,materials,places,types,looks,sounds,concepts} from './brief.mjs';
 import {sfx,kinds} from './sfx.mjs';
-import {sounds as recordings,addSound,bringSound,matchSounds,checkSounds} from './sounds.mjs';
+import {tracks,sounds as recordings,addSound,bringSound,matchSounds,checkSounds} from './sounds.mjs';
 import {listenForApp,lineState} from './live.mjs';
 import {typography} from './type.mjs';
 import {checkCopy} from './copy.mjs';
@@ -73,6 +73,7 @@ export function toolsFor(write=false,{shareText=false,shareMedia=false}={}){
   tool('fonts','Check text against the local font coverage and report code points requiring review.',{text:str,lang:str},['text']),
   tool('copy','Review original editorial copy for clichés and claims. Do not rewrite recorded speech.',{text:str,profile},['text']),
   tool('sounds','Search the 43 real CC0 recordings that ship with Lume (sea, birds, rain, paper, kitchen, bell). Words in English or Portuguese. `show` says what the picture must contain. Returns peakAt for exact sync.',{query:str}),
+  tool('tracks','Where to find recorded music that is free to use, CC0 first: search links, artists and licence rules. Use it whenever a film needs music, instead of composing in code. Contacts no site.',{query:str}),
   tool('sound_match','Find the right sound for what you SEE at each moment. Returns fitting recordings and a ready request for your own sound-effect tool, if you have one. Sends nothing.',{moments:{type:'array',minItems:1,maxItems:50,items:{type:'object',properties:{at:num,see:{type:'string',description:'The visible thing that makes the sound, and what it does'},seconds:num},required:['see'],additionalProperties:false}}},['moments']),
   tool('guide','Read editorial techniques and their limitations. Start a film with craft: what Lume can do and what to check before showing it.',{topic:{type:'string',enum:topics}},['topic']),
   ...(shareMedia?[tool('frame','Inspect a frame at seconds in a stage, B-roll by asset and at, or storyboard for beat and target with safe guides. Creates a local preview in cache.',{stage,at:num,beat:str,target:str,asset:str}),
@@ -172,7 +173,7 @@ export function projectReply(name,value,shareText){
   const {count,sounds,columns,nextOffset,question,next}=value;
   return {count,sounds:sounds.map(({cue,...s})=>s),columns,nextOffset,question,next};
  }
- check(['lume_sounds','lume_sound_add','lume_sound_match','lume_messages','lume_brief','lume_direct','lume_fonts','lume_copy','lume_guide','lume_motion','lume_profiles','lume_capabilities','lume_formats','lume_reframe'].includes(name),'Result not permitted for read.');
+ check(['lume_tracks','lume_sounds','lume_sound_add','lume_sound_match','lume_messages','lume_brief','lume_direct','lume_fonts','lume_copy','lume_guide','lume_motion','lume_profiles','lume_capabilities','lume_formats','lume_reframe'].includes(name),'Result not permitted for read.');
  return value;
 }
 function scopedImage(root,file){
@@ -347,6 +348,7 @@ export function bridge(root,write=false,{shareText=false,shareMedia=false,notify
     return res;
    }
    case 'lume_moments':return moments(p.root,{...args,withoutText:!shareText});
+   case 'lume_tracks':return tracks(args.query);
    case 'lume_sounds':return recordings(args.query);
    case 'lume_sound_match':return matchSounds(p,args.moments);
    case 'lume_sound_check':return checkSounds(p,{offset:args.offset});

@@ -16,6 +16,7 @@ Read this once at the start of any film that is more than a quick cut. It is the
 | Layers | `overlay` for picture-in-picture, cut-outs and full frames | `operations` |
 | The sound of what we see | `lume sounds match` from what is in the frame, to 43 CC0 recordings or a request for your sound model. `lume sounds check` shows the picture at each sound | `soundscape` |
 | Abstract sound | `lume sfx`, ten synthesised effects | `soundscape` |
+| Music | `lume tracks` points to recorded music that is free to use, then `lume music` and `lume align` put it on the beat | `direction` |
 | Movement led by music | `lume cues AUDIO` gives 47 bands per frame and the attacks | `creative` |
 | A product, an app or a story built in code | `lume showcase`, `lume scene`, `lume studio` | `showcase`, `direction-film` |
 | Clean voice and a finished mix | `mix.voice` with `speech` or `neural`, `lufs`, ducking | `sound` |

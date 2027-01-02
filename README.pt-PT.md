@@ -94,6 +94,7 @@ Em **Novo projeto → Direção e som → Guardar como modelo**, escolhe **Só n
 
 - **Send to agent**, na aplicação e no editor, entrega as tuas escolhas ao agente sem copiar e colar. O agente abre o Lume no início, espera com `lume wait` e mostra na aplicação o que está a fazer. Tudo fica no computador.
 - `lume brief` guia quem ainda não tem uma direção. Faz no máximo três rondas de escolhas, propõe três ideias com uma recomendação e devolve um plano com ambiente, transições e sons. Na aplicação usa **Not sure what to make?**. Num agente, basta dizer que queres fazer um vídeo com o Lume.
+- `lume tracks funk` indica onde há música gravada e livre de direitos, com ligações já filtradas e as regras das licenças. `lume music` põe a faixa por baixo do filme e `lume align` acerta os cortes com as batidas.
 - `lume sounds ondas` procura nas 43 gravações reais que vêm com o Lume, em português ou inglês. `lume sounds add PROJETO sea-dawn` põe uma no projeto.
 - `lume sounds match PROJETO momentos.json` parte do que se vê em cada momento e devolve gravações que servem, com um pedido pronto para um modelo que gere som. `lume sounds bring PROJETO ficheiro.mp3` prepara o som gerado ou gravado. `lume sounds check PROJETO` mostra a imagem no instante de cada som, para confirmar que combinam.
 - `lume guide craft` é o mapa de tudo o que o Lume faz e a verificação que os agentes fazem antes de te mostrar um filme.

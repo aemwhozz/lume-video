@@ -198,6 +198,7 @@ Lume does not include a video generation model. Use your own footage, or the gen
 | **Work with your agent in the app** | **Send to agent** in the app and editor · `lume wait` · `lume say` · [live.md](lume-video/references/live.md) |
 | **Concept, look, transitions, morphs & effects** | `lume guide concept` · `look` · `transitions` · `effects` |
 | **Real recordings, ready to place** | `lume sounds "waves"` · `lume sounds add` · [sources](examples/sounds/SOURCES.md) |
+| **Recorded music, free to use** | `lume tracks "happy funk"` · `lume music` · `lume align` · [direction.md](lume-video/references/direction.md) |
 | **Sounds that match the picture** | `lume sounds match` · `bring` · `check` · [soundscape.md](lume-video/references/soundscape.md) |
 | **New footage in the same film** | `lume replace PROJECT NEW_TAKE.mp4` · [operations.md](lume-video/references/operations.md) |
 | **Every film, its versions, and its disk space** | `lume projects` · `lume history` · `lume clean` · [GUIDE.md](GUIDE.md) |

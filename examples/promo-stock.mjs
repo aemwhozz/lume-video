@@ -28,12 +28,12 @@ for(const n of ['metamorfose','passagens','sons','luz','legendas','model-01','vi
  frames('tile-'+n,path.join(root,'docs','films',n+'.mp4'),['-ss',2],['-t',3.6,'-vf',"fps=30,scale=w='if(gt(iw,ih),800,540)':h=-2",'-q:v',3]);
 
 // The joins film, with the sound it was exported with.
-frames('joins',joined,['-ss',4.4],['-t',5.6,'-vf','scale=1478:-2','-q:v',2]);video(['-y','-ss',4.4,'-i',joined,'-t',5.6,'-vn','-c:a','pcm_s16le',path.join(stock,'joins.wav')]);
+frames('joins',joined,['-ss',4.4],['-t',6.2,'-vf','scale=1478:-2','-q:v',2]);video(['-y','-ss',4.4,'-i',joined,'-t',6.2,'-vn','-c:a','pcm_s16le',path.join(stock,'joins.wav')]);
 // One sunset in the six grades of Lume.
 for(const [n,filter] of Object.entries(grades))frames('look-'+n,path.join(films,'legendas','footage.mp4'),['-ss',8.3],['-t',4.6,'-vf',[filter,'crop=1920:830:0:250'].filter(Boolean).join(','),'-q:v',3]);
 // The four caption styles, written by the caption engine of Lume over four hours of the same sea.
 for(const [i,style] of ['classic','karaoke','pill','pop'].entries()){
- const words='The words light up as you speak'.split(' ').map((text,k)=>({text,startMs:900+k*330,endMs:1200+k*330})),file=path.join(stock,style+'.ass'),h=207;
+ const words='The words light up as you speak'.split(' ').map((text,k)=>({text,startMs:1200+k*250,endMs:1420+k*250})),file=path.join(stock,style+'.ass'),h=207;
  fs.writeFileSync(file,buildAss({w:1920,h,s:{ink:'#f4ead6',accent:'#ffcf3f',paper:'#121212',captionFont:'Hanken Grotesk',captionStyle:style},box:{left:24,right:3,bottom:24},captions:[{text:words.map(w=>w.text).join(' '),words,startMs:0,endMs:9000,size:92}]}));
  frames('caption-'+style,path.join(films,'legendas','footage.mp4'),['-ss',[1,5.2,9,11.6][i]],['-t',4.4,'-vf','crop=1920:'+h+':0:'+[560,600,620,640][i]+','+assFilter(file,path.join(root,'typefaces')),'-q:v',2]);
 }
