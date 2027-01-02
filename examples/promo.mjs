@@ -4,6 +4,7 @@
 // prepared by examples/promo-stock.mjs.
 //   node examples/promo.mjs STOCK                 make the project, or change the one you have
 //   node examples/promo.mjs STOCK proof 1.2,3.4   draw only these seconds of the footage
+//   node examples/promo.mjs STOCK sound         keep the pictures, place the sounds and the music again
 //   node examples/promo.mjs STOCK export approved make the file, after you played it in the Timeline
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,17 +14,29 @@ import {playwright,chrome,video,init,open,update,approve,replaceSource,board,out
 import {apply} from '../agent.mjs';
 import {render} from '../render.mjs';
 import {sfx} from '../sfx.mjs';
+import {music} from '../extras.mjs';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),fps=30;
 const [stock,mode,option]=process.argv.slice(2);
 const words={asks:['a sun','an owl','the sea at night'],play:['PLAY IT NOW.','NO EXPORT.'],both:['YOU AND','THE AGENT'],home:['ON YOUR','COMPUTER'],open:['OPEN','SOURCE'],end:'Ask. Watch. Change.',
  features:{cut:'cut the ums',captions:'change the captions',joins:'try another transition',looks:'make it warmer',find:'find the birds',shapes:'make it vertical too',past:'bring back version 14',files:'export it'}};
-if(!stock){console.error('Run: node examples/promo.mjs STOCK [proof SECONDS | export approved]');process.exit(1)}
+if(!stock){console.error('Run: node examples/promo.mjs STOCK [proof SECONDS | sound | export approved]');process.exit(1)}
 
-// The shots of the footage, in seconds. From `both` on they are joined by Lume, so each keeps its own clock.
-const lengths=[['ask',2],['sun',2.6],['owl',2.6],['sea',2.5],['strip',6.3],['editor',6.2],['both',1.9],['cut',4.6],['captions',4.4],['joins',5.6],['looks',4.4],['find',4.6],['shapes',4.4],['past',5],['files',3.8],['home',2.2],['open',2.2],['end',6.5]];
-let clock=0;const shots=lengths.map(([id,d])=>[id,+clock.toFixed(3),+(clock=+(clock+d).toFixed(3))]),total=clock;
+// The music is Happy Dance by HoliznaCC0 (CC0), at 120 beats per minute. See docs/films/SOURCES.md.
+// `scenes` holds the second of each change of picture.
+const beat=.5,finish=68.5,scenes={ask:0,sun:2,owl:5,sea:8,strip:10,editor:16,both:22,cut:24,captions:28,joins:32,looks:38,find:42,shapes:46,past:50,files:54,home:58,open:60,end:62};
+// Every change of picture lands on a beat of the music. From `cut` to `open` the shots are joined by Lume: a join lasts
+// twelve frames and its middle is the beat, so those shots start six frames early and end six frames late.
 const joins={cut:'slideup',captions:'smoothleft',joins:'wipeup',looks:'radial',find:'smoothup',shapes:'circleopen',past:'slideleft',files:'smoothdown',home:'slideup',open:'circleopen'};
+const join=.4,ids=Object.keys(scenes),early=id=>joins[id]?join/2:0;
+const lengths=ids.map((id,i)=>{const next=ids[i+1];return [id,+((next?scenes[next]+early(next):finish)-scenes[id]+early(id)).toFixed(3)]});
+let clock=0;const shots=lengths.map(([id,d])=>[id,+clock.toFixed(3),+(clock=+(clock+d).toFixed(3))]),total=clock;
+// The drawings keep their own clock. These are the seconds to add to the clock of each shot to put its actions on the beat.
+const lead=id=>joins[id]?.05:id==='end'?.1:0;
+// The opening is one long drawing. [second of the film, second of the drawing]: between two stops the speed is constant.
+const stops=[[0,0],[2,1.675],[5,4.65],[8,7.26],[11,10.7],[16,15.7],[16,16],[18.5,18.5],[19.5,19.55],[22,22.15]];
+const along=(list,t)=>{let i=list.findLastIndex(x=>x[0]<=t+1e-6);i=Math.max(0,Math.min(list.length-2,i));const [a,b]=[list[i],list[i+1]];return a[1]+(t-a[0])*(b[1]-a[1])/(b[0]-a[0])};
+const drawn=t=>along(stops,t),heard=t=>along(t>=16?stops.slice(6).map(x=>[x[1],x[0]]):stops.slice(0,6).map(x=>[x[1],x[0]]),t);
 const films={names:transitions.slice(1),first:4.4};
 const shelf=path.join(root,'examples','sounds'),library=JSON.parse(fs.readFileSync(path.join(shelf,'index.json'),'utf8'));
 // What crosses the playhead: [name in the sound film, second in that film, second here, length, sounds as [excerpt, moment]].
@@ -34,7 +47,7 @@ function shape(name){
 }
 
 // ---------- Drawing. Runs inside the page, one call per frame. ----------
-async function setup({fonts,words,strip,places,code,shots,names,shelf}){
+async function setup({fonts,words,strip,places,code,names,shelf}){
  for(const [family,src] of fonts){const f=new FontFace(family,'url(/font/'+src+')');document.fonts.add(f);await f.load()}
  const W=1920,H=1080,c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false});c.width=W;c.height=H;
  const cream='#f4ead6',ink='#15131a',hot='#f4572e',sun='#ffcf3f',green='#0f6b52',blue='#1746d1';
@@ -117,7 +130,7 @@ async function setup({fonts,words,strip,places,code,shots,names,shelf}){
  }
 
  function both(u){
-  box(0,0,W,H,sun);const [a,b]=words.both,x=typed(a,[70,70,1700,450],u,.1,.13,ink),y=typed(b,[70,560,1700,450],u,.22,.13,ink);
+  box(0,0,W,H,sun);const [a,b]=words.both,x=typed(a,[70,70,1700,450],u,.125,.125,ink),y=typed(b,[70,560,1700,450],u,.25,.125,ink);
   caret(x.x,70,450,blue);caret(y.x,560,450,hot);
  }
  function home(u){
@@ -130,7 +143,7 @@ async function setup({fonts,words,strip,places,code,shots,names,shelf}){
  function tear(u){
   // Behind the sheet is the real source of this project.
   box(0,0,W,H,'#0d1230');g.font='500 27px "mono"';g.textAlign='left';g.letterSpacing='0px';code.forEach((l,i)=>{g.fillStyle=i%7===2?sun:i%5===1?'#ff9a76':'#9fb4ff';g.fillText(l,60,50+i*40-u*46)});
-  const q=smooth(span(u,.75,1.35)),edge=i=>(Math.sin(i*2.7)*17+Math.sin(i*7.3)*12+Math.sin(i*.6)*26),[a,b]=words.open;
+  const q=smooth(span(u,.95,1.55)),edge=i=>(Math.sin(i*2.7)*17+Math.sin(i*7.3)*12+Math.sin(i*.6)*26),[a,b]=words.open;
   for(const up of [1,0]){const dy=(up?-1:1)*q*270;g.save();g.translate(W/2,H/2+dy);g.rotate((up?-1:1)*q*.022);g.translate(-W/2,-H/2);
    const line=off=>{for(let i=0;i<=64;i++)g.lineTo(-40+i*31.5,H/2+edge(i)+off)};
    if(q>0){g.beginPath();line(up?16:-16);g.lineTo(W+60,up?-400:H+400);g.lineTo(-60,up?-400:H+400);g.closePath();g.fillStyle='#fffaf0';g.fill()}
@@ -159,21 +172,21 @@ async function setup({fonts,words,strip,places,code,shots,names,shelf}){
   for(const [i,n] of names.entries()){const q=i?out(span(u,.95+i*.14,1.4+i*.14)):1,y=i*207;if(q<=0)continue;const f=await picture('caption-'+n+'/'+nth(Math.min(131,(u-.55)*30)));g.save();g.translate(0,y+(1-q)*A);g.drawImage(f,0,0);layout(n.toUpperCase(),60,44,n==='karaoke'?480:n==='classic'?440:n==='pill'?250:230,119).draw(99,i===0?ink:cream);g.restore()}
   request('captions',u,sun,ink,hot);
  }
- // The joins film on one side, every join you can choose on the other.
+ // The joins film on one side, every join you can choose on the other. It runs at nine tenths, one join every second.
  async function joins(u){
-  box(0,0,W,H,ink);g.drawImage(await picture('joins/'+nth(Math.min(167,u*30))),0,0,1469,A);const now=4+(u+4.4-3.6)/.9,k=Math.floor(now)-1,glide=k+smooth(span(now-Math.floor(now),.75,1));
+  box(0,0,W,H,ink);const at=(u+.139)*.9;g.drawImage(await picture('joins/'+nth(Math.min(185,at*30))),0,0,1469,A);const now=4+(at+4.4-3.6)/.9,k=Math.floor(now)-1,glide=k+smooth(span(now-Math.floor(now),.75,1));
   g.save();g.beginPath();g.rect(1469,0,W-1469,A);g.clip();names.forEach((n,i)=>{const y=A/2+(i-glide)*92,near=Math.max(0,1-Math.abs(i-glide));if(y<-60||y>A+60)return;box(1469,y-46,451*(near>.01?1:0),92*near,hot);g.font='900 '+(58+near*12)+'px "big"';g.letterSpacing='1px';g.textAlign='left';g.fillStyle=near>.5?cream:'#8d8894';g.fillText(n,1502,y+22)});g.restore();
   request('joins',u,green,cream,sun);
  }
  async function looks(u){
-  const all=['original','natural','soft','warm','cool','silver'],open=smooth(span(u,2.2,2.95)),f=nth(Math.min(137,u*30));
+  const all=['original','natural','soft','warm','cool','silver'],open=smooth(span(u,1.9,2.6)),f=nth(Math.min(137,u*30));
   for(const [i,n] of all.entries()){const p=await picture('look-'+n+'/'+f),a=i<3?between(i*320,(i-3)*320,open):i===3?between(960,0,open):between(i*320,W+(i-4)*320,open),b=i===3?between(1280,W,open):a+320;if(b<=0||a>=W)continue;
    g.save();g.beginPath();g.rect(a,0,b-a,A);g.clip();g.drawImage(p,0,0,W,A);const y=between(-150,A-150,out(span(u,.9+i*.09,1.35+i*.09)));layout(n.toUpperCase(),a+24,y,i===3?between(272,620,open):272,112).draw(99,cream);if(i&&open<1)box(a-2,0,4,A,cream);g.restore()}
   request('looks',u,hot,cream,ink);
  }
  // Every recording that comes with Lume, drawn from its own sound.
  function find(u){
-  box(0,0,W,H,green);const cols=7,cw=W/cols,ch=A/7,hit=new Set(['birds-day','birds-many','wings','owl']),pick=smooth(span(u,1.05,1.4)),grow=smooth(span(u,1.45,1.8));
+  box(0,0,W,H,green);const cols=7,cw=W/cols,ch=A/7,hit=new Set(['birds-day','birds-many','wings','owl']),pick=smooth(span(u,1.05,1.45)),grow=smooth(span(u,1.55,1.95));
   const cell=([name,,peaks],x,y,w,h,a,big)=>{g.globalAlpha=a;if(hit.has(name)&&pick>0)box(x+5,y+5,w-10,h-10,sun,12);const on=hit.has(name)&&pick>.5,bars=big?150:30,each=(w-(big?120:36))/bars;g.fillStyle=on?ink:'#8fd6b4';
    for(let k=0;k<bars;k++){const at=Math.floor(k/bars*peaks.length),end=Math.max(at+1,Math.floor((k+1)/bars*peaks.length)),top=Math.max(...peaks.slice(at,end)),v=(big?12:4)+Math.min(1,top*1.9)*h*(big?.5:.36);g.fillRect(x+(big?60:18)+k*each,y+h*(big?.62:.64)-v/2,each*.6,v)}
    g.font='900 '+(big?170:34)+'px "big"';g.letterSpacing=big?'0px':'1px';g.textAlign='left';g.fillText(name.replaceAll('-',' '),x+(big?60:18),y+(big?190:42));g.globalAlpha=1};
@@ -183,29 +196,29 @@ async function setup({fonts,words,strip,places,code,shots,names,shelf}){
  }
  // One picture, four frames. The boat and the moon stay inside each.
  async function shapes(u){
-  box(0,0,W,H,blue);const f=await picture('sea/'+nth(Math.min(89,20+u*15))),q=smooth(span(u,1.2,1.85)),list=[['SHORTS','9:16',9/16],['FEED','4:5',4/5],['SQUARE','1:1',1],['WIDE','16:9',16/9]],gap=36,h1=(W-gap*5)/list.reduce((s,x)=>s+x[2],0),x0=gap;let x=x0;
-  for(const [i,[name,ratio,r]] of list.entries()){const w=h1*r,last=i===3,p=last?q:out(span(u,1.55+i*.13,2+i*.13)),X=last?between(0,x,q):x,Y=last?between(0,70,q):between(A,70,p),w2=last?between(W,w,q):w,h2=last?between(A,h1,q):h1;
+  box(0,0,W,H,blue);const f=await picture('sea/'+nth(Math.min(89,20+u*15))),q=smooth(span(u,.95,1.55)),list=[['SHORTS','9:16',9/16],['FEED','4:5',4/5],['SQUARE','1:1',1],['WIDE','16:9',16/9]],gap=36,h1=(W-gap*5)/list.reduce((s,x)=>s+x[2],0),x0=gap;let x=x0;
+  for(const [i,[name,ratio,r]] of list.entries()){const w=h1*r,last=i===3,p=last?q:out(span(u,1.2+i*.25,1.6+i*.25)),X=last?between(0,x,q):x,Y=last?between(0,70,q):between(A,70,p),w2=last?between(W,w,q):w,h2=last?between(A,h1,q):h1;
    if(p>0||last){const k=Math.max(w2/f.width,h2/f.height),sw=w2/k,sh=h2/k,sx=Math.max(0,Math.min(f.width-sw,f.width*.37-sw/2));g.save();g.beginPath();g.roundRect(X,Y,w2,h2,last?18*q:18);g.clip();g.drawImage(f,sx,(f.height-sh)/2,sw,sh,X,Y,w2,h2);g.restore()}
-   const l=out(span(u,2+i*.1,2.4+i*.1));if(l>0){g.save();g.beginPath();g.rect(0,70+h1+24,W,A-h1-94);g.clip();layout(name,x,70+h1+44+(1-l)*240,w,126).draw(99,cream);g.font='500 42px "mono"';g.textAlign='left';g.fillStyle=sun;g.fillText(ratio,x,70+h1+222+(1-l)*240);g.restore()}x+=w+gap}
+   const l=out(span(u,2.2+i*.125,2.6+i*.125));if(l>0){g.save();g.beginPath();g.rect(0,70+h1+24,W,A-h1-94);g.clip();layout(name,x,70+h1+44+(1-l)*240,w,126).draw(99,cream);g.font='500 42px "mono"';g.textAlign='left';g.fillStyle=sun;g.fillText(ratio,x,70+h1+222+(1-l)*240);g.restore()}x+=w+gap}
   request('shapes',u,sun,ink,hot);
  }
  // The real history of the film in the editor.
  async function past(u){
-  const [bx,by,bw,bh]=places.back,stops=[[0,640,300,660],[1.2,640,300,660],[2,bx-90,by+30,500],[2.75,bx-90,by+30,500],[3.4,640,594,1280],[9,640,594,1280]],i=Math.max(0,stops.findLastIndex(s=>s[0]<=u)),a=stops[i],b=stops[Math.min(stops.length-1,i+1)],m=smooth((u-a[0])/(b[0]-a[0]||1)),[x,y,w]=[1,2,3].map(k=>between(a[k],b[k],m)),h=w*A/W,z=W/w;
-  box(0,0,W,H,'#101112');const f=await picture('editor/past-'+(u<2.05?0:u<2.45?1:2)+'.jpg'),k=f.width/1280;g.imageSmoothingQuality='high';g.save();g.beginPath();g.rect(0,0,W,A);g.clip();g.drawImage(f,0,0,f.width,f.height,-(x-w/2)*z,-(y-h/2)*z,1280*z,f.height/k*z);
-  if(u>1.4&&u<2.75){const p=out(span(u,1.5,2.05)),px=(between(bx-140,bx+bw*.6,p)-(x-w/2))*z,py=(between(by+150,by+bh*.55,p)-(y-h/2))*z;pointer(px,py,1-.16*Math.sin(span(u,2.25,2.45)*Math.PI))}g.restore();
+  const [bx,by,bw,bh]=places.back,stops=[[0,640,300,660],[1.2,640,300,660],[2,bx-90,by+30,500],[2.6,bx-90,by+30,500],[3.25,640,594,1280],[9,640,594,1280]],i=Math.max(0,stops.findLastIndex(s=>s[0]<=u)),a=stops[i],b=stops[Math.min(stops.length-1,i+1)],m=smooth((u-a[0])/(b[0]-a[0]||1)),[x,y,w]=[1,2,3].map(k=>between(a[k],b[k],m)),h=w*A/W,z=W/w;
+  box(0,0,W,H,'#101112');const f=await picture('editor/past-'+(u<2.05?0:u<2.35?1:2)+'.jpg'),k=f.width/1280;g.imageSmoothingQuality='high';g.save();g.beginPath();g.rect(0,0,W,A);g.clip();g.drawImage(f,0,0,f.width,f.height,-(x-w/2)*z,-(y-h/2)*z,1280*z,f.height/k*z);
+  if(u>1.4&&u<2.75){const p=out(span(u,1.5,2.05)),px=(between(bx-140,bx+bw*.6,p)-(x-w/2))*z,py=(between(by+150,by+bh*.55,p)-(y-h/2))*z;pointer(px,py,1-.16*Math.sin(span(u,2.17,2.35)*Math.PI))}g.restore();
   request('past',u,cream,ink);
  }
  function files(u){
   const all=[['MP4',hot,cream],['GIF',sun,ink],['RESOLVE',blue,cream],['PREMIERE','#eaa8c0',ink],['FINAL CUT',green,cream],['OTIO',ink,sun]];box(0,0,W,H,cream);
-  all.forEach(([n,paper,color],i)=>{const q=out(span(u,1+i*.16,1.35+i*.16)),x=i%3*640,y=Math.floor(i/3)*(A/2);if(q<=0)return;g.save();g.beginPath();g.rect(x,y+(1-q)*A/2,640,A/2*q+1);g.clip();box(x,y,640,A/2+1,paper);layout(n,x+44,y+64+(1-q)*200,552,A/2-128).draw(99,color);g.restore()});
+  all.forEach(([n,paper,color],i)=>{const q=out(span(u,1.2+i*.25,1.55+i*.25)),x=i%3*640,y=Math.floor(i/3)*(A/2);if(q<=0)return;g.save();g.beginPath();g.rect(x,y+(1-q)*A/2,640,A/2*q+1);g.clip();box(x,y,640,A/2+1,paper);layout(n,x+44,y+64+(1-q)*200,552,A/2-128).draw(99,color);g.restore()});
   request('files',u,cream,ink);
  }
  const rows=[[['passagens',16/9],['luz',9/16],['metamorfose',1],['orbita',16/9]],[['atelier',9/16],['legendas',16/9],['vira',1],['sons',16/9]],[['demo',16/9],['model-01',9/16],['lume',800/272]]];
  const count={vira:84,lume:60};
  async function wall(u,zoom){
   g.save();g.translate(W/2,H/2);g.scale(zoom,zoom);const meta=[1066,171],go=clamp((zoom-1)/(5.15-1));g.translate(-between(W/2,meta[0],go),-between(H/2,meta[1],go));let y=-16;
-  for(const row of rows){const h=W/row.reduce((s,[,r])=>s+r,0);let x=0;for(const [name,r] of row){const w=h*r,max=count[name]||108,f=await picture('tile-'+name+'/'+nth(name==='metamorfose'?Math.min(107,(1.75+u)*30):Math.min(max-1,(u*30+10)%max)));g.drawImage(f,x,y,w+1,h+1);x+=w}y+=h}g.restore();
+  for(const row of rows){const h=W/row.reduce((s,[,r])=>s+r,0);let x=0;for(const [name,r] of row){const w=h*r,max=count[name]||108,f=await picture('tile-'+name+'/'+nth(name==='metamorfose'?Math.min(107,(1.58+u)*30):Math.min(max-1,(u*30+10)%max)));g.drawImage(f,x,y,w+1,h+1);x+=w}y+=h}g.restore();
  }
  async function end(u){
   box(0,0,W,H,ink);const zoom=between(5.15,1,smooth(span(u,.55,1.75))),shut=smooth(span(u,2.35,3.05)),cx=between(W/2,390,shut),cy=between(H/2,470,shut),r=between(1130,262,shut);
@@ -220,13 +233,14 @@ async function setup({fonts,words,strip,places,code,shots,names,shelf}){
   const l=smooth(span(u,3.75,4.2));if(l>0){g.globalAlpha=l;g.letterSpacing='0px';g.font='600 60px "sans"';g.textAlign='left';g.fillStyle=sun;g.fillText(words.end,128,930);g.font='500 46px "sans"';g.textAlign='right';g.fillStyle=cream;g.fillText('github.com/aemwhozz/lume-video',1792,930);g.globalAlpha=1}
  }
  const still=()=>c.toDataURL('image/jpeg',.96).split(',')[1];
- window.frame=async t=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
-  if(t<16)return still(await story(t));if(t<22.2)return still(await editor(t));
-  const [id,at]=shots.findLast(s=>s[1]<=t+.0001);await {both,cut,captions,joins,looks,find,shapes,past,files,home,open:tear,end}[id](t-at);
+ window.frame=async ([id,t])=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  await {story,editor,both,cut,captions,joins,looks,find,shapes,past,files,home,open:tear,end}[id](t);
   return still()};
 }
 
 const dir=path.join(root,'work','films','promo'),home=path.join(dir,'promo'),footage=path.join(dir,'footage.mp4');fs.mkdirSync(dir,{recursive:true});
+// Which drawing a second of the footage needs, and the second of that drawing.
+const moment=t=>{const [id,at]=shots.findLast(s=>s[1]<=t+.0001);return t<16-.0001?['story',drawn(t)]:id==='editor'?['editor',drawn(t)]:[id,t-at+lead(id)]};
 async function draw(list,folder){
  const browser=await playwright().launch({executablePath:chrome}),pages=4;
  const places=JSON.parse(fs.readFileSync(path.join(stock,'editor','places.json'),'utf8')),code=fs.readFileSync(path.join(root,'core.mjs'),'utf8').split(/\r?\n/).slice(410,446).map(l=>l.slice(0,118));
@@ -234,8 +248,8 @@ async function draw(list,folder){
  try{await Promise.all(Array.from({length:pages},async(_,w)=>{
   const page=await browser.newPage();
   await page.route('http://promo.test/**',r=>{const u=new URL(r.request().url()).pathname;if(u==='/')return r.fulfill({contentType:'text/html',body:'<!doctype html>'});const f=u.startsWith('/font/')?path.join(root,'typefaces',path.basename(u)):path.join(stock,...u.slice(7).split('/'));return fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f)}):r.fulfill({status:404})});
-  await page.goto('http://promo.test/');await page.evaluate(setup,{fonts:[['big','bigshoulders.ttf'],['sans','hankengrotesk.ttf'],['mono','azeretmono.ttf']],words,strip:measured,places,code,shots,names:films.names,shelf:Object.keys(library).map(n=>[n,library[n].seconds,shape(n)])});
-  for(let n=w;n<list.length;n+=pages)fs.writeFileSync(path.join(folder,String(n).padStart(4,'0')+'.jpg'),Buffer.from(await page.evaluate(t=>window.frame(t),list[n]),'base64'));
+  await page.goto('http://promo.test/');await page.evaluate(setup,{fonts:[['big','bigshoulders.ttf'],['sans','hankengrotesk.ttf'],['mono','azeretmono.ttf']],words,strip:measured,places,code,names:films.names,shelf:Object.keys(library).map(n=>[n,library[n].seconds,shape(n)])});
+  for(let n=w;n<list.length;n+=pages)fs.writeFileSync(path.join(folder,String(n).padStart(4,'0')+'.jpg'),Buffer.from(await page.evaluate(t=>window.frame(t),moment(list[n])),'base64'));
  }))}finally{await browser.close()}
 }
 
@@ -245,40 +259,47 @@ if(mode==='proof'){
  if(option!=='approved'){console.error('Play it first: lume serve '+home+' --open');process.exit(1)}
  approve(open(home),'all',open(home).edit.revision);const result=await render(open(home));console.log(result.file);
 }else{
- const folder=fs.mkdtempSync(path.join(dir,'frames-'));await draw(Array.from({length:Math.round(total*fps)},(_,i)=>i/fps),folder);
- video(['-y','-framerate',fps,'-i','%04d.jpg','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-shortest','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf',12,'-preset','fast','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac',footage],folder);
+ if(mode!=='sound'){
+  const folder=fs.mkdtempSync(path.join(dir,'frames-'));await draw(Array.from({length:Math.round(total*fps)},(_,i)=>i/fps),folder);
+  video(['-y','-framerate',fps,'-i','%04d.jpg','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-shortest','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf',12,'-preset','fast','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac',footage],folder);
+ }
  if(fs.existsSync(path.join(home,'project.json')))replaceSource(open(home),footage);else init(home,footage,{fps,size:'1920x1080',silent:true});
- update(open(home),{...open(home).edit,clips:shots.map(([id,start,end])=>({id,start,end})),overlays:[],audioTracks:[]});
+ update(open(home),{...open(home).edit,clips:shots.map(([id,start,end])=>({id,start,end})),overlays:[],audioTracks:[],score:null});
  const act=operations=>apply(open(home),{revision:open(home).edit.revision,operations},false);
- act(Object.entries(joins).map(([id,transition])=>({op:'set',id,fields:{transition,transitionDuration:.35}})));
- const p=open(home),{starts}=outputTimes(board(p),fps),at=Object.fromEntries(shots.map(([id],i)=>[id,starts[i]])),ops=[];
+ act(Object.entries(joins).map(([id,transition])=>({op:'set',id,fields:{transition,transitionDuration:join}})));
+ const p=open(home),{starts}=outputTimes(board(p),fps),at=Object.fromEntries(shots.map(([id],i)=>[id,starts[i]-lead(id)])),ops=[];
+ for(const id of ids)if(Math.abs(at[id]+lead(id)+early(id)-scenes[id])>.02)throw Error(id+' is not on the beat');
  const real=(name,moment,cue,{gain=0,start=false,seconds,from=0}={})=>{
   const i=ops.length,length=Math.min(seconds??99,library[name].seconds-from),part=seconds||from,file=part?name+'-'+Math.round(from*100)+'-'+Math.round(length*100)+'.wav':name+'.ogg',to=p.f('references',file);
   if(part)video(['-y','-ss',from,'-i',path.join(shelf,name+'.ogg'),'-t',length,'-af','afade=t=in:d=0.03,afade=t=out:st='+Math.max(0,length-.35)+':d=0.35','-c:a','pcm_s16le',to]);else fs.copyFileSync(path.join(shelf,name+'.ogg'),to);
   ops.push({op:'audio',id:'s'+i,asset:file,at:Math.round(Math.max(0,moment-(start?0:library[name].hit-from))*1000)/1000,gainDb:gain,cue})};
- // One soft key for each letter, a little different every time.
+ // One soft key for each letter, a little different every time, and loud enough to be heard over the music.
  const keys=(id,moment,letters,each,gain,cue='Each letter is typed')=>{const files=Array.from({length:4},(_,i)=>{const f=p.f('references','key-'+i+'.wav');if(!fs.existsSync(f))sfx('tick',{output:f,seed:i+3});return f}),to=p.f('references','keys-'+id+'.wav');
   video(['-y',...files.flatMap(f=>['-i',f]),'-filter_complex',Array.from({length:letters},(_,i)=>`[${(i*7+i%3)%4}]volume=${(.7+.3*Math.sin(i*2.3)).toFixed(2)},adelay=${Math.round(i*each*1000)}:all=1[k${i}]`).join(';')+';'+Array.from({length:letters},(_,i)=>`[k${i}]`).join('')+`amix=inputs=${letters}:normalize=0[o]`,'-map','[o]','-c:a','pcm_s16le',to]);
-  ops.push({op:'audio',id:'s'+ops.length,asset:'keys-'+id+'.wav',at:Math.round(moment*1000)/1000,gainDb:gain,cue})};
+  ops.push({op:'audio',id:'s'+ops.length,asset:'keys-'+id+'.wav',at:Math.round(moment*1000)/1000,gainDb:gain+8,cue})};
  const places=JSON.parse(fs.readFileSync(path.join(stock,'editor','places.json'),'utf8'));
- keys('one',.15,words.asks[0].length-2,.16,-9);real('birds-day',1.5,'Birds cross the sun',{gain:3,start:true,seconds:2.8});keys('two',2.85,words.asks[1].length,.095,-12);
- real('owl',5.3,'The owl calls',{gain:4});keys('three',5.65,words.asks[2].length,.95/words.asks[2].length,-9);
- real('sea-night',7.05,'Small waves under the moon',{gain:2,start:true,seconds:3.4});real('foam',8.5,'A wave breaks in the dark',{gain:-2});
+ // The opening and the editor are written in the clock of the drawing.
+ const type=(id,from,letters,each,gain)=>keys(id,heard(from),letters,(heard(from+each*letters)-heard(from))/letters,gain);
+ type('one',.18,words.asks[0].length-2,.16,-9);real('birds-day',heard(1.5),'Birds cross the sun',{gain:3,start:true,seconds:3.1});type('two',2.85,words.asks[1].length,.095,-12);
+ real('owl',heard(5.3),'The owl calls',{gain:4});type('three',5.65,words.asks[2].length,.95/words.asks[2].length,-9);
+ real('sea-night',heard(7.05),'Small waves under the moon',{gain:2,start:true,seconds:3.2});real('foam',heard(8.5),'A wave breaks in the dark',{gain:-2});
  const names={camera:['The shutter closes',4],'knife-1':['The knife cuts the word',3],'knife-2':['The knife cuts again',3],'knife-3':['The knife cuts a third time',3],'pop-1':['The first bubble bursts',3],'pop-2':['The second bubble bursts',3],'pop-3':['The third bubble bursts',3],'page-large':['The page turns',2],bell:['The bell rings',2]};
- for(const [,,from,,list] of strip)for(const [name,when] of list||[])real(name,from+when,names[name][0],{gain:names[name][1],start:true});
- keys('editor',at.editor+1,places.letters,1.15/places.letters,-10);
- keys('send',at.editor+2.5,1,0,-4,'The pointer presses Send');
- real('sea-night',at.editor+3.5,'The longer night plays in the editor',{gain:2,start:true,seconds:2.7});
- keys('both',at.both+.1,words.both.join('').length,.07,-9);
+ for(const [,,from,,list] of strip)for(const [name,when] of list||[])real(name,heard(from+when),names[name][0],{gain:names[name][1],start:true});
+ keys('editor',heard(17),places.letters,1.15/places.letters,-10);
+ keys('send',heard(18.5),1,0,-4,'The pointer presses Send');
+ real('sea-night',heard(19.55),'The longer night plays in the editor',{gain:7,start:true,seconds:2.7});
+ keys('both',at.both+.125,words.both.join('').length,.067,-9);
  for(const [id,line] of Object.entries(words.features))keys('ask-'+id,at[id]+.35,line.length,.8/line.length,-10);
  real('knife-2',at.cut+1.75,'The knife cuts the first um out',{gain:3});real('knife-3',at.cut+2.25,'The knife cuts the second um out',{gain:3});
  real('foam',at.captions+1.2,'The sea moves behind the captions',{gain:0,start:true});
- fs.copyFileSync(path.join(stock,'joins.wav'),p.f('references','joins.wav'));ops.push({op:'audio',id:'s'+ops.length,asset:'joins.wav',at:at.joins,end:5.5,gainDb:0,cue:'The sound of the joins film that plays'});
- real('sea-sunset',at.looks+.3,'The sunset sea that changes colour',{gain:2,start:true,seconds:3.9});real('birds-day',at.find+1.75,'The recording that was found plays',{gain:4,start:true,seconds:2.6});
- real('sea-night',at.shapes+.3,'The night sea in every shape',{gain:2,start:true,seconds:3.9});keys('back',at.past+2.3,1,0,-4,'The pointer presses Bring back');
- keys('files',at.files+1.15,6,.16,-3,'Each format lands in its place');
- real('rain',at.home+.1,'Rain falls outside the screen',{gain:2,start:true,seconds:2.1});real('rip',at.open+.95,'The sheet tears open',{gain:3});
- real('splash-big',at.end+.43,'The fish lands and water jumps',{gain:3});real('bell',at.end+3.1,'The line strikes the circle like a clapper',{gain:4});
+ video(['-y','-ss','0.3','-i',path.join(stock,'joins.wav'),'-af','atempo=.9,atrim=0:6,afade=t=out:st=5.6:d=0.4','-c:a','pcm_s16le',p.f('references','joins.wav')]);ops.push({op:'audio',id:'s'+ops.length,asset:'joins.wav',at:scenes.joins-.056,gainDb:0,cue:'The sound of the joins film that plays'});
+ real('sea-sunset',at.looks+.3,'The sunset sea that changes colour',{gain:2,start:true,seconds:3.9});real('birds-day',at.find+1.75,'The recording that was found plays',{gain:9,start:true,seconds:2.6});
+ real('sea-night',at.shapes+.3,'The night sea in every shape',{gain:2,start:true,seconds:3.9});keys('back',at.past+2.25,1,0,-4,'The pointer presses Bring back');
+ keys('files',at.files+1.25,6,.25,-3,'Each format lands in its place');
+ real('rain',at.home+.1,'Rain falls outside the screen',{gain:2,start:true,seconds:2.1});real('rip',at.open+1.2,'The sheet tears open',{gain:3});
+ real('splash-big',at.end+.6,'The fish lands and water jumps',{gain:3});real('bell',at.end+3.1,'The line strikes the circle like a clapper',{gain:4});
  act([...ops,{op:'mix',fields:{voice:'original',lufs:null}}]);
- console.log(home,'· end at',(starts.at(-1)+6.5).toFixed(2),'s');
+ // Low, and lower still while a sound plays: Lume ducks the music under everything else.
+ music(open(home),path.join(root,'docs','films','promo-music.ogg'),{revision:open(home).edit.revision,gain:-6,bpm:60/beat});
+ console.log(home,'· end at',(starts.at(-1)+finish-scenes.end).toFixed(2),'s');
 }
