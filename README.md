@@ -1,5 +1,6 @@
 <p align="center">
-  <a href="docs/GALLERY.md"><img src="docs/films/lume.jpg" width="100%" alt="Lume Video"></a>
+  <a href="https://aemwhozz.github.io/lume-video/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/promo.jpg"><img src="docs/films/promo.gif" width="100%" alt="A typed request becomes a sun. Clips cross a playhead, two filler words are cut out, a sunset changes colour and the film ends on the Lume logo."></picture></a><br>
+  <a href="https://aemwhozz.github.io/lume-video/"><strong>Watch the film with sound</strong></a> &nbsp; · &nbsp; 68 s, edited in Lume &nbsp; · &nbsp; <a href="examples/promo.mjs">See how it was made</a>
 </p>
 
 <h1 align="center">Lume Video</h1>
