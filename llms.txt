@@ -4,16 +4,16 @@
 
 ## Getting started
 
-- [Project and setup](https://github.com/aemwhozz/lume-video#readme)
-- [Releases](https://github.com/aemwhozz/lume-video/releases)
-- [Agent skill](https://github.com/aemwhozz/lume-video/blob/main/nooncut/SKILL.md)
-- [Assistant access](https://github.com/aemwhozz/lume-video/blob/main/nooncut/references/assistants.md)
-- [Creative direction, sound and 3D studies](https://github.com/aemwhozz/lume-video/blob/main/nooncut/references/creative.md)
-- [Mixed footage and web chat](https://github.com/aemwhozz/lume-video/blob/main/nooncut/references/inbox.md)
-- [Clips, GIFs and highlights](https://github.com/aemwhozz/lume-video/blob/main/nooncut/references/moments.md)
-- [Film gallery](https://github.com/aemwhozz/lume-video/blob/main/docs/GALLERY.md)
-- [Product demos](https://github.com/aemwhozz/lume-video/blob/main/nooncut/references/showcase.md)
-- [Editable timelines](https://github.com/aemwhozz/lume-video/blob/main/nooncut/references/timeline.md)
+- [Project and setup](https://github.com/aemwhozz/nooncut#readme)
+- [Releases](https://github.com/aemwhozz/nooncut/releases)
+- [Agent skill](https://github.com/aemwhozz/nooncut/blob/main/nooncut/SKILL.md)
+- [Assistant access](https://github.com/aemwhozz/nooncut/blob/main/nooncut/references/assistants.md)
+- [Creative direction, sound and 3D studies](https://github.com/aemwhozz/nooncut/blob/main/nooncut/references/creative.md)
+- [Mixed footage and web chat](https://github.com/aemwhozz/nooncut/blob/main/nooncut/references/inbox.md)
+- [Clips, GIFs and highlights](https://github.com/aemwhozz/nooncut/blob/main/nooncut/references/moments.md)
+- [Film gallery](https://github.com/aemwhozz/nooncut/blob/main/docs/GALLERY.md)
+- [Product demos](https://github.com/aemwhozz/nooncut/blob/main/nooncut/references/showcase.md)
+- [Editable timelines](https://github.com/aemwhozz/nooncut/blob/main/nooncut/references/timeline.md)
 
 ## Scope
 

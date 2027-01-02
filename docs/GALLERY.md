@@ -1,8 +1,8 @@
-[← Nooncut](../README.md) &nbsp; / &nbsp; [Português](../README.pt-PT.md) &nbsp; / &nbsp; [Offline cinema · ZIP](https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip)
+[← Nooncut](../README.md) &nbsp; / &nbsp; [Português](../README.pt-PT.md) &nbsp; / &nbsp; [Offline cinema · ZIP](https://github.com/aemwhozz/nooncut/releases/download/v2.5.0/nooncut-films.zip)
 
 # Eleven short films
 
-The GIFs are silent excerpts exported by Nooncut. Click a preview to [watch the whole film in your browser](https://nooncut.eu/), on a phone or a computer. Films 01 and 07 to 11 have sound. Films 07 to 11 are drawn and edited by [one script](../examples/studies.mjs) that you can run and change, with [real recordings](../examples/sounds/SOURCES.md) in the public domain. [Download every film with this page](https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip), extract it and open **index.html** to play them without a connection.
+The GIFs are silent excerpts exported by Nooncut. Click a preview to [watch the whole film in your browser](https://nooncut.eu/), on a phone or a computer. Films 01 and 07 to 11 have sound. Films 07 to 11 are drawn and edited by [one script](../examples/studies.mjs) that you can run and change, with [real recordings](../examples/sounds/SOURCES.md) in the public domain. [Download every film with this page](https://github.com/aemwhozz/nooncut/releases/download/v2.5.0/nooncut-films.zip), extract it and open **index.html** to play them without a connection.
 
 <a name="model-01"></a>
 
@@ -68,7 +68,7 @@ An animated masthead for this repository. Curves pass through each other at diff
 
 ## 07　Metamorfose
 
-**1:1**　·　10 s　·　[Watch](https://nooncut.eu/#metamorfose)　·　[MP4](https://github.com/aemwhozz/lume-video/raw/main/docs/films/metamorfose.mp4)　·　[GIF](films/metamorfose.gif)　·　[Plan a morph](../nooncut/references/transitions.md)
+**1:1**　·　10 s　·　[Watch](https://nooncut.eu/#metamorfose)　·　[MP4](https://github.com/aemwhozz/nooncut/raw/main/docs/films/metamorfose.mp4)　·　[GIF](films/metamorfose.gif)　·　[Plan a morph](../nooncut/references/transitions.md)
 
 One outline passes through a sun, a lemon, a fish, a leaf and a moon, then returns to the start. Each word is as tall as the frame and folds away as the next one pushes in. Every shape has the same number of points, so the outline never breaks. Each sound has its source in the picture: birds cross the sun, a knife cuts the lemon, water jumps when the fish lands and an owl calls from the moon.
 
@@ -80,7 +80,7 @@ One outline passes through a sun, a lemon, a fish, a leaf and a moon, then retur
 
 ## 08　Twenty-two joins
 
-**16:9**　·　21 s　·　[Watch](https://nooncut.eu/#passagens)　·　[MP4](https://github.com/aemwhozz/lume-video/raw/main/docs/films/passagens.mp4)　·　[GIF](films/passagens.gif)　·　[Choose a transition](../nooncut/references/transitions.md)
+**16:9**　·　21 s　·　[Watch](https://nooncut.eu/#passagens)　·　[MP4](https://github.com/aemwhozz/nooncut/raw/main/docs/films/passagens.mp4)　·　[GIF](films/passagens.gif)　·　[Choose a transition](../nooncut/references/transitions.md)
 
 Every transition Nooncut offers, in one cut. Each word fills the frame and moves the way its join moves. One round picture travels through all twenty-two and shows what you hear: a bell, a camera, a map, the door of a van, a pigeon taking off. The loudest instant of each recording falls in the middle of the join.
 
@@ -92,7 +92,7 @@ Every transition Nooncut offers, in one cut. Each word fills the frame and moves
 
 ## 09　Ten sounds
 
-**16:9**　·　19 s　·　[Watch](https://nooncut.eu/#sons)　·　[MP4](https://github.com/aemwhozz/lume-video/raw/main/docs/films/sons.mp4)　·　[GIF](films/sons.gif)　·　[Make a sound](../nooncut/references/soundscape.md)
+**16:9**　·　19 s　·　[Watch](https://nooncut.eu/#sons)　·　[MP4](https://github.com/aemwhozz/nooncut/raw/main/docs/films/sons.mp4)　·　[GIF](films/sons.gif)　·　[Make a sound](../nooncut/references/soundscape.md)
 
 Ten recordings, ten ways to fill the frame. Everything that moves is measured from the sound you hear. The letters grow with the birds, the rings of the bell travel out from the strike and the wave swallows its own name.
 
@@ -104,7 +104,7 @@ Ten recordings, ten ways to fill the frame. Everything that moves is measured fr
 
 ## 10　Luz de Lisboa
 
-**9:16**　·　14 s　·　[Watch](https://nooncut.eu/#luz)　·　[MP4](https://github.com/aemwhozz/lume-video/raw/main/docs/films/luz.mp4)　·　[GIF](films/luz.gif)　·　[Work on the look](../nooncut/references/look.md)
+**9:16**　·　14 s　·　[Watch](https://nooncut.eu/#luz)　·　[MP4](https://github.com/aemwhozz/nooncut/raw/main/docs/films/luz.mp4)　·　[GIF](films/luz.gif)　·　[Work on the look](../nooncut/references/look.md)
 
 The day is a band as tall as its light, from sunrise to sunset in Lisbon in 2026. Each new day squeezes the ones before it, and the digits stand inside the days they count. At the end the year closes into a flower. The two steps are the clock changes. Times come from standard solar equations, calculated in the script. One tree lives through the year and makes its sounds: a winter storm, birds in the new leaves, cicadas on the trunk, leaves in the wind and rain.
 
@@ -116,7 +116,7 @@ The day is a band as tall as its light, from sunrise to sunset in Lisbon in 2026
 
 ## 11　One day at the sea
 
-**16:9**　·　16 s　·　[Watch](https://nooncut.eu/#legendas)　·　[MP4](https://github.com/aemwhozz/lume-video/raw/main/docs/films/legendas.mp4)　·　[GIF](films/legendas.gif)　·　[Style captions](../nooncut/references/operations.md)
+**16:9**　·　16 s　·　[Watch](https://nooncut.eu/#legendas)　·　[MP4](https://github.com/aemwhozz/nooncut/raw/main/docs/films/legendas.mp4)　·　[GIF](films/legendas.gif)　·　[Style captions](../nooncut/references/operations.md)
 
 Sunrise, noon, sunset and moonlight in a single shot. The camera dips to the water and comes back up, and the same boat crosses the whole day. Each hour has its own moment of real sea and its own caption style: <code>classic</code>, <code>karaoke</code>, <code>pill</code> and <code>pop</code>. The word timings were written for this study. With a recording, Nooncut takes them from the voice.
 

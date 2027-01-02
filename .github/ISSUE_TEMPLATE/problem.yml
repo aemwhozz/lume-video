@@ -4,7 +4,7 @@ title: "[Bug] "
 body:
   - type: markdown
     attributes:
-      value: "For security concerns follow [SECURITY.md](https://github.com/aemwhozz/lume-video/blob/main/SECURITY.md). Remove private paths and session URLs."
+      value: "For security concerns follow [SECURITY.md](https://github.com/aemwhozz/nooncut/blob/main/SECURITY.md). Remove private paths and session URLs."
   - type: input
     id: build
     attributes:

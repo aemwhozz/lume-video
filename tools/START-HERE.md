@@ -7,7 +7,7 @@ Start by describing an idea, opening **Direction & Sound**, and copying the brie
 ## Direct Install from GitHub Release
 
 ```sh
-npx --yes --package=https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.tgz nooncut setup
+npx --yes --package=https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.tgz nooncut setup
 ```
 
 Run `nooncut update` to update the app and skills. See `README.md` for requirements and experimental Linux/macOS support.

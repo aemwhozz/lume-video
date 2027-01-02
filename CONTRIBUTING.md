@@ -1,4 +1,4 @@
-[← Nooncut](README.md)　·　[Open an issue](https://github.com/aemwhozz/lume-video/issues/new/choose)
+[← Nooncut](README.md)　·　[Open an issue](https://github.com/aemwhozz/nooncut/issues/new/choose)
 
 # Contributing to Nooncut
 
@@ -6,7 +6,7 @@ A useful first contribution can be a six-second clip, a better translation or a 
 
 ## Share an example
 
-Use the [example form](https://github.com/aemwhozz/lume-video/issues/new?template=film.yml). Describe one decision other editors can try. Include the original brief, the result, the format and the step that made the difference. A short, silent GIF works well. Link to a full MP4 if sound matters.
+Use the [example form](https://github.com/aemwhozz/nooncut/issues/new?template=film.yml). Describe one decision other editors can try. Include the original brief, the result, the format and the step that made the difference. A short, silent GIF works well. Link to a full MP4 if sound matters.
 
 Use material you own or can share publicly. Use fictional accounts in demonstrations. Check backgrounds, speech, subtitles, metadata and screenshots. Keep client footage, patient data, private URLs, credentials and local paths out of the issue. Share only the public result you intend to publish.
 
@@ -16,7 +16,7 @@ Include the Nooncut version, operating system, expected behaviour and smallest r
 
 ## Propose code or documentation
 
-1. Check [existing issues](https://github.com/aemwhozz/lume-video/issues). Discuss changes to installation, project formats or external services before a large implementation.
+1. Check [existing issues](https://github.com/aemwhozz/nooncut/issues). Discuss changes to installation, project formats or external services before a large implementation.
 2. Fork the repo and work in a focused branch. For the full media suite install the published Nooncut runtime using the [setup instructions](README.md#install). Run the source CLI from your checkout.
 
 ```sh

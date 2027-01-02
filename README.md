@@ -32,7 +32,7 @@
   <a href="https://nooncut.eu/films/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
   <a href="https://nooncut.eu/films/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
   <a href="https://nooncut.eu/films/orbita.mp4">Órbita · Motion</a><br>
-  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip">download every film with an offline page</a>.</sub>
+  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/nooncut/releases/download/v2.5.0/nooncut-films.zip">download every film with an offline page</a>.</sub>
 </p>
 
 ---
@@ -90,19 +90,19 @@ Prerequisites: [Node.js 22.19+ with npm](https://nodejs.org/en/download), Chrome
 **Windows (PowerShell one-liner):**
 
 ```powershell
-irm https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/aemwhozz/nooncut/main/install.ps1 | iex
 ```
 
 **macOS / Linux (one-liner):**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/aemwhozz/nooncut/main/install.sh | sh
 ```
 
 **Or via `npx` (works everywhere, no npm account needed):**
 
 ```sh
-npx --yes --package=https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.tgz nooncut setup
+npx --yes --package=https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.tgz nooncut setup
 ```
 
 Coming from **Lume Video**? It is the same editor with a new name. Your projects and the `lume` command keep working.
@@ -113,7 +113,7 @@ Reopen your terminal and launch the editor:
 nooncut start --open
 ```
 
-**Prefer a ZIP download or Docker?** [Download `nooncut.zip`](https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.zip), extract the entire folder, run **`Install.cmd`** once, then **`Open.cmd`**. For headless Linux pipelines, build the included [Dockerfile](Dockerfile). Release manifest templates for Homebrew (`packaging/homebrew/lume-video.rb`) and Scoop (`packaging/scoop/lume-video.json`) are also included (populate release SHA-256 checksums before publishing to a tap/bucket).
+**Prefer a ZIP download or Docker?** [Download `nooncut.zip`](https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.zip), extract the entire folder, run **`Install.cmd`** once, then **`Open.cmd`**. For headless Linux pipelines, build the included [Dockerfile](Dockerfile). Release manifest templates for Homebrew (`packaging/homebrew/lume-video.rb`) and Scoop (`packaging/scoop/lume-video.json`) are also included (populate release SHA-256 checksums before publishing to a tap/bucket).
 
 <details>
 <summary>Lite install, updates, troubleshooting, macOS &amp; Linux</summary>
@@ -175,7 +175,7 @@ nooncut export ./edits/demo
 | --- | --- |
 | **Local coding agent** (Claude Code, Codex, Antigravity, Cursor, OpenCode) | Start a session after setup and ask it to use [nooncut/SKILL.md](nooncut/SKILL.md). The skill routes directly to the minimal guide for each goal instead of bloating context. Discover commands via `nooncut capabilities --json`. |
 | **MCP client** | Run `nooncut connect` for read-only discovery, `nooncut connect PATH --share-text --share-media --write` for stdio MCP, or `nooncut mcp PATH --http` for localhost Bearer-authenticated Streamable HTTP. Supports `resources`, `prompts`, `notifications/progress`, `nooncut_fillers`, `nooncut_reframe`, `nooncut_find_broll`, `nooncut_formats`, `nooncut_listen`, `nooncut_moments`, and `nooncut_clip`. See [SECURITY.md](SECURITY.md). |
-| **Web chat without local files** | In the app, click **View prompt** → **Copy prompt for AI**, attach only the preview contact sheets you choose, then paste the returned JSON into **Paste AI plan**. [Portable planner skill](https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/latest/download/Nooncut-for-AI.txt) |
+| **Web chat without local files** | In the app, click **View prompt** → **Copy prompt for AI**, attach only the preview contact sheets you choose, then paste the returned JSON into **Paste AI plan**. [Portable planner skill](https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut-planner.zip) · [Plain text guide](https://github.com/aemwhozz/nooncut/releases/latest/download/Nooncut-for-AI.txt) |
 
 ### The result depends on the models you use
 
@@ -221,4 +221,4 @@ Full CLI reference and environment tuning flags (`LUME_ENCODER`, `LUME_WHISPER_B
 - **Local by default:** Media stays on your machine. External web capture, remote reference studies, paid generation quotes, and update checks are explicit opt-in actions. Read [SECURITY.md](SECURITY.md) for the full threat model and MCP permission flags.
 - **License (GNU AGPL-3.0 + Dual Licensing):** Nooncut is free and open-source software licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0-only)](LICENSE). Modifications or hosted/networked services built on Nooncut must also be shared under AGPL-3.0. For commercial, agency, or closed-source licensing inquiries, contact the maintainer via GitHub.
 - **Name and logo:** You can build on the code. Give your version its own name and logo. [TRADEMARK.md](TRADEMARK.md) says what you can do without asking.
-- **Contribute or share feedback:** Star the repo if Nooncut helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/lume-video/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests are covered by a short [contributor agreement](CLA.md). Run `npm run ci` locally to verify syntax, docs, packaging, and all tests before opening a pull request. Keep private footage, transcripts, local session URLs, and credentials out of public issues.
+- **Contribute or share feedback:** Star the repo if Nooncut helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/nooncut/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests are covered by a short [contributor agreement](CLA.md). Run `npm run ci` locally to verify syntax, docs, packaging, and all tests before opening a pull request. Keep private footage, transcripts, local session URLs, and credentials out of public issues.

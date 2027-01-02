@@ -3,8 +3,8 @@
 # Downloads directly from GitHub Releases with SHA-256 verification (no npm account required).
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.sh | sh -s -- --lite
+#   curl -fsSL https://raw.githubusercontent.com/aemwhozz/nooncut/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/aemwhozz/nooncut/main/install.sh | sh -s -- --lite
 set -eu
 umask 077
 
@@ -37,7 +37,7 @@ trap 'cleanup; exit 143' TERM
 META_JSON="$TMP_DIR/release.json"
 curl --disable --fail --location --retry 2 --proto '=https' --proto-redir '=https' \
   -H "User-Agent: Nooncut-Installer" -sS \
-  "https://api.github.com/repos/aemwhozz/lume-video/releases/latest" -o "$META_JSON"
+  "https://api.github.com/repos/aemwhozz/nooncut/releases/latest" -o "$META_JSON"
 
 ASSET_INFO=$(node -e "
 const fs = require('node:fs');

@@ -78,7 +78,7 @@ test('assistant-specific requests share no paths, names or timed speech by defau
   else assert.throws(()=>handoff(root,{mode:'local',agent:id}),/Web chat/i);
  }
  const {connector}=assistants('muse');
- assert.match(connector,/GET https:\/\/api.github.com\/repos\/aemwhozz\/lume-video\/releases\/latest/);
+ assert.match(connector,/GET https:\/\/api.github.com\/repos\/aemwhozz\/nooncut\/releases\/latest/);
  assert(!connector.includes(plan.project)&&!connector.includes(plan.revision));
  assert.throws(()=>handoff(root,{agent:'x'}),/Choose/i);
 });

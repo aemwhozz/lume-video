@@ -15,7 +15,7 @@ Monta uma gravação a partir da fala e de um pedido criativo. Revê os cortes, 
 <a href="docs/GALLERY.md#orbita"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/orbita.jpg"><img src="docs/films/orbita.gif" alt="A copper ribbon folds around two points of light against a dark sky." width="50.7%"></picture></a>
 </p>
 
-[Ver onze filmes](https://nooncut.eu/) · [Galeria para ver offline](https://github.com/aemwhozz/lume-video/releases/download/v2.5.0/nooncut-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.zip)
+[Ver onze filmes](https://nooncut.eu/) · [Galeria para ver offline](https://github.com/aemwhozz/nooncut/releases/download/v2.5.0/nooncut-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.zip)
 
 ## Um filme, uma Timeline ao vivo
 
@@ -177,12 +177,12 @@ Ao instalar, o Nooncut verifica a integridade das fontes maiores, cerca de 76 MB
 Windows x64 com Node.js 22.19+ e npm, Python 3.12 x64 com o lançador `py` e Chrome ou Edge. Abre um terminal e executa uma vez por computador e utilizador.
 
 ```sh
-npx --yes --allow-remote=root --package=https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.tgz nooncut setup
+npx --yes --allow-remote=root --package=https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.tgz nooncut setup
 ```
 
 Já usavas o **Lume Video**? É o mesmo editor, com outro nome. Os teus projetos e o comando `lume` continuam a funcionar.
 
-O pacote vem de [GitHub Releases](https://github.com/aemwhozz/lume-video/releases/latest). Não precisas de conta npm, de sessão no GitHub ou de copiar código para cada projeto. No PowerShell, se os scripts estiverem bloqueados, usa `npx.cmd`. Podes também [descarregar o ZIP](https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.zip), extrair e abrir **Instalar.cmd**. Os ficheiros SHA256SUMS.txt permitem conferir os downloads.
+O pacote vem de [GitHub Releases](https://github.com/aemwhozz/nooncut/releases/latest). Não precisas de conta npm, de sessão no GitHub ou de copiar código para cada projeto. No PowerShell, se os scripts estiverem bloqueados, usa `npx.cmd`. Podes também [descarregar o ZIP](https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.zip), extrair e abrir **Instalar.cmd**. Os ficheiros SHA256SUMS.txt permitem conferir os downloads.
 
 A instalação inclui HyperFrames, Remotion, FFmpeg no Windows, Playwright, análise musical e faster-whisper. Conta com vários GB livres. Acrescenta `--lite` para omitir o modelo Turbo de 1,62 GB. Confirma as [condições do Remotion](https://www.remotion.dev/license) antes de o usar. Os serviços opcionais de avatar podem cobrar. A instalação não ativa nenhum serviço pago.
 
@@ -320,7 +320,7 @@ Os valores são escolhas editoriais conservadoras. Os controlos, a descrição e
 
 ## Colaborar
 
-Se o Nooncut te ajudou, clica em **Star** no topo do [repositório](https://github.com/aemwhozz/lume-video). Para contribuir, [mostra uma ideia ou descreve um problema](https://github.com/aemwhozz/lume-video/issues/new/choose), ou segue o [guia de contribuição](CONTRIBUTING.md). Usa exemplos fictícios ou material que possas publicar.
+Se o Nooncut te ajudou, clica em **Star** no topo do [repositório](https://github.com/aemwhozz/nooncut). Para contribuir, [mostra uma ideia ou descreve um problema](https://github.com/aemwhozz/nooncut/issues/new/choose), ou segue o [guia de contribuição](CONTRIBUTING.md). Usa exemplos fictícios ou material que possas publicar.
 
 As propostas de código seguem um [acordo de contribuição](CLA.md) curto. O teu trabalho continua a ser teu e fica disponível em AGPL-3.0. O responsável pelo projeto também o pode oferecer com outras licenças, incluindo pagas.
 

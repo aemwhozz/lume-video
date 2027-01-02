@@ -3,7 +3,7 @@
   "name": "nooncut",
   "version": "0.1.0",
   "description": "Plan video edits from footage, timed speech, images and music for the Nooncut editor.",
-  "repository": "https://github.com/aemwhozz/lume-video",
+  "repository": "https://github.com/aemwhozz/nooncut",
   "keywords": [
     "video editing",
     "storyboard",

@@ -142,7 +142,7 @@ function install(){
  if(!inPath(path.dirname(preferred)))console.log('Add '+path.dirname(preferred)+' to your PATH, or run it using its full path.');
  const marker=path.join(home,'.lume-install');
  const prev=fs.existsSync(marker)?JSON.parse(fs.readFileSync(marker,'utf8')):{};
- const source=fs.existsSync(path.join(src,'.git'))?src:prev.source||'https://github.com/aemwhozz/lume-video';
+ const source=fs.existsSync(path.join(src,'.git'))?src:prev.source||'https://github.com/aemwhozz/nooncut';
  fs.writeFileSync(marker,JSON.stringify({date:new Date(),roots,version:shipped.version,source}));
  command(process.execPath,[path.join(target,'nooncut.mjs'),'doctor'],target);
 }

@@ -3,9 +3,9 @@
 .SYNOPSIS
   One-line installer for Nooncut on Windows x64 (downloads directly from GitHub Releases with SHA-256 verification).
 .EXAMPLE
-  irm https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.ps1 | iex
+  irm https://raw.githubusercontent.com/aemwhozz/nooncut/main/install.ps1 | iex
 .EXAMPLE
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.ps1))) -Lite
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/aemwhozz/nooncut/main/install.ps1))) -Lite
 #>
 param(
   [switch]$Lite,
@@ -26,7 +26,7 @@ if ($nodeOk -ne '1') {
   throw "Node.js 22.19+ is required (found $nodeVer). Update Node.js and rerun."
 }
 
-$releaseApi = 'https://api.github.com/repos/aemwhozz/lume-video/releases/latest'
+$releaseApi = 'https://api.github.com/repos/aemwhozz/nooncut/releases/latest'
 $headers = @{ 'User-Agent' = 'Nooncut-Installer' }
 $release = Invoke-RestMethod -Uri $releaseApi -Headers $headers -UseBasicParsing
 $asset = foreach ($name in 'nooncut.zip', 'lume-video.zip') { $release.assets | Where-Object { $_.name -eq $name } }

@@ -1,6 +1,6 @@
 # Name and logo
 
-The code of Nooncut is open source under the [GNU AGPL-3.0](https://github.com/aemwhozz/lume-video/blob/main/LICENSE). You can use it, change it, share it and even charge for it, as long as you follow that license.
+The code of Nooncut is open source under the [GNU AGPL-3.0](https://github.com/aemwhozz/nooncut/blob/main/LICENSE). You can use it, change it, share it and even charge for it, as long as you follow that license.
 
 The license covers the code. It does not give permission to present your own product as this project. That is what this page is about.
 
@@ -11,7 +11,7 @@ The license covers the code. It does not give permission to present your own pro
 - The name **Nooncut**. Versions up to 2.4.0 were published as Lume Video.
 - The Nooncut logo: the sun and crescent mark shown on the project page and in the Nooncut film.
 
-Here they are called "the marks". They identify the project published at [github.com/aemwhozz/lume-video](https://github.com/aemwhozz/lume-video). They are not registered trademarks. Other, unrelated products use the word "Lume". This page makes no claim over them.
+Here they are called "the marks". They identify the project published at [github.com/aemwhozz/nooncut](https://github.com/aemwhozz/nooncut). They are not registered trademarks. Other, unrelated products use the word "Lume". This page makes no claim over them.
 
 ## You do not need to ask
 
@@ -31,7 +31,7 @@ The films you make with Nooncut are yours. This page does not affect them.
 - Before you use the marks in the name of a company, app, domain, store page or social account.
 - Before you use the marks in a way that suggests this project made, approved or supports your product.
 
-To ask, [open an issue](https://github.com/aemwhozz/lume-video/issues/new/choose) with the name, where it will appear and what you will offer. Do not include private information. Without a written yes from the maintainer, the answer is no.
+To ask, [open an issue](https://github.com/aemwhozz/nooncut/issues/new/choose) with the name, where it will appear and what you will offer. Do not include private information. Without a written yes from the maintainer, the answer is no.
 
 ## If you publish your own version
 

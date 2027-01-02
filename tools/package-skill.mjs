@@ -10,7 +10,7 @@ fs.cpSync(path.join(src,'nooncut'),dest,{recursive:true,errorOnExist:true});
 const scripts=path.join(dest,'scripts'),dir=path.join(scripts,'engine');
 fs.mkdirSync(dir,{recursive:true});
 for(const f of spec.files)fs.cpSync(path.join(src,f),path.join(dir,f),{recursive:true,filter:f=>!f.endsWith('.bak')});
-const pkg={name:'nooncut',version:spec.version,description:'Nooncut · editor, agent skill and local CLI',license:'AGPL-3.0-only',private:true,bin:{nooncut:'scripts/cli.mjs',...(before?{lume:'scripts/cli.mjs'}:{})},engines:{node:'>=22.19.0'},repository:'github:aemwhozz/lume-video'};
+const pkg={name:'nooncut',version:spec.version,description:'Nooncut · editor, agent skill and local CLI',license:'AGPL-3.0-only',private:true,bin:{nooncut:'scripts/cli.mjs',...(before?{lume:'scripts/cli.mjs'}:{})},engines:{node:'>=22.19.0'},repository:'github:aemwhozz/nooncut'};
 fs.writeFileSync(path.join(dest,'package.json'),JSON.stringify(pkg,null,2)+'\n');
 fs.copyFileSync(path.join(src,'LICENSE'),path.join(dest,'LICENSE'));
 fs.copyFileSync(path.join(src,'tools','cli.mjs'),path.join(scripts,'cli.mjs'));
@@ -19,7 +19,7 @@ bat('Install.cmd',['node "%~dp0scripts\\engine\\install.mjs" %*','if errorlevel 
 bat('Open.cmd',['node "%~dp0scripts\\engine\\open.mjs" "%~1"','if errorlevel 1 pause']);
 for(const name of ['nooncut.cmd',...(before?['lume.cmd']:[])])bat(name,['node "%~dp0scripts\\cli.mjs" %*','exit /b %errorlevel%']);
 fs.copyFileSync(path.join(src,'tools','START-HERE.md'),path.join(dest,'START-HERE.md'));
-const base='https://github.com/aemwhozz/lume-video/blob/v'+spec.version+'/';
+const base='https://github.com/aemwhozz/nooncut/blob/v'+spec.version+'/';
 const docs=fs.readFileSync(path.join(src,'README.md'),'utf8')
  .replace(/(href|src|srcset)="(?!https?:|#)([^"]+)"/g,(_,attr,file)=>attr+'="'+(attr==='href'?base:base.replace('github.com/','raw.githubusercontent.com/').replace('/blob/','/'))+file+'"')
  .replace(/\]\((?!https?:|#)([^)]+)\)/g,(_,file)=>']('+base+file+')');
