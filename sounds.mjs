@@ -24,6 +24,29 @@ export function sounds(query){
   rule:'Use one only when the picture shows what its `show` field says.',
   next:list.length?'lume sounds add PROJECT '+list[0].id+' --json':'Nothing fits. Use the sound of the footage, or lume sounds match PROJECT FILE for a request your sound model can follow.'};
 }
+const fma=q=>'https://freemusicarchive.org/search?adv=1&quicksearch='+encodeURIComponent(q).replace(/%20/g,'+')+'&music-filter-public-domain=1';
+/** Where to find recorded music that is free to use. Lume opens nothing and downloads nothing. */
+export function tracks(words=''){
+ check(typeof words==='string'&&words.length<=80,'Describe the music in a few words.');
+ // The archive finds nothing for two loose words, so each word gets its own search.
+ const list=[...new Set(words.toLowerCase().split(/[^\p{L}\p{N}-]+/u).filter(w=>w.length>1))].slice(0,4);
+ return {
+  search:[
+   ...(list.length?list:['']).map(w=>({name:'Free Music Archive, public domain'+(w?': '+w:''),url:fma(w),use:'Artists publish it, you can listen on the page, and each page states the licence and whether AI made it. Search in English, one word at a time.'})),
+   {name:'Incompetech',url:'https://incompetech.com/music/royalty-free/music.html',use:'A large catalogue by mood and tempo. Free with a visible credit to Kevin MacLeod (CC BY).'}
+  ],
+  artists:['HoliznaCC0','Loyalty Freak Music','Komiku','Monplaisir'].map(name=>({name,url:fma(name)})),
+  rules:[
+   'Read the licence on the page of the track itself. Prefer CC0, which asks for nothing. CC BY needs a visible credit.',
+   'The artist must be the one who published it. On open upload sites people mark famous records as CC0. Those are not free.',
+   'Leave out NC in paid or commercial work, and ND and SA unless the person accepts the terms. Old records marked "Common Law Protection" are not free everywhere.',
+   'Offer two or three tracks with links so the person can listen and choose. Ask before you download, with the name, the site and the size.',
+   'Write the title, artist, link and licence next to the project.',
+   'Do not write a song in code. Synthesised notes sound like an old ringtone. Keep code for short effects.'
+  ],
+  next:'lume music PROJECT track.mp3 --revision N --gain=-18 puts it under the film and finds the beats. lume align PROJECT --revision N moves the cuts to them.'
+ };
+}
 /** Copy one recording into references/ of a project. Repeating it is harmless. */
 export function addSound(p,id){
  const all=library();

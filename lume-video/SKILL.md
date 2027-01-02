@@ -44,6 +44,6 @@ Use `lume` (or `node <repo>/lume.mjs` when running from source). See `lume capab
 - **One edit schema (`lume apply`):** First `lume apply PROJECT FILE|- --dry-run --json`, check `changed`, `removed`, `issues`, and `gates`, then run without `--dry-run`.
 - **Enums:** exact values are in `lume capabilities --json` (`shotFields`, `style`, `mix`).
 - **Picture:** use the whole frame, not text beside image (`lume guide look`).
-- **Before you show a film:** do the `craft` pass. Sounds need a source on screen: `lume sounds check`.
+- **Before you show a film:** do the `craft` pass. Sounds need a source on screen: `lume sounds check`. Music: free recorded tracks, `lume tracks`.
 - **Approvals:** Human approvals (`cut`, `board`, `final`, or `all`) stay with the user — never self-approve without explicit confirmation.
 - **MCP:** Respect `--share-text`, `--share-media`, `--write`; never bypass via shell. Always `lume_preview` → `lume_apply` with `changeToken`.

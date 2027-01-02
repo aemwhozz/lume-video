@@ -10,7 +10,7 @@ export const choices={
  light:['Lighting',{softbox:'Soft studio light',strip:'Moving edge light',natural:'Natural daylight',practical:'Practical set lights',contrast:'High contrast'}],
  camera:['Camera',{macro:'Macro & reveal',orbit:'Parallax orbit',hand:'Handheld',follow:'Follow gesture',locked:'Locked frame'}],
  rhythm:['Rhythm',{speech:'Speech-led',beat:'Music-led',action:'Action-led',quiet:'Pauses & long takes'}],
- sound:['Sound',{original:'Original music & SFX',voice:'Voiceover-led',live:'Live location sound',provided:'Supplied track',silent:'Silent'}],
+ sound:['Sound',{original:'Music & effects',voice:'Voiceover-led',live:'Live location sound',provided:'Supplied track',silent:'Silent'}],
  grade:['Color grade',{original:'Keep original',natural:'Natural',soft:'Soft',warm:'Warm',cool:'Cool',silver:'Silver'}],
  motion:['Title motion',{static:'Static',rise:'Rise',slide:'Slide',dissolve:'Dissolve'}],
  captions:['Captions',{on:'On',off:'Off'}],
@@ -78,7 +78,7 @@ export function directionPrompt(direction={},provider='native'){
   ...(d.subject?['If still unclear, adapt this question to my case: '+subjects[d.subject][0]]:[]),
   ...(d.rhythm==='beat'&&d.sound!=='silent'?['Measure audio transients and confirm by ear which beats justify a cut or motion accent.']:[]),
   ...(['mixed','geometry'].includes(d.source)?['Build a 3D scene with real geometry, materials, and contact shadows. Keep object scale consistent across camera moves.']:[]),
-  ...(d.sound==='silent'?['Deliver silent. Omit voice, music, and transcription from the edit plan.']:d.sound==='original'?['Create original music and SFX with available audio tools and listen before locking cuts.']:[]),
+  ...(d.sound==='silent'?['Deliver silent. Omit voice, music, and transcription from the edit plan.']:d.sound==='original'?['For music, use a recorded track that is free to use. Run lume tracks (or lume_tracks) for the libraries and licence rules, offer me two or three links to listen to, and ask before downloading. Do not compose a song in code. Listen before locking cuts.']:[]),
   'Prove the hardest moment in a short test before expanding when helpful. Keep cut, storyboard, and final review clear. Offer to save approved direction as a project or brand template.',
   provider==='native'?'No external paid services, purchases, or uploads.':'I want to evaluate '+(provider==='higgsfield'?'Higgsfield':'another external provider')+'. Show the exact model and data to be shared. Ask permission before sending data for estimates and confirm account and total cost before any generation. This preference does not authorize any upload or spend.'
  ].join('\n\n');

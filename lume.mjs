@@ -31,7 +31,7 @@ import {providerPlan,quote} from './provider.mjs';
 import {cues,scene} from './scene.mjs';
 import {interview,terminal} from './brief.mjs';
 import {sfx} from './sfx.mjs';
-import {sounds as recordings,addSound,bringSound,matchSounds,checkSounds} from './sounds.mjs';
+import {tracks,sounds as recordings,addSound,bringSound,matchSounds,checkSounds} from './sounds.mjs';
 import {libraryFolder,listenForApp,say,activity} from './live.mjs';
 import {projects,remember} from './projects.mjs';
 import {clean} from './tidy.mjs';
@@ -79,6 +79,7 @@ async function main(){
   return interview(answers,opt.lang);
  }
  if(cmd==='sfx')return sfx(root,{output:opt.output,seconds:opt.duration===undefined?undefined:Number(opt.duration),seed:opt.seed===undefined?undefined:Number(opt.seed)});
+ if(cmd==='tracks')return tracks([root,a,b].filter(Boolean).join(' '));
  if(cmd==='sounds'){
   if(root==='add')return addSound(open(a),b);
   if(root==='match'&&a&&b)return matchSounds(open(a),payload(b));

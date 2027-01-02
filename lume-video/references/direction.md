@@ -8,7 +8,15 @@ Run `node $L brand $P $kit --logo logo.png --font type.woff2` (optional relative
 
 ## Music
 
-For a new original soundtrack use Sound / generate_audio if available. Specify duration, energy, beat emphasis, tempo and an ending. Keep narration separate. Never reconstruct existing protected music or retrieve it externally. Accept the user's own supplied music or authorized local files. Inspect rhythm with `node $L music $P $audio --revision N --gain=-16 --offset 0`. Optional --bpm 120 for a manually verified constant grid. Inspect edit/rhythm.json. Confirm first strong beat by ear. Beat estimation can halve or double the tempo. The editor shows the grid. Optional align --revision N adjusts safe boundaries within 160 ms and avoids recognized words. Check sync and renew approvals. Use a longer track or intentional fade for short music. The mix applies ducking, fades and a limiter. Check levels and listen.
+Use music that musicians recorded. Choose in this order:
+
+1. The user's own track, or one they have a licence for.
+2. A free track from a library. `lume tracks "happy funk" --json`, or `lume_tracks` in MCP, returns search links for CC0 music, artists to start with and the licence rules. Read the licence on the page of the track. Offer two or three links, let the user listen, and ask before you download, with the name, the site and the size. Note the title, artist, link and licence beside the project.
+3. A music model of the host, if there is one and the user wants it. Give it duration, energy, tempo and an ending.
+
+Do not compose a song in code. Synthesised notes sound like an old ringtone and make the whole film look cheap. Code is for short effects. Never rebuild protected music, and never take a track whose licence you did not read. If you cannot browse, give the user the search links.
+
+Keep narration separate. A track sits well between -14 and -20 dB under sounds and effects. When the film is animation, set the scene changes on the beats of the chosen track, because its tempo will not change for you. Inspect rhythm with `node $L music $P $audio --revision N --gain=-16 --offset 0`. Optional --bpm 120 for a manually verified constant grid. Inspect edit/rhythm.json. Confirm first strong beat by ear. Beat estimation can halve or double the tempo. The editor shows the grid. Optional align --revision N adjusts safe boundaries within 160 ms and avoids recognized words. Check sync and renew approvals. Use a longer track or intentional fade for short music. The mix applies ducking, fades and a limiter. Check levels and listen.
 
 ## Optional avatar
 

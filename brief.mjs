@@ -30,7 +30,7 @@ export const places={
 const targets={vertical:'instagram-reels',feed:'instagram-feed',wide:'youtube',stage:'youtube'};
 export const sounds={
  voice:t(['A voice leads','Speech sets the pace, music stays underneath'],['Uma voz conduz','A fala marca o ritmo, a música fica por baixo']),
- original:t(['Music and effects','An original track drives the cuts'],['Música e efeitos','Uma faixa original conduz os cortes']),
+ original:t(['Music and effects','A recorded track, free to use, drives the cuts'],['Música e efeitos','Uma faixa gravada, livre de direitos, conduz os cortes']),
  live:t(['The real sound','Hands, rooms, machines and breath'],['O som real','Mãos, salas, máquinas e respiração']),
  silent:t(['Works on mute','Everything is clear without sound'],['Funciona sem som','Percebe-se tudo sem áudio'])
 };

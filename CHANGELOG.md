@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.4.0] - 2027-01-02
+
+### Added
+- **Recorded music, free to use.** `lume tracks [WORDS]`, and `lume_tracks` in MCP, give search links for CC0 music, artists to start with and the licence rules. Lume contacts no site.
+
+### Changed
+- The guides, the brief and the direction page send assistants to recorded music. They used to ask for a song made with audio tools, which ended in synthesised notes.
+- The film that presents Lume has music: Happy Dance by HoliznaCC0, under CC0. Its transitions land on the beat.
+
+---
+
 ## [2.3.2] - 2027-01-02
 
 ### Fixed

@@ -7,7 +7,8 @@ import {spawnSync} from 'node:child_process';
 import {app,defaults,ff,fingerprints,init,media,open,sharpenPreview,video,transitions} from '../core.mjs';
 import {craft,guide,inspect,apply,contract} from '../agent.mjs';
 import {projectReply,toolsFor} from '../bridge.mjs';
-import {sounds,addSound,bringSound,matchSounds,checkSounds,soundRequest} from '../sounds.mjs';
+import {directionPrompt} from '../creative.mjs';
+import {tracks,sounds,addSound,bringSound,matchSounds,checkSounds,soundRequest} from '../sounds.mjs';
 import {interview} from '../brief.mjs';
 
 const shots=(n,more={})=>Array.from({length:n},(_,i)=>({id:'s'+i,start:i*3,end:i*3+3,...more}));
@@ -44,6 +45,17 @@ test('the recordings can be found in two languages and every file exists',()=>{
  assert.equal(sounds('helicopter').count,0);
  const files=JSON.parse(fs.readFileSync(path.join(app,'release.json'),'utf8')).files;
  assert.ok(files.includes('examples')&&files.includes('sounds.mjs'),'installed copies have the recordings');
+});
+
+test('music points to recorded tracks with a free licence, never to a song made in code',()=>{
+ const run=spawnSync(process.execPath,[path.join(app,'lume.mjs'),'tracks','happy','funk & soul','--json'],{encoding:'utf8',windowsHide:true});
+ assert.equal(run.status,0,run.stderr);const r=JSON.parse(run.stdout).data;
+ const asked=r.search.slice(0,-1).map(x=>new URL(x.url).searchParams);assert.deepEqual(asked.map(x=>x.get('quicksearch')),['happy','funk','soul']);assert.ok(asked.every(x=>x.get('music-filter-public-domain')==='1'));
+ for(const x of [...r.search,...r.artists])assert.equal(new URL(x.url).protocol,'https:');
+ assert.throws(()=>tracks('x'.repeat(81)));assert.equal(tracks().search.length,2);
+ assert.ok(toolsFor(false).some(x=>x.name==='lume_tracks'));
+ assert.match(directionPrompt({sound:'original'}),/lume tracks/);
+ for(const topic of ['direction','sound','soundscape','creative','craft'])assert.match(guide(topic),/lume tracks/,topic);
 });
 
 test('a recording goes from search to timeline, and private sessions keep the prompts',{skip:!fs.existsSync(ff)},t=>{

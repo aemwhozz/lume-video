@@ -7,7 +7,7 @@ Sound tells people how heavy, close, fast and real something is. Decide it with 
 1. **Voice.** Always intelligible.
 2. **Two or three key moments.** The reveal, the landing, the silence.
 3. **Real sound.** Hands, room, product. It makes the image believable.
-4. **Music.** It carries emotion and stays out of the way of speech.
+4. **Music.** It carries emotion and stays out of the way of speech. Use a recorded track: `lume tracks` points to free ones.
 5. **Small details.** Clicks and pops, only where the eye already is.
 
 A film of 30 seconds usually needs three to five designed accents. If every movement has a sound, none of them matters.
