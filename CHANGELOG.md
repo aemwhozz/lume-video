@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- A way to support the project, on the project page, in the README and with the Sponsor button on GitHub.
+
 ---
 
 ## [2.6.0] - 2027-01-02

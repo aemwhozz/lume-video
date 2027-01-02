@@ -322,6 +322,8 @@ Os valores são escolhas editoriais conservadoras. Os controlos, a descrição e
 
 Se o Nooncut te ajudou, clica em **Star** no topo do [repositório](https://github.com/aemwhozz/nooncut). Para contribuir, [mostra uma ideia ou descreve um problema](https://github.com/aemwhozz/nooncut/issues/new/choose), ou segue o [guia de contribuição](CONTRIBUTING.md). Usa exemplos fictícios ou material que possas publicar.
 
+O Nooncut é gratuito. Se te poupa tempo, podes [apoiar o trabalho no GitHub Sponsors](https://github.com/sponsors/aemwhozz), uma vez ou todos os meses. Quem não apoia tem acesso a tudo na mesma.
+
 As propostas de código seguem um [acordo de contribuição](CLA.md) curto. O teu trabalho continua a ser teu e fica disponível em AGPL-3.0. O responsável pelo projeto também o pode oferecer com outras licenças, incluindo pagas.
 
 Podes criar a tua própria versão a partir do código. Dá-lhe um [nome e um logótipo diferentes](TRADEMARK.md).
