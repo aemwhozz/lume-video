@@ -56,13 +56,26 @@ export async function updateRelease(apply=false){
   return {...status,updated:version};
  }finally{fs.rmSync(folder,{recursive:true,force:true})}
 }
-export async function notice(){
- if(process.env.LUME_UPDATE_CHECK!=='1'||process.env.LUME_NO_UPDATE_CHECK==='1')return;
- try{
-  const stamp=path.join(home,'update-check.json');
-  if(fs.existsSync(stamp)&&Date.now()-fs.statSync(stamp).mtimeMs<86400000)return;
-  const result=await updateRelease();
-  write(stamp,result);
-  if(result.available)console.error('Nooncut '+result.latest+' available. Run "nooncut update" to update the skill and CLI.');
- }catch{/* Offline editing remains available. */}
+/** A daily look at the public release page. A copy of the source asks nothing, and LUME_NO_UPDATE_CHECK=1 always wins. */
+export function checksUpdates(env=process.env,source=fs.existsSync(path.join(app,'.git'))){
+ if(env.LUME_NO_UPDATE_CHECK==='1'||env.LUME_UPDATE_CHECK==='0')return false;
+ return env.LUME_UPDATE_CHECK==='1'||!source;
 }
+const stamp=path.join(home,'update-check.json');
+/** What the last check found, or null when this version is the newest one. Never asks the network. */
+export function news(){
+ if(!checksUpdates())return null;
+ try{
+  const {latest}=read(stamp),current=read(path.join(app,'release.json')).version;
+  return newer(latest,current)?{current,latest,url:'https://github.com/'+repos[0]+'/releases/tag/v'+latest,command:'nooncut update'}:null;
+ }catch{return null}
+}
+let asking;
+export async function notice(){
+ if(!checksUpdates())return null;
+ const fresh=fs.existsSync(stamp)&&Date.now()-fs.statSync(stamp).mtimeMs<86400000;
+ // Offline editing remains available: a failed check says nothing and is tried again the next time.
+ if(!fresh)await (asking??=updateRelease().then(r=>write(stamp,{latest:r.latest})).catch(()=>{}).finally(()=>{asking=undefined}));
+ return news();
+}
+export const newsLine=n=>'Nooncut '+n.latest+' is available (installed: '+n.current+'). Run "'+n.command+'" to update. What changed: '+n.url;

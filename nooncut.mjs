@@ -3,7 +3,7 @@ import {privacyInfo,privateDefaults} from './privacy.mjs';
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {home,mkdir,windows} from './core.mjs';
-import {updateRelease,notice} from './updates.mjs';
+import {updateRelease,notice,news,newsLine,checksUpdates} from './updates.mjs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {app,rt,py,ff,probe,hf,gsap,chrome,playwright,read,write,open,init,replaceSource,approve,update,restore,versions,summary,check,run,validStyle,styleFile} from './core.mjs';
@@ -54,7 +54,7 @@ async function main(){
  if(opt['dry-run'])check(['clean','edit','plan','apply','social','showcase','assemble','timeline','reframe'].includes(cmd),'This command does not support --dry-run. No changes applied.');
  if(opt.write)check(['mcp','connect'].includes(cmd),'--write is only valid with mcp and connect.');
  if(opt['share-text']||opt['share-media'])check(root&&['connect','mcp'].includes(cmd),'Sharing flags require an MCP connection to a project or collection.');
- if(cmd==='privacy')return privacyInfo();
+ if(cmd==='privacy')return privacyInfo(checksUpdates());
  if(cmd==='capabilities')return contract;
  if(cmd==='profiles')return root?audience(root):audiences;
  if(cmd==='fonts'){
@@ -112,7 +112,7 @@ async function main(){
   mkdir(feedback);write(path.join(feedback,item.id+'.json'),item);return item;
  }
  if(cmd==='update'||cmd==='check-update')return updateRelease(cmd==='update');
- if(cmd==='serve')notice();
+ if(cmd==='serve')notice().then(n=>{if(n)console.error(newsLine(n))});
  if(cmd==='doctor'){
   const ready=[...(windows?[ff,probe]:[]),hf,gsap,chrome,py,path.join(rt,'model/model.bin'),path.join(rt,'lume-scene.jsx')].every(x=>x&&fs.existsSync(x));
   run(probe,['-version']);
@@ -120,7 +120,8 @@ async function main(){
   const python=run(py,['-c','import faster_whisper,librosa,pypdf,PIL,fontTools,onnxruntime,sklearn;print(faster_whisper.__version__,librosa.__version__,onnxruntime.__version__,sklearn.__version__)']).trim();
   const browser=await playwright().launch({executablePath:chrome});const version=browser.version();await browser.close();
   const models={rnnoise:fs.existsSync(path.join(app,'models','rnnoise-sh.rnnn')),yunet:fs.existsSync(path.join(app,'models','yunet-face.onnx'))};
-  return {ready,version:release.version,rt,python,chrome:version,ffmpeg:run(ff,['-version']).split('\n')[0].trim(),packages:pkgs,turbo:fs.existsSync(path.join(rt,'turbo/model.bin')),models};
+  const update=news();
+  return {ready,version:release.version,...(update?{update}:{}),rt,python,chrome:version,ffmpeg:run(ff,['-version']).split('\n')[0].trim(),packages:pkgs,turbo:fs.existsSync(path.join(rt,'turbo/model.bin')),models};
  }
  if(cmd==='direct'){
   const options={brief:opt.brief,target:opt.target,subjectKnown:!!opt['subject-known'],seconds:opt.duration===undefined?undefined:Number(opt.duration)};
@@ -138,7 +139,7 @@ async function main(){
  if(cmd==='assistants')return assistants(root);
  if(cmd==='discovery')return discovery();
  if(cmd==='formats')return profiles();
- if(cmd==='start'){desk(root,opt);return}
+ if(cmd==='start'){desk(root,opt);notice().then(n=>{if(n)console.error(newsLine(n))});return}
  if(cmd==='wait')return listenForApp(root,{timeout:opt.timeout===undefined?undefined:Number(opt.timeout)});
  if(cmd==='say'){check(root&&a,'Usage: nooncut say FOLDER "What you are doing now"');return say(root,a)}
  if(cmd==='inbox'){check(root,'Specify a collection folder.');return inventory(root)}

@@ -14,6 +14,7 @@ import {preview} from './preview.mjs';
 import {hash} from './core.mjs';
 import {openLine,post,lineState} from './live.mjs';
 import {card} from './projects.mjs';
+import {notice} from './updates.mjs';
 import {profiles,resolveTargets,framing,design,saveDesign} from './layouts.mjs';
 
 export function stream(req,res,f){
@@ -159,7 +160,7 @@ export function serve(project,opt={}){
     return json(summary(p));
    }
    check(['GET','HEAD'].includes(req.method),'Método inválido');
-   if(['','ui.js','play.js','merge.js','words.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
+   if(['','ui.js','play.js','merge.js','words.js','news.js','ui.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'index.html'));
    if(route==='language.js'){
     res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});return res.end('window.lumeText=('+languageKit.toString()+')()');
    }
@@ -184,6 +185,7 @@ export function serve(project,opt={}){
     // Undo can bring back a sound that the saved film no longer uses, so any sound of this project plays.
     if(fs.existsSync(audioAsset(p.root,name)))return stream(req,res,audioAsset(p.root,name));
    }
+   if(route==='news')return json(await notice());
    if(route==='live')return json(lineState(p.root));
    if(route==='history'){
     const before=new URL(req.url,origin).searchParams.get('before');

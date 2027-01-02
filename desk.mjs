@@ -13,6 +13,7 @@ import {app,open,check} from './core.mjs';
 import {serve,stream} from './server.mjs';
 import {projects,findProject,projectId,picture,rename,archive,duplicate,remove} from './projects.mjs';
 import {clean} from './tidy.mjs';
+import {notice} from './updates.mjs';
 import {typeFile} from './type.mjs';
 import {profiles} from './layouts.mjs';
 import {assistants,plannerZip,plannerText} from './assistants.mjs';
@@ -63,7 +64,7 @@ export function desk(directory,opt={}){
    const [route,id,key,extra]=req.url.slice(base.length).split('?')[0].split('/');
    check(!extra,'Pedido desconhecido.');
    if(req.method==='GET'||req.method==='HEAD'){
-    if(['','desk.js','words.js','desk.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'desk.html'));
+    if(['','desk.js','words.js','news.js','desk.css'].includes(route))return stream(req,res,path.join(app,'ui',route||'desk.html'));
     if(route==='heading.ttf'||route==='body.ttf')return stream(req,res,typeFile(route==='body.ttf'?'hankengrotesk':'bacasimeantique'));
     if(route==='planner.txt'){
      const file=Buffer.from(plannerText());
@@ -76,6 +77,7 @@ export function desk(directory,opt={}){
      return res.end(req.method==='HEAD'?undefined:file);
     }
     if(route==='library')return json({parent,creative:{choices,colors},collections:collections(parent),assistants:assistants(),accept,targets:profiles().map(f=>[f.id,f.name])});
+    if(route==='news')return json(await notice());
     if(route==='live')return json(lineState(parent));
     if(route==='films')return json(projects(parent));
     if(route==='film'){

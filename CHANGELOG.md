@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Notice of new versions.** The editor shows a small card, and your agent tells you, when there is a newer Nooncut. Nothing is installed until you run `nooncut update`.
+
+### Changed
+- Nooncut asks GitHub once a day for the latest version number while the editor or the MCP server is open. It sends no project data. It used to ask only when told to. Set `LUME_NO_UPDATE_CHECK=1` to turn it off.
+- Links point to the new address of the project, `github.com/aemwhozz/nooncut`.
+
 ---
 
 ## [2.5.0] - 2027-01-02

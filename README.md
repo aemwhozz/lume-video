@@ -120,7 +120,7 @@ nooncut start --open
 
 - **Smaller download (`--lite`):** Append `--lite` to `nooncut setup` (or `Install.cmd --lite`) to skip the 1.62 GB Whisper Turbo model and use the compact `base` model.
 - **PowerShell note:** Use `npx.cmd` if PowerShell blocks the `npx` shim. Run `nooncut doctor` to verify FFmpeg, Python, Chrome/Edge, and models.
-- **Updates:** Run `nooncut check-update` to check for a new release, then `nooncut update` to apply it with SHA-256 verification.
+- **Updates:** The editor and your agent tell you when there is a new version. Run `nooncut update` to install it with SHA-256 verification, or `nooncut check-update` to look now. Nooncut asks GitHub once a day; set `LUME_NO_UPDATE_CHECK=1` to turn that off.
 - **Linux x64 &amp; Apple Silicon (experimental):** Install Node 22.19+, Python 3.12 with `venv`, FFmpeg (`libx264` + `libass`), `ffprobe`, `curl`, and Chrome/Chromium, then run the same setup command above. Add `~/.local/bin` to `PATH` if needed.
 - **Licensing:** Remotion is optional; review the [Remotion license](https://www.remotion.dev/license) before rendering with `--engine remotion`.
 
@@ -218,7 +218,7 @@ Full CLI reference and environment tuning flags (`LUME_ENCODER`, `LUME_WHISPER_B
 
 ## Privacy, Security, License & Contributing
 
-- **Local by default:** Media stays on your machine. External web capture, remote reference studies, paid generation quotes, and update checks are explicit opt-in actions. Read [SECURITY.md](SECURITY.md) for the full threat model and MCP permission flags.
+- **Local by default:** Media stays on your machine. External web capture, remote reference studies and paid generation quotes are explicit opt-in actions. The only automatic request asks GitHub once a day for the latest version number, and you can turn it off. Read [SECURITY.md](SECURITY.md) for the full threat model and MCP permission flags.
 - **License (GNU AGPL-3.0 + Dual Licensing):** Nooncut is free and open-source software licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0-only)](LICENSE). Modifications or hosted/networked services built on Nooncut must also be shared under AGPL-3.0. For commercial, agency, or closed-source licensing inquiries, contact the maintainer via GitHub.
 - **Name and logo:** You can build on the code. Give your version its own name and logo. [TRADEMARK.md](TRADEMARK.md) says what you can do without asking.
 - **Contribute or share feedback:** Star the repo if Nooncut helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/nooncut/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests are covered by a short [contributor agreement](CLA.md). Run `npm run ci` locally to verify syntax, docs, packaging, and all tests before opening a pull request. Keep private footage, transcripts, local session URLs, and credentials out of public issues.

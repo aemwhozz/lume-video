@@ -333,4 +333,4 @@ nooncut check-update
 nooncut update
 ```
 
-A consulta de atualizações é manual por omissão. Podes ativar a consulta diária ao abrir o editor com `LUME_UPDATE_CHECK=1`. A variável `LUME_NO_UPDATE_CHECK=1` tem prioridade. O comando de atualização verifica o SHA-256 do ZIP contra os metadados da release e atualiza a CLI, o editor e as skills. Os projetos ficam nas respetivas pastas. Para consultar o histórico e os testes, lê [app-info.md](app-info.md).
+O editor e o teu agente avisam quando há uma versão nova. Para isso, o Nooncut consulta o GitHub uma vez por dia, sem enviar dados dos teus projetos. Para desligar a consulta, usa `LUME_NO_UPDATE_CHECK=1`. Nada é instalado sem correres `nooncut update`. O comando de atualização verifica o SHA-256 do ZIP contra os metadados da release e atualiza a CLI, o editor e as skills. Os projetos ficam nas respetivas pastas. Para consultar o histórico e os testes, lê [app-info.md](app-info.md).

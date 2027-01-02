@@ -17,7 +17,7 @@ Use `nooncut` (from source: `node <repo>/nooncut.mjs`). See `nooncut capabilitie
 
 **No clear direction?** ("I want to use Nooncut") Run `nooncut brief --json` and show each round with your button tool (AskUserQuestion, or numbered options). Adapt the three ideas to the subject, recommend one, prove a short test. Skip if the request is specific.
 
-- **Install:** `npx --yes --package=https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.tgz nooncut setup` (`--lite`: no 1.62 GB model). **Check:** `nooncut doctor` · **Update:** `nooncut update`.
+- **Install:** `npx --yes --package=https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.tgz nooncut setup` (`--lite`: no 1.62 GB model). **Check:** `nooncut doctor` · **Update:** `nooncut update`. If a command says a new version is available, tell the user once and update only if they agree.
 
 ## 2. Route by Objective
 

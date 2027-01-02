@@ -28,7 +28,7 @@ Combine flags only when needed. To revoke permissions, disconnect the MCP sessio
 
 ## Network Access
 
-Installation downloads pinned dependencies, speech models, and fonts (plus optional browser/FFmpeg runtimes). Update checks are **manual by default** (`nooncut check-update` / `nooncut update`); set `LUME_UPDATE_CHECK=1` to opt into daily checks on `nooncut serve`, or `LUME_NO_UPDATE_CHECK=1` to force-disable them.
+Installation downloads pinned dependencies, speech models, and fonts (plus optional browser/FFmpeg runtimes). While the editor or the MCP server is open, Nooncut **asks the public GitHub release page once a day** if there is a newer version. The request carries no project, file or personal data, only the name `Nooncut-Updater`; GitHub sees the IP address, as with any visit. Set `LUME_NO_UPDATE_CHECK=1` to turn it off. Nothing is installed without `nooncut update`.
 
 Web capture (`nooncut showcase --allow-web`), remote reference analysis (`nooncut watch --allow-web`), external avatars, and optional provider quotes are strictly opt-in commands. Third-party services apply their own terms and retention policies.
 

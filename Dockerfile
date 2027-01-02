@@ -9,6 +9,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     DO_NOT_TRACK=1 \
     HYPERFRAMES_NO_TELEMETRY=1 \
     HYPERFRAMES_NO_UPDATE_CHECK=1 \
+    LUME_NO_UPDATE_CHECK=1 \
     LUME_CHROME=/usr/bin/chromium
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

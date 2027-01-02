@@ -82,10 +82,10 @@ export const maxUpload=64*1024**3;
 export function checkUploadSize(bytes){
  if(!Number.isSafeInteger(bytes)||bytes<0||bytes>maxUpload)throw Error('Maximum 64 GiB per file in the browser app. Use the CLI for larger originals.');
 }
-export function privacyInfo(){
- return {updates:process.env.LUME_UPDATE_CHECK==='1'&&process.env.LUME_NO_UPDATE_CHECK!=='1'?'daily-on-serve':'manual',app:'127.0.0.1',mcp:{transport:'stdio',transports:['stdio','streamable-http'],default:'metadata',permissions:['--share-text','--share-media','--write']},
+export function privacyInfo(checks=false){
+ return {updates:checks?'daily':'manual',app:'127.0.0.1',mcp:{transport:'stdio',transports:['stdio','streamable-http'],default:'metadata',permissions:['--share-text','--share-media','--write']},
   handoff:{default:'chat',transcripts:'opt-in',local:'includes file names and local directory'},
-  external:'Installation, updates, web capture, remote reference analysis, authorized provider quotes and avatar services are separate choices.',
+  external:'The daily check asks GitHub for the latest version number and sends no project data. Installation, updates, web capture, remote reference analysis, authorized provider quotes and avatar services are separate choices.',
   retained:'Copies, previews, transcripts, notes and versions remain in the project. Excluding a clip does not erase it.',
   limitations:'This policy describes Nooncut. It cannot restrict a separate agent with shell or filesystem access, browser extensions, system sync or a compromised device.'};
 }
