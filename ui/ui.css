@@ -26,7 +26,9 @@ footer{justify-content:space-between;min-height:36px;gap:20px}#message{position:
 #tlForm label{display:block;margin:16px 0 7px;font-weight:500}#tlForm label.tlCheck{display:flex;align-items:center;gap:8px;font-size:14px}
 .tlCheck input{accent-color:var(--warm);width:16px;height:16px;margin:0}#tlForm select,#tlResult input{width:100%;min-width:0;padding:10px 12px;border-radius:6px;border:1px solid #3e4143;background:#101213}
 #tlCreate{width:100%;padding:12px;font-size:15px}#tlResult input{margin:18px 0 12px}#tlResult .row{flex-wrap:wrap}
+nav button,#saved,#tlOpen,#save{white-space:nowrap}@media(max-width:1400px){header{gap:10px}nav{gap:2px}nav button{padding-inline:10px}#project{padding-left:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:1160px){#saved,#project{display:none}header{gap:9px}nav{gap:0}nav button{font-size:12px;padding:8px}}
+@media(max-width:940px){header{flex-wrap:wrap;height:auto;padding-block:12px}.brand{margin-right:auto}nav{order:4;width:100%;justify-content:space-between}}
 @media(max-width:760px){#tlOpen{margin-left:auto}#save{margin-left:0}nav button{padding:7px 4px}#timelineDialog{padding:17px}}
 @media(max-width:380px){.brand svg{display:none}.brand{font-size:23px}#tlOpen,#save{padding:7px}nav button{font-size:11px}}
 #live{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(560px,92vw);padding:11px 18px;background:#2a2620;border:1px solid var(--warm);border-radius:999px;font-size:14px;z-index:5;pointer-events:none}#live[hidden]{display:none}

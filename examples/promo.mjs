@@ -1,6 +1,6 @@
-// The film that presents Lume. One line leads it: the cursor that writes the request becomes the cut, the horizon,
+// The film that presents Nooncut. One line leads it: the cursor that writes the request becomes the cut, the horizon,
 // the playhead and, at the end, the stroke of the logo. Every option starts the same way: a request, then what it does.
-// The pictures are drawn here, Lume edits them. The captions, grades, joins and the editor are the real ones,
+// The pictures are drawn here, Nooncut edits them. The captions, grades, joins and the editor are the real ones,
 // prepared by examples/promo-stock.mjs.
 //   node examples/promo.mjs STOCK                 make the project, or change the one you have
 //   node examples/promo.mjs STOCK proof 1.2,3.4   draw only these seconds of the footage
@@ -25,7 +25,7 @@ if(!stock){console.error('Run: node examples/promo.mjs STOCK [proof SECONDS | so
 // The music is Happy Dance by HoliznaCC0 (CC0), at 120 beats per minute. See docs/films/SOURCES.md.
 // `scenes` holds the second of each change of picture.
 const beat=.5,finish=68.5,scenes={ask:0,sun:2,owl:5,sea:8,strip:10,editor:16,both:22,cut:24,captions:28,joins:32,looks:38,find:42,shapes:46,past:50,files:54,home:58,open:60,end:62};
-// Every change of picture lands on a beat of the music. From `cut` to `open` the shots are joined by Lume: a join lasts
+// Every change of picture lands on a beat of the music. From `cut` to `open` the shots are joined by Nooncut: a join lasts
 // twelve frames and its middle is the beat, so those shots start six frames early and end six frames late.
 const joins={cut:'slideup',captions:'smoothleft',joins:'wipeup',looks:'radial',find:'smoothup',shapes:'circleopen',past:'slideleft',files:'smoothdown',home:'slideup',open:'circleopen'};
 const join=.4,ids=Object.keys(scenes),early=id=>joins[id]?join/2:0;
@@ -184,7 +184,7 @@ async function setup({fonts,words,strip,places,code,names,shelf}){
    g.save();g.beginPath();g.rect(a,0,b-a,A);g.clip();g.drawImage(p,0,0,W,A);const y=between(-150,A-150,out(span(u,.9+i*.09,1.35+i*.09)));layout(n.toUpperCase(),a+24,y,i===3?between(272,620,open):272,112).draw(99,cream);if(i&&open<1)box(a-2,0,4,A,cream);g.restore()}
   request('looks',u,hot,cream,ink);
  }
- // Every recording that comes with Lume, drawn from its own sound.
+ // Every recording that comes with Nooncut, drawn from its own sound.
  function find(u){
   box(0,0,W,H,green);const cols=7,cw=W/cols,ch=A/7,hit=new Set(['birds-day','birds-many','wings','owl']),pick=smooth(span(u,1.05,1.45)),grow=smooth(span(u,1.55,1.95));
   const cell=([name,,peaks],x,y,w,h,a,big)=>{g.globalAlpha=a;if(hit.has(name)&&pick>0)box(x+5,y+5,w-10,h-10,sun,12);const on=hit.has(name)&&pick>.5,bars=big?150:30,each=(w-(big?120:36))/bars;g.fillStyle=on?ink:'#8fd6b4';
@@ -214,23 +214,23 @@ async function setup({fonts,words,strip,places,code,names,shelf}){
   all.forEach(([n,paper,color],i)=>{const q=out(span(u,1.2+i*.25,1.55+i*.25)),x=i%3*640,y=Math.floor(i/3)*(A/2);if(q<=0)return;g.save();g.beginPath();g.rect(x,y+(1-q)*A/2,640,A/2*q+1);g.clip();box(x,y,640,A/2+1,paper);layout(n,x+44,y+64+(1-q)*200,552,A/2-128).draw(99,color);g.restore()});
   request('files',u,cream,ink);
  }
- const rows=[[['passagens',16/9],['luz',9/16],['metamorfose',1],['orbita',16/9]],[['atelier',9/16],['legendas',16/9],['vira',1],['sons',16/9]],[['demo',16/9],['model-01',9/16],['lume',800/272]]];
- const count={vira:84,lume:60};
+ const rows=[[['passagens',16/9],['luz',9/16],['metamorfose',1],['orbita',16/9]],[['atelier',9/16],['legendas',16/9],['vira',1],['sons',16/9]],[['demo',16/9],['model-01',9/16],['nooncut',800/272]]];
+ const count={vira:84,nooncut:60};
  async function wall(u,zoom){
   g.save();g.translate(W/2,H/2);g.scale(zoom,zoom);const meta=[1066,171],go=clamp((zoom-1)/(5.15-1));g.translate(-between(W/2,meta[0],go),-between(H/2,meta[1],go));let y=-16;
   for(const row of rows){const h=W/row.reduce((s,[,r])=>s+r,0);let x=0;for(const [name,r] of row){const w=h*r,max=count[name]||108,f=await picture('tile-'+name+'/'+nth(name==='metamorfose'?Math.min(107,(1.58+u)*30):Math.min(max-1,(u*30+10)%max)));g.drawImage(f,x,y,w+1,h+1);x+=w}y+=h}g.restore();
  }
  async function end(u){
-  box(0,0,W,H,ink);const zoom=between(5.15,1,smooth(span(u,.55,1.75))),shut=smooth(span(u,2.35,3.05)),cx=between(W/2,390,shut),cy=between(H/2,470,shut),r=between(1130,262,shut);
+  box(0,0,W,H,ink);const zoom=between(5.15,1,smooth(span(u,.55,1.75))),shut=smooth(span(u,2.35,3.05)),R=205,cx=between(W/2,128+R,shut),cy=between(H/2,470,shut),r=between(1130,R,shut);
   if(u<3.15){g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();if(shut>0){g.translate(cx,cy);const k=between(1,.5,shut);g.scale(k,k);g.translate(-W/2,-H/2)}await wall(u,zoom);g.restore()}
-  const ring=u-3.05;if(ring>0)for(let k=0;k<5;k++){const q=ring*1.1-k*.16;if(q<=0||q>1.5)continue;g.globalAlpha=.5*(1-q/1.5);g.strokeStyle=sun;g.lineWidth=7;g.beginPath();g.arc(cx,cy,262+q*1000,0,Math.PI*2);g.stroke()}g.globalAlpha=1;
+  const ring=u-3.05;if(ring>0)for(let k=0;k<5;k++){const q=ring*1.1-k*.16;if(q<=0||q>1.5)continue;g.globalAlpha=.5*(1-q/1.5);g.strokeStyle=sun;g.lineWidth=7;g.beginPath();g.arc(cx,cy,R+q*1000,0,Math.PI*2);g.stroke()}g.globalAlpha=1;
   // The real logo: a circle, a lit half and the line.
   const on=smooth(span(u,2.9,3.2)),sway=ring>0?Math.sin(ring*26)*9*Math.exp(-ring*3.2):0;
-  g.save();g.translate(cx+sway,cy);const k=262/14;g.scale(k,k);g.translate(-16,-16);if(shut>0){g.globalAlpha=shut;g.strokeStyle=cream;g.lineWidth=1.4;g.beginPath();g.arc(16,16,14,0,Math.PI*2);g.stroke()}
+  g.save();g.translate(cx+sway,cy);const k=R/14;g.scale(k,k);g.translate(-16,-16);if(shut>0){g.globalAlpha=shut;g.strokeStyle=cream;g.lineWidth=1.4;g.beginPath();g.arc(16,16,14,0,Math.PI*2);g.stroke()}
   if(on>0){g.globalAlpha=on;g.beginPath();g.arc(16,16,13.4,0,Math.PI*2);g.fillStyle=ink;g.fill();g.fillStyle=cream;g.fill(new Path2D('M18 2a14 14 0 0 0 0 28C7 23 8 9 18 2'))}g.restore();g.globalAlpha=1;
-  const slash=smooth(span(u,2.05,2.35)),long=between(2400,574,shut);if(slash>0){g.save();g.translate(cx+sway,cy);g.rotate(Math.atan2(-20,22));box(-long/2,-between(13,14,shut),long*slash,28,hot);g.restore()}
-  const w=smooth(span(u,3.05,3.55));if(w>0){g.save();g.beginPath();g.rect(700,100,1220,690);g.clip();g.font='400 470px Georgia';g.letterSpacing='-20px';g.textAlign='left';g.fillStyle=cream;g.fillText('Lume',715,632+(1-w)*480);const x=715+g.measureText('Lume').width+22;if(w>=1&&(u<3.9||Math.floor((u-3.9)/.5)%2===1||u>5.9))box(x,270,26,372,hot);g.restore()}
-  const l=smooth(span(u,3.75,4.2));if(l>0){g.globalAlpha=l;g.letterSpacing='0px';g.font='600 60px "sans"';g.textAlign='left';g.fillStyle=sun;g.fillText(words.end,128,930);g.font='500 46px "sans"';g.textAlign='right';g.fillStyle=cream;g.fillText('github.com/aemwhozz/lume-video',1792,930);g.globalAlpha=1}
+  const slash=smooth(span(u,2.05,2.35)),long=between(2400,450,shut);if(slash>0){g.save();g.translate(cx+sway,cy);g.rotate(Math.atan2(-20,22));box(-long/2,-between(13,11,shut),long*slash,between(28,22,shut),hot);g.restore()}
+  const w=smooth(span(u,3.05,3.55));if(w>0){g.save();g.beginPath();g.rect(570,100,1350,690);g.clip();g.font='400 330px Georgia';g.letterSpacing='-12px';g.textAlign='left';g.fillStyle=cream;g.fillText('Nooncut',594,584+(1-w)*480);const x=594+g.measureText('Nooncut').width+22;if(w>=1&&(u<3.9||Math.floor((u-3.9)/.5)%2===1||u>5.9))box(x,330,20,262,hot);g.restore()}
+  const l=smooth(span(u,3.75,4.2));if(l>0){g.globalAlpha=l;g.letterSpacing='0px';g.font='600 60px "sans"';g.textAlign='left';g.fillStyle=sun;g.fillText(words.end,128,930);g.font='500 46px "sans"';g.textAlign='right';g.fillStyle=cream;g.fillText('github.com/aemwhozz/nooncut',1792,930);g.globalAlpha=1}
  }
  const still=()=>c.toDataURL('image/jpeg',.96).split(',')[1];
  window.frame=async ([id,t])=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
@@ -256,7 +256,7 @@ async function draw(list,folder){
 if(mode==='proof'){
  const folder=fs.mkdtempSync(path.join(dir,'proof-'));await draw(option.split(',').map(Number),folder);console.log(folder);
 }else if(mode==='export'){
- if(option!=='approved'){console.error('Play it first: lume serve '+home+' --open');process.exit(1)}
+ if(option!=='approved'){console.error('Play it first: nooncut serve '+home+' --open');process.exit(1)}
  approve(open(home),'all',open(home).edit.revision);const result=await render(open(home));console.log(result.file);
 }else{
  if(mode!=='sound'){
@@ -299,7 +299,7 @@ if(mode==='proof'){
  real('rain',at.home+.1,'Rain falls outside the screen',{gain:2,start:true,seconds:2.1});real('rip',at.open+1.2,'The sheet tears open',{gain:3});
  real('splash-big',at.end+.6,'The fish lands and water jumps',{gain:3});real('bell',at.end+3.1,'The line strikes the circle like a clapper',{gain:4});
  act([...ops,{op:'mix',fields:{voice:'original',lufs:null}}]);
- // Low, and lower still while a sound plays: Lume ducks the music under everything else.
+ // Low, and lower still while a sound plays: Nooncut ducks the music under everything else.
  music(open(home),path.join(root,'docs','films','promo-music.ogg'),{revision:open(home).edit.revision,gain:-6,bpm:60/beat});
  console.log(home,'· end at',(starts.at(-1)+finish-scenes.end).toFixed(2),'s');
 }

@@ -8,7 +8,7 @@ The GIFs are silent excerpts exported by Nooncut. Click a preview to [watch the 
 
 ## 01　Model 01
 
-**9:16**　·　10 s　·　[Watch](https://aemwhozz.github.io/lume-video/#model-01)　·　[MP4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4)　·　[GIF](films/model-01.gif)　·　[Build the 3D study](../nooncut/references/creative.md)
+**9:16**　·　10 s　·　[Watch](https://aemwhozz.github.io/lume-video/#model-01)　·　[MP4](https://aemwhozz.github.io/lume-video/films/model-01.mp4)　·　[GIF](films/model-01.gif)　·　[Build the 3D study](../nooncut/references/creative.md)
 
 A moving light picks out the grooves in a volume dial. The meter follows 47 frequency bands in the score. A fictional device rendered with WebGL, with original music and foley made for this film using Sound.
 
@@ -18,7 +18,7 @@ A moving light picks out the grooves in a volume dial. The meter follows 47 freq
 
 ## 02　Vira
 
-**1:1**　·　4.8 s　·　[Watch](https://aemwhozz.github.io/lume-video/#vira)　·　[MP4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/vira.mp4)　·　[GIF](films/vira.gif)　·　[Render the poster](../examples/titles.mjs)
+**1:1**　·　4.8 s　·　[Watch](https://aemwhozz.github.io/lume-video/#vira)　·　[MP4](https://aemwhozz.github.io/lume-video/films/vira.mp4)　·　[GIF](films/vira.gif)　·　[Render the poster](../examples/titles.mjs)
 
 A square poster for a fictional Lisbon studio. Four beats change the type, rotation and colour. The word stays readable as the composition changes.
 
@@ -28,7 +28,7 @@ A square poster for a fictional Lisbon studio. Four beats change the type, rotat
 
 ## 03　Órbita
 
-**16:9**　·　12 s　·　[Watch](https://aemwhozz.github.io/lume-video/#orbita)　·　[MP4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/orbita.mp4)　·　[GIF](films/orbita.gif)　·　[Study the motion](../nooncut/references/movement.md)
+**16:9**　·　12 s　·　[Watch](https://aemwhozz.github.io/lume-video/#orbita)　·　[MP4](https://aemwhozz.github.io/lume-video/films/orbita.mp4)　·　[GIF](films/orbita.gif)　·　[Study the motion](../nooncut/references/movement.md)
 
 A fine line coils into a ribbon, passes through the title and opens out into a lunar surface. The same circular movement connects the cuts.
 
@@ -38,7 +38,7 @@ A fine line coils into a ribbon, passes through the title and opens out into a l
 
 ## 04　Cut by word
 
-**16:9**　·　25.5 s　·　[Watch](https://aemwhozz.github.io/lume-video/#demo)　·　[MP4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/demo.mp4)　·　[GIF](films/demo.gif)　·　[Plan a walkthrough](../nooncut/references/showcase.md)
+**16:9**　·　25.5 s　·　[Watch](https://aemwhozz.github.io/lume-video/#demo)　·　[MP4](https://aemwhozz.github.io/lume-video/films/demo.mp4)　·　[GIF](films/demo.gif)　·　[Plan a walkthrough](../nooncut/references/showcase.md)
 
 A stylised walkthrough of a Portuguese editing session. Follow the search, the word removal and the comparison between Reels and Stories. Captured interface details are part of a composed film.
 
@@ -48,21 +48,21 @@ A stylised walkthrough of a Portuguese editing session. Follow the search, the w
 
 ## 05　Atelier
 
-**9:16**　·　47 s　·　[Watch](https://aemwhozz.github.io/lume-video/#atelier)　·　[MP4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/atelier.mp4)　·　[GIF](films/atelier.gif)　·　[Try the editorial profiles](../nooncut/references/audiences.md)
+**9:16**　·　47 s　·　[Watch](https://aemwhozz.github.io/lume-video/#atelier)　·　[MP4](https://aemwhozz.github.io/lume-video/films/atelier.mp4)　·　[GIF](films/atelier.gif)　·　[Try the editorial profiles](../nooncut/references/audiences.md)
 
 Eight illustrated openings for different audiences. A record sleeve, a bakery poster and a ceramic pattern call for different lettering and timing.
 
 <p align="center"><a href="https://aemwhozz.github.io/lume-video/#atelier"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/atelier.jpg"><img src="films/atelier.gif" width="270" alt="A vinyl record turns beneath the title Ficou na fita in a portrait design."></picture></a></p>
 
-<a name="lume"></a>
+<a name="nooncut"></a>
 
-## 06　Lume
+## 06　Nooncut
 
-**1800 × 610**　·　4 s　·　[Watch](https://aemwhozz.github.io/lume-video/#lume)　·　[MP4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume.mp4)　·　[GIF](films/lume.gif)　·　[Render the masthead](../examples/titles.mjs)
+**1800 × 610**　·　4 s　·　[Watch](https://aemwhozz.github.io/lume-video/#nooncut)　·　[MP4](https://aemwhozz.github.io/lume-video/films/nooncut.mp4)　·　[GIF](films/nooncut.gif)　·　[Render the masthead](../examples/titles.mjs)
 
 An animated masthead for this repository. Curves pass through each other at different speeds while the small playhead marks one lap.
 
-<p align="center"><a href="https://aemwhozz.github.io/lume-video/#lume"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/lume.jpg"><img src="films/lume.gif" width="850" alt="Fine copper lines drift behind a cream Lume wordmark."></picture></a></p>
+<p align="center"><a href="https://aemwhozz.github.io/lume-video/#nooncut"><picture><source media="(prefers-reduced-motion: reduce)" srcset="films/nooncut.jpg"><img src="films/nooncut.gif" width="850" alt="Fine copper lines drift behind a cream Nooncut wordmark."></picture></a></p>
 
 <a name="metamorfose"></a>
 

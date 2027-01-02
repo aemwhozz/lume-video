@@ -1,4 +1,4 @@
-// The pictures examples/promo.mjs needs: pieces of the gallery films, the grades and captions of Lume itself,
+// The pictures examples/promo.mjs needs: pieces of the gallery films, the grades and captions of Nooncut itself,
 // and the real editor photographed step by step.
 // The request in the editor is typed and sent for real. The answer is a real change to a copy of the project.
 //   node examples/studies.mjs legendas, then sons, then passagens with "export approved"
@@ -24,14 +24,14 @@ if(!joined){console.error('First run: node examples/studies.mjs passagens, then 
 const frames=(name,input,before,after=[])=>{const to=path.join(stock,name);fs.mkdirSync(to,{recursive:true});video(['-y',...before,'-i',input,...after,'-start_number',0,path.join(to,'%04d.jpg')])};
 frames('sea',path.join(films,'legendas','footage.mp4'),['-ss',13],['-q:v',2]);
 frames('sons',path.join(films,'sons','footage.mp4'),[],['-t',8.5,'-q:v',2]);
-for(const n of ['metamorfose','passagens','sons','luz','legendas','model-01','vira','orbita','demo','atelier','lume'])
+for(const n of ['metamorfose','passagens','sons','luz','legendas','model-01','vira','orbita','demo','atelier','nooncut'])
  frames('tile-'+n,path.join(root,'docs','films',n+'.mp4'),['-ss',2],['-t',3.6,'-vf',"fps=30,scale=w='if(gt(iw,ih),800,540)':h=-2",'-q:v',3]);
 
 // The joins film, with the sound it was exported with.
 frames('joins',joined,['-ss',4.4],['-t',6.2,'-vf','scale=1478:-2','-q:v',2]);video(['-y','-ss',4.4,'-i',joined,'-t',6.2,'-vn','-c:a','pcm_s16le',path.join(stock,'joins.wav')]);
-// One sunset in the six grades of Lume.
+// One sunset in the six grades of Nooncut.
 for(const [n,filter] of Object.entries(grades))frames('look-'+n,path.join(films,'legendas','footage.mp4'),['-ss',8.3],['-t',4.6,'-vf',[filter,'crop=1920:830:0:250'].filter(Boolean).join(','),'-q:v',3]);
-// The four caption styles, written by the caption engine of Lume over four hours of the same sea.
+// The four caption styles, written by the caption engine of Nooncut over four hours of the same sea.
 for(const [i,style] of ['classic','karaoke','pill','pop'].entries()){
  const words='The words light up as you speak'.split(' ').map((text,k)=>({text,startMs:1200+k*250,endMs:1420+k*250})),file=path.join(stock,style+'.ass'),h=207;
  fs.writeFileSync(file,buildAss({w:1920,h,s:{ink:'#f4ead6',accent:'#ffcf3f',paper:'#121212',captionFont:'Hanken Grotesk',captionStyle:style},box:{left:24,right:3,bottom:24},captions:[{text:words.map(w=>w.text).join(' '),words,startMs:0,endMs:9000,size:92}]}));

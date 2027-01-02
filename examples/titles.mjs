@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-// Run from a Lume source checkout with the shared runtime installed.
+// Run from a Nooncut source checkout with the shared runtime installed.
 // node examples/titles.mjs proof produces sample frames. Omit proof to render both complete films.
 import {fileURLToPath} from 'node:url';
 import {playwright,chrome,video} from '../core.mjs';
@@ -46,8 +46,8 @@ await page.evaluate(async fonts=>{
   g.globalCompositeOperation='source-over';
   g.save();g.translate(900,305);g.scale(1.6,1);g.translate(-900,-305);halo(900,305,510,'#09090dfd');halo(900,305,368,'#09090dea');g.restore();
   const c=cream;
-  text('Lume',888,389,0,312,c,-17);
-  text('V I D E O',903,465,2,23,sand,6);
+  text('Nooncut',893,389,0,312,c,-17);
+  text('V I D E O   E D I T O R',903,465,2,23,sand,6);
   g.save();g.translate(894,114);g.rotate(.08*sin(a));g.strokeStyle=sand;g.lineWidth=2.5;
   g.beginPath();g.arc(0,0,28,0,tau);g.stroke();g.fillStyle=sand;g.beginPath();g.arc(0,0,28,1.47,4.86);g.bezierCurveTo(-14,-16,-14,16,3,28);g.fill();
   g.beginPath();g.moveTo(-22,20);g.lineTo(22,-20);g.stroke();g.restore();
@@ -94,14 +94,14 @@ await page.evaluate(async fonts=>{
   const k=ease((q-.76)/.24);if(k>0){g.save();g.translate(540,540);g.rotate((1-k)*1.2);g.fillStyle=bg[(step+1)%4];g.fillRect(-900,-900,1800,1800*k);g.restore()}
  }
  window.draw=(name,t)=>{
-  const h=name==='lume';c.width=h?1800:1080;c.height=h?610:1080;
+  const h=name==='nooncut';c.width=h?1800:1080;c.height=h?610:1080;
   if(h)hero(t);else poster(t);
   return c.toDataURL('image/png').split(',')[1];
  };
 },fonts);
-for(const name of ['lume','vira']){
+for(const name of ['nooncut','vira']){
  const folder=path.join(dir,name);fs.mkdirSync(folder,{recursive:true});
- const n=name==='lume'?120:144;
+ const n=name==='nooncut'?120:144;
  for(const i of process.argv[2]==='proof'?[0,17,36,55,84,125]:Array.from({length:n},(_,i)=>i)){
   if(i>=n)continue;const data=await page.evaluate(([name,t])=>window.draw(name,t),[name,i/n]);
   fs.writeFileSync(folder+'/'+String(i).padStart(4,'0')+'.png',Buffer.from(data,'base64'));

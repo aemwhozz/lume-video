@@ -29,9 +29,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
-  <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
-  <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/orbita.mp4">Órbita · Motion</a><br>
+  <a href="https://aemwhozz.github.io/lume-video/films/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
+  <a href="https://aemwhozz.github.io/lume-video/films/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
+  <a href="https://aemwhozz.github.io/lume-video/films/orbita.mp4">Órbita · Motion</a><br>
   <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/lume-films.zip">download the first six films with an offline player</a>.</sub>
 </p>
 
@@ -137,7 +137,7 @@ nooncut start --open
 
 ### From the Command Line
 
-**Instant clip or GIF** (try with [model-01.mp4](https://github.com/aemwhozz/lume-video/releases/download/v1.7.0/model-01.mp4)):
+**Instant clip or GIF** (try with [model-01.mp4](https://aemwhozz.github.io/lume-video/films/model-01.mp4)):
 
 ```sh
 # Find visual changes & sound cues
