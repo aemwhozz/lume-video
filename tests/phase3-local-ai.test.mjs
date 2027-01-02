@@ -131,11 +131,12 @@ test('local speaker diarization separates two distinct voices offline and ASS ti
     '  {"text":"Second","start":4.55,"end":4.95},{"text":"voice","start":5.0,"end":5.45},',
     ']',
     'out_w, speakers = diarize_words(audio, words, sr=sr)',
-    'print(json.dumps({"speakers": speakers, "labels": [w["speaker"] for w in out_w]}))',
+    'print(json.dumps({"speakers": speakers, "labels": [w["speaker"] for w in out_w], "sklearn": "sklearn" in sys.modules}))',
   ].join('\n');
   const parsed = JSON.parse(run(py, ['-c', script, app], app));
   assert.deepEqual(parsed.speakers, ['S1', 'S2']);
   assert.deepEqual(parsed.labels, ['S1', 'S1', 'S2', 'S2', 'S1', 'S1', 'S2', 'S2']);
+  assert.equal(parsed.sklearn, false, 'Smart App Control can block scikit-learn, so speaker separation must not load it');
 
   // Verify ASS speaker tinting for S2 vs default S1
   const ass = buildAss({

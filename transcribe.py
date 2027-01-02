@@ -54,6 +54,35 @@ def _extract_turn_embedding(segment_audio: np.ndarray, sr: int = 16000) -> np.nd
     return feat / norm if norm > 1e-8 else feat
 
 
+def _cut_tree(tree: np.ndarray, count: int, k: int) -> list[int]:
+    """Labels for k groups: replay the first count - k merges of a SciPy linkage tree."""
+    groups = {i: [i] for i in range(count)}
+    for step in range(count - k):
+        a, b = int(tree[step, 0]), int(tree[step, 1])
+        groups[count + step] = groups.pop(a) + groups.pop(b)
+    labels = [0] * count
+    for lbl, members in enumerate(groups.values()):
+        for i in members:
+            labels[i] = lbl
+    return labels
+
+
+def _silhouette(dists: np.ndarray, labels: list[int]) -> float:
+    """Mean silhouette from a distance matrix. A group of one scores 0."""
+    marks = np.eye(max(labels) + 1)[labels]
+    sizes = marks.sum(axis=0)
+    sums = dists @ marks
+    rows = np.arange(len(labels))
+    own_size = sizes[labels]
+    own = sums[rows, labels] / np.maximum(own_size - 1, 1)
+    means = sums / sizes
+    means[rows, labels] = np.inf
+    other = means.min(axis=1)
+    widest = np.maximum(own, other)
+    scores = np.divide(other - own, widest, out=np.zeros_like(own), where=widest > 0)
+    return float(np.where(own_size > 1, scores, 0.0).mean())
+
+
 def diarize_words(audio: np.ndarray, words: list[dict], sr: int = 16000, num_speakers: int | None = None) -> tuple[list[dict], list[str]]:
     if not words:
         return words, []
@@ -79,15 +108,17 @@ def diarize_words(audio: np.ndarray, words: list[dict], sr: int = 16000, num_spe
         i1 = min(len(audio), max(i0 + 400, int(round(t[-1]["end"] * sr))))
         seg = audio[i0:i1]
         embeddings.append(_extract_turn_embedding(seg, sr))
-    X = np.vstack(embeddings)
+    X = np.vstack(embeddings).astype(np.float64)
 
     # Check pairwise cosine spread before clustering
     sim = np.clip(X @ X.T, -1.0, 1.0)
     dists = 1.0 - sim
+    np.fill_diagonal(dists, 0.0)
     max_dist = float(np.max(dists))
 
-    from sklearn.cluster import AgglomerativeClustering
-    from sklearn.metrics import silhouette_score
+    # SciPy directly, not scikit-learn: Windows Smart App Control can block scikit-learn's files.
+    from scipy.cluster.hierarchy import linkage
+    tree = linkage(dists[np.triu_indices(len(turns), 1)], method="average")
 
     if num_speakers is not None:
         k = max(1, min(int(num_speakers), len(turns)))
@@ -97,10 +128,8 @@ def diarize_words(audio: np.ndarray, words: list[dict], sr: int = 16000, num_spe
         best_k, best_score = 1, 0.14
         upper = min(4, len(turns) - 1) if len(turns) > 2 else min(2, len(turns))
         for cand in range(2, upper + 1):
-            labels = AgglomerativeClustering(n_clusters=cand, metric="cosine", linkage="average").fit_predict(X)
-            if len(set(labels)) < 2:
-                continue
-            score = float(silhouette_score(X, labels, metric="cosine")) if len(turns) > cand else max_dist
+            labels = _cut_tree(tree, len(turns), cand)
+            score = _silhouette(dists, labels) if len(turns) > cand else max_dist
             if score > best_score:
                 best_score = score
                 best_k = cand
@@ -109,7 +138,7 @@ def diarize_words(audio: np.ndarray, words: list[dict], sr: int = 16000, num_spe
     if k <= 1:
         raw_labels = [0] * len(turns)
     else:
-        raw_labels = AgglomerativeClustering(n_clusters=k, metric="cosine", linkage="average").fit_predict(X).tolist()
+        raw_labels = _cut_tree(tree, len(turns), k)
 
     # Map cluster IDs to S1, S2, ... chronologically by first appearance
     remap = {}

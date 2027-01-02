@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - A way to support the project, on the project page, in the README and with the Sponsor button on GitHub.
 
+### Fixed
+- Telling speakers apart (`--diarize`) no longer stops when Windows Smart App Control blocks a scikit-learn file. It groups voices with SciPy, by the same method.
+
 ---
 
 ## [2.6.0] - 2027-01-02

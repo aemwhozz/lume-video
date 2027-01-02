@@ -117,7 +117,7 @@ async function main(){
   const ready=[...(windows?[ff,probe]:[]),hf,gsap,chrome,py,path.join(rt,'model/model.bin'),path.join(rt,'lume-scene.jsx')].every(x=>x&&fs.existsSync(x));
   run(probe,['-version']);
   const pkgs=read(path.join(rt,'package.json')).dependencies;
-  const python=run(py,['-c','import faster_whisper,librosa,pypdf,PIL,fontTools,onnxruntime,sklearn;print(faster_whisper.__version__,librosa.__version__,onnxruntime.__version__,sklearn.__version__)']).trim();
+  const python=run(py,['-c','import faster_whisper,librosa,pypdf,PIL,fontTools,onnxruntime,scipy.cluster.hierarchy;print(faster_whisper.__version__,librosa.__version__,onnxruntime.__version__,scipy.__version__)']).trim();
   const browser=await playwright().launch({executablePath:chrome});const version=browser.version();await browser.close();
   const models={rnnoise:fs.existsSync(path.join(app,'models','rnnoise-sh.rnnn')),yunet:fs.existsSync(path.join(app,'models','yunet-face.onnx'))};
   const update=news();
