@@ -32,7 +32,7 @@
   <a href="https://nooncut.eu/films/model-01.mp4">Model 01 · 3D</a> &nbsp; / &nbsp;
   <a href="https://nooncut.eu/films/vira.mp4">Vira · Type</a> &nbsp; / &nbsp;
   <a href="https://nooncut.eu/films/orbita.mp4">Órbita · Motion</a><br>
-  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/nooncut/releases/download/v2.6.0/nooncut-films.zip">download every film with an offline page</a>.</sub>
+  <sub>Choose a title for the full MP4, or <a href="https://github.com/aemwhozz/nooncut/releases/download/v2.6.1/nooncut-films.zip">download every film with an offline page</a>.</sub>
 </p>
 
 ---

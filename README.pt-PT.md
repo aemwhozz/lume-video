@@ -15,7 +15,7 @@ Monta uma gravação a partir da fala e de um pedido criativo. Revê os cortes, 
 <a href="docs/GALLERY.md#orbita"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/orbita.jpg"><img src="docs/films/orbita.gif" alt="A copper ribbon folds around two points of light against a dark sky." width="50.7%"></picture></a>
 </p>
 
-[Ver onze filmes](https://nooncut.eu/) · [Galeria para ver offline](https://github.com/aemwhozz/nooncut/releases/download/v2.6.0/nooncut-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.zip)
+[Ver onze filmes](https://nooncut.eu/) · [Galeria para ver offline](https://github.com/aemwhozz/nooncut/releases/download/v2.6.1/nooncut-films.zip) · [Descarregar o editor](https://github.com/aemwhozz/nooncut/releases/latest/download/nooncut.zip)
 
 ## Um filme, uma Timeline ao vivo
 

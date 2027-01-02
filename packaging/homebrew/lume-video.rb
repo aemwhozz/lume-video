@@ -1,8 +1,8 @@
 class LumeVideo < Formula
   desc "Local, private video editor, CLI, MCP server, and AI agent skill"
   homepage "https://github.com/aemwhozz/nooncut"
-  url "https://github.com/aemwhozz/nooncut/releases/download/v2.6.0/lume-video.tgz"
-  sha256 "84734f45a32f7d5dd974db4df0823fd0d524259a449b0bbc7e0f7fe87d79afff"
+  url "https://github.com/aemwhozz/nooncut/releases/download/v2.6.1/lume-video.tgz"
+  sha256 "e299d11f8da2aec4d0f9a8b32bf4a3e8d2c54f6c7327050e47d611890f9f17ef"
   license "AGPL-3.0-only"
 
   on_macos do
