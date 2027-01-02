@@ -11,7 +11,7 @@ export function motionInfo(){
  return {ranges,blends,curves,kinds:['shape','ribbon','glow'],masks:['square','ellipse','strips'],
   timing:'Layer keys[].at in seconds since the layer start. Scene layers use local time. plan.overlays start and end use film time.',
   example:{kind:'shape',mask:'square',color:'accent',keys:[{at:0,mw:.04,mh:.04},{at:.6,mw:.9,mh:.05,rotate:45,ease:'out'},{at:1,mw:.7,mh:.7,power:1,rotate:90}]},
-  guide:'lume guide movement'};
+  guide:'nooncut guide movement'};
 }
 // A source-driven, editable 12-second motion study. All timing is explicit in the exported JSON.
 export function orbit(file,{title,brand,target='youtube',music,offset=0}){
@@ -86,7 +86,7 @@ export function orbit(file,{title,brand,target='youtube',music,offset=0}){
  return {brand,title,direction:'cinema',target,style,scenes,overlays,...(music?{music}:{})};
 }
 export function draftMotion(root,file,opt){
- check(root&&file&&opt.title&&opt.brand,'Usa lume motion PASTA VIDEO --title TÍTULO --brand MARCA [--music SOM].');
+ check(root&&file&&opt.title&&opt.brand,'Usa nooncut motion PASTA VIDEO --title TÍTULO --brand MARCA [--music SOM].');
  const target=opt.target||'youtube',offset=Number(opt.offset??0);
  check(profiles().some(x=>x.id===target)&&Number.isFinite(offset)&&offset>=0,'Confirma o destino e o início do excerto.');
  const dest=path.resolve(root),name=path.join(dest,'motion.json');
@@ -102,5 +102,5 @@ export function draftMotion(root,file,opt){
  fs.copyFileSync(file,path.join(dest,clip),fs.constants.COPYFILE_EXCL);
  if(sound)fs.copyFileSync(opt.music,path.join(dest,sound),fs.constants.COPYFILE_EXCL);
  write(name,plan);
- return {plan:name,target,issues,frames,copy:checkCopy(plan),audio:sound||null,next:'lume showcase "'+dest+'" "'+name+'" --capture'};
+ return {plan:name,target,issues,frames,copy:checkCopy(plan),audio:sound||null,next:'nooncut showcase "'+dest+'" "'+name+'" --capture'};
 }

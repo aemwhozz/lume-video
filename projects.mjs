@@ -1,5 +1,5 @@
 // Every film on this computer in one list, and what can be done to a whole project.
-// Lume remembers only the folder of each project, in its own folder on this computer.
+// Nooncut remembers only the folder of each project, in its own folder on this computer.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -15,7 +15,7 @@ import {audiences} from '../audiences.mjs';
 import {choices,colors} from '../creative.mjs';
 import {assistants} from '../assistants.mjs';
 
-const folder=t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-fixes-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir};
+const folder=t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-fixes-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir};
 const ui=name=>fs.readFileSync(path.join(app,'ui',name),'utf8');
 function film(t,seconds=4){
  const root=folder(t),raw=path.join(root,'raw.mp4'),words=path.join(root,'words.json'),dir=path.join(root,'film');
@@ -24,7 +24,7 @@ function film(t,seconds=4){
 }
 /** Runs the browser dictionary without a browser. */
 function words(language){
- const window={},document={title:'Lume · Project Editor',documentElement:{},createTreeWalker:()=>({nextNode:()=>false}),querySelectorAll:()=>[]};
+ const window={},document={title:'Nooncut · Project Editor',documentElement:{},createTreeWalker:()=>({nextNode:()=>false}),querySelectorAll:()=>[]};
  const scope={window,document,navigator:{language},NodeFilter:{}};Object.defineProperty(scope,'T',{get:()=>window.T});
  vm.runInNewContext(ui('words.js'),scope);return {T:window.T,document};
 }
@@ -80,7 +80,7 @@ test('unread messages are all delivered, in order, and a full box says so',t=>{
 });
 
 test('serve prints its address and nothing else, and its pages allow the empty icon',async t=>{
- const dir=film(t,2),child=spawn(process.execPath,[path.join(app,'lume.mjs'),'serve',dir],{stdio:['ignore','pipe','inherit']});t.after(()=>child.kill());
+ const dir=film(t,2),child=spawn(process.execPath,[path.join(app,'nooncut.mjs'),'serve',dir],{stdio:['ignore','pipe','inherit']});t.after(()=>child.kill());
  let out='';child.stdout.on('data',d=>out+=d);
  for(let i=0;i<150&&!/http\S+\n/.test(out);i++)await new Promise(r=>setTimeout(r,100));
  await new Promise(r=>setTimeout(r,500));
@@ -107,7 +107,7 @@ test('the app speaks one language at a time',()=>{
  }
  for(const file of ['index.html','desk.html']){
   const html=ui(file).replace(/<(svg|style|script)[^]*?<\/\1>/g,'').replaceAll('&nbsp;','\u00a0').replaceAll('&amp;','&');
-  for(const [,text] of html.replace(/^[^]*?<body>/,'').matchAll(/>([^<>]+)</g))if(/\p{L}{3}/u.test(text)&&!/^(Lume|Timeline|Resolve)$/.test(text.trim())&&!/^(DaVinci|Adobe|Final Cut|OpenTimelineIO)/.test(text)&&!/Storyboard|Zoom/.test(text))assert.notEqual(pt.T(text),text,file+': '+text);
+  for(const [,text] of html.replace(/^[^]*?<body>/,'').matchAll(/>([^<>]+)</g))if(/\p{L}{3}/u.test(text)&&!/^(Nooncut|Timeline|Resolve)$/.test(text.trim())&&!/^(DaVinci|Adobe|Final Cut|OpenTimelineIO)/.test(text)&&!/Storyboard|Zoom/.test(text))assert.notEqual(pt.T(text),text,file+': '+text);
   for(const [,text] of html.matchAll(/(?:title|aria-label|placeholder)="([^"]+)"/g))assert.notEqual(pt.T(text),text,file+': '+text);
  }
  // What the server says: choices, advice and the sentences with a value inside.

@@ -61,7 +61,7 @@ export async function social(root,opt={}){
   const r=p.edit.render;
   source=p.f('exports','review-'+r.key+'.mp4');
   check(digest(source)===r.sha,'A revisão aprovada foi alterada.');
- }else check(/\.(mp4|mov|mkv|webm|m4v)$/i.test(source),'Indica um vídeo local ou um projeto Lume.');
+ }else check(/\.(mp4|mov|mkv|webm|m4v)$/i.test(source),'Indica um vídeo local ou um projeto Nooncut.');
  const m=media(source),v=videoStream(m),seconds=Number(v?.duration||m.format.duration);
  check(v&&Number.isFinite(seconds)&&seconds>0,'Vídeo inválido.');
  check(!['smpte2084','arib-std-b67'].includes(v.color_transfer),'Este exportador requer uma fonte SDR.');

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  One-line installer for Lume Video on Windows x64 (downloads directly from GitHub Releases with SHA-256 verification).
+  One-line installer for Nooncut on Windows x64 (downloads directly from GitHub Releases with SHA-256 verification).
 .EXAMPLE
   irm https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.ps1 | iex
 .EXAMPLE
@@ -27,27 +27,28 @@ if ($nodeOk -ne '1') {
 }
 
 $releaseApi = 'https://api.github.com/repos/aemwhozz/lume-video/releases/latest'
-$headers = @{ 'User-Agent' = 'Lume-Video-Installer' }
+$headers = @{ 'User-Agent' = 'Nooncut-Installer' }
 $release = Invoke-RestMethod -Uri $releaseApi -Headers $headers -UseBasicParsing
-$asset = $release.assets | Where-Object { $_.name -eq 'lume-video.zip' } | Select-Object -First 1
+$asset = foreach ($name in 'nooncut.zip', 'lume-video.zip') { $release.assets | Where-Object { $_.name -eq $name } }
+$asset = $asset | Select-Object -First 1
 if (-not $asset -or -not $asset.browser_download_url) {
-  throw 'Could not locate lume-video.zip in the latest GitHub Release.'
+  throw 'Could not locate nooncut.zip in the latest GitHub Release.'
 }
 
-$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("lume-install-" + [System.Guid]::NewGuid().ToString('N'))
-$zipPath = Join-Path $tmpDir 'lume-video.zip'
+$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("nooncut-install-" + [System.Guid]::NewGuid().ToString('N'))
+$zipPath = Join-Path $tmpDir 'nooncut.zip'
 $extractDir = Join-Path $tmpDir 'pkg'
 
 try {
   New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
-  Write-Host "Downloading Lume Video $($release.tag_name) from GitHub Releases..."
+  Write-Host "Downloading Nooncut $($release.tag_name) from GitHub Releases..."
   Invoke-WebRequest -Uri $asset.browser_download_url -Headers $headers -OutFile $zipPath -UseBasicParsing
 
   if ($asset.digest -and $asset.digest -match '^sha256:([a-f0-9]{64})$') {
     $expected = $Matches[1].ToLowerInvariant()
     $actual = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -ne $expected) {
-      throw "SHA-256 verification failed for lume-video.zip (expected $expected, got $actual)."
+      throw "SHA-256 verification failed for nooncut.zip (expected $expected, got $actual)."
     }
     Write-Host "SHA-256 verified."
   } else {
@@ -57,7 +58,8 @@ try {
   Write-Host "Extracting package..."
   Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
 
-  $installer = Join-Path $extractDir 'lume-video\scripts\engine\install.mjs'
+  $folder = [System.IO.Path]::GetFileNameWithoutExtension($asset.name)
+  $installer = Join-Path $extractDir "$folder\scripts\engine\install.mjs"
   if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
     throw "Expected installer not found at $installer."
   }
@@ -66,13 +68,13 @@ try {
   if ($Lite) { $argsList += '--lite' }
   if ($Update) { $argsList += '--update' }
 
-  Write-Host "Running Lume Video setup..."
+  Write-Host "Running Nooncut setup..."
   & node @argsList
   if ($LASTEXITCODE -ne 0) {
-    throw "Lume setup failed with exit code $LASTEXITCODE."
+    throw "Nooncut setup failed with exit code $LASTEXITCODE."
   }
   Write-Host ""
-  Write-Host "Lume Video installed successfully. Reopen your terminal and run: lume start --open"
+  Write-Host "Nooncut installed successfully. Reopen your terminal and run: nooncut start --open"
 }
 finally {
   if (Test-Path $tmpDir) {

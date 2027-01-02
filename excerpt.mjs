@@ -68,7 +68,7 @@ export function excerpt(root,opt={}){
  check(gif||opt.fps===undefined&&opt.width===undefined,'Usa --fps e --width apenas para GIF.');
  if(gif)check(r.seconds<=60.000001,'Escolhe até 60 s por GIF.');
  if(!opt.output)mkdir(m.folder);
- const dest=opt.output?path.resolve(opt.output):path.join(m.folder,'lume-'+randomUUID()+'.'+format);
+ const dest=opt.output?path.resolve(opt.output):path.join(m.folder,'nooncut-'+randomUUID()+'.'+format);
  const dir=path.dirname(dest);
  check(path.extname(dest).toLowerCase()==='.'+format&&fs.statSync(dir).isDirectory()&&!fs.existsSync(scoped(dir,path.basename(dest))),'Escolhe um nome novo com extensão .'+format+' numa pasta existente.');
  const tmp=scoped(dir,'.lume-'+randomUUID()+'.'+format),pal=scoped(dir,'.lume-'+randomUUID()+'.png');
@@ -137,7 +137,7 @@ export function moments(root,opt={}){
  const words=m.words.filter(w=>typeof w.text==='string'&&Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.start>=0&&w.end<=m.duration+.01&&w.end>w.start);
  const sentences=phrases(words,query),note='Tempos na origem. Revê imagem e contexto antes de escolher um excerto.';
  if(query){
-  check(words.length,'Transcreve primeiro o vídeo no projeto ou com lume listen.');
+  check(words.length,'Transcreve primeiro o vídeo no projeto ou com nooncut listen.');
   return {method:'transcript',seconds:m.duration,note,candidates:sentences.slice(0,limit).map(s=>({...s,at:s.start,reasons:['phrase']}))};
  }
  const hz=Math.min(6,36000/m.duration),size=48*27,signals=[];

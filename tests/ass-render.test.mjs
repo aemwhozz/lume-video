@@ -45,7 +45,7 @@ test('buildAss produces valid ASS v4+ script respecting safe margins and caption
 });
 
 test('caption boxes render as one even rectangle, with no darker stripes between words or lines',{skip:!hasAss},t=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-box-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-box-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const say=text=>text.split(' ').map((word,i)=>({text:word,startMs:i*200,endMs:i*200+160}));
  const texts={one:'Words light up as you speak',two:'The words light up as you speak and the box stays one calm piece over two lines'};

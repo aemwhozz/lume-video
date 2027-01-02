@@ -104,7 +104,7 @@ function smokeTest(ffBin,probeBin,encoder){
   const dev=process.env.LUME_VAAPI_DEVICE||'/dev/dri/renderD128';
   if(!fs.existsSync(dev))return false;
  }
- const tmp=path.join(os.tmpdir(),'lume-hwprobe-'+randomUUID()+'.mp4');
+ const tmp=path.join(os.tmpdir(),'nooncut-hwprobe-'+randomUUID()+'.mp4');
  try{
   const env=childEnv();
   const codec=videoCodecArgs('rough',{encoder});

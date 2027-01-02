@@ -134,7 +134,7 @@ $('guide').onclick=()=>{
  go();
 };
 $('creative').onclick=async()=>{
- if(!library?.creative||busy)return error(T('Reopen Lume to use this option.'));
+ if(!library?.creative||busy)return error(T('Reopen Nooncut to use this option.'));
  const {choices,colors}=library.creative,fields={},main=el('div',null,'lookGrid'),details=el('details',null,'lookMore'),styling=el('div',null,'lookGrid');
  const current=project;
  const msg=el('p','','alert');msg.setAttribute('role','alert');
@@ -206,15 +206,15 @@ $('creative').onclick=async()=>{
 
 function assistantDialog(){
  if(!library||busy)return;
- if(!library.assistants)return error(T('Reopen Lume to use the updated version.'));
+ if(!library.assistants)return error(T('Reopen Nooncut to use the updated version.'));
  const select=el('select'),help=el('p','','note'),text=el('textarea'),status=el('p','','note');
  select.id='assistantSelect';select.setAttribute('aria-label',T('Choose assistant'));
  select.replaceChildren(...library.assistants.map(p=>new Option(T(p.name),p.id)));
  select.value=agent||'dot';text.rows=7;text.readOnly=true;text.setAttribute('aria-label',T('Preference for the AI'));
  const docs=el('a',T('See the official instructions'),'link'),download=el('a',T('Download the light skill'),'link'),links=el('div',null,'row agentLinks');
- docs.target='_blank';docs.rel='noreferrer noopener';download.href='skill.zip';download.download='lume-video-planner.zip';
+ docs.target='_blank';docs.rel='noreferrer noopener';download.href='skill.zip';download.download='nooncut-planner.zip';
  const plain=el('a',T('Guide for the chat (.txt)'),'link');
- plain.href='planner.txt';plain.download='Lume-para-IA.txt';
+ plain.href='planner.txt';plain.download='Nooncut-para-IA.txt';
  links.append(docs,plain,download);
  const copy=btn(T('Copy preference'),async()=>{
   try{await navigator.clipboard.writeText(text.value);status.textContent=T('Copied. Paste it in the chat or in the assistant’s preferences, if available.')}
@@ -243,7 +243,7 @@ function assistantDialog(){
   status.textContent='';apply.textContent=p.id==='other'?T('Use another agent'):T('Use ')+p.name;
  }
  select.onchange=selectAgent;selectAgent();
- modal(T('Choose assistant'),select,help,links,el('h3',T('How to suggest Lume')),el('p',T('You can copy this preference even without a project. Lume does not change your account settings.'),'note'),text,copy,status,extra,apply);
+ modal(T('Choose assistant'),select,help,links,el('h3',T('How to suggest Nooncut')),el('p',T('You can copy this preference even without a project. Nooncut does not change your account settings.'),'note'),text,copy,status,extra,apply);
  popup.scrollTop=0;
 }
 $('assistant').onclick=assistantDialog;
@@ -257,7 +257,7 @@ $('endSession').onclick=()=>{
  },'primary');
  const msg=el('p','','alert');
  modal(T('Privacy & session'),
-  el('p',T('Lume keeps copies, previews, transcripts and versions in the project folder. Excluding a file from the selection keeps its copy.'),'privateInfo'),
+  el('p',T('Nooncut keeps copies, previews, transcripts and versions in the project folder. Excluding a file from the selection keeps its copy.'),'privateInfo'),
   el('h3',T('Before sharing')),
   el('p',T('Use View prompt to check the text. The chat gets what you paste or attach. For sensitive material, also check the clipboard history and the syncing of the folder.'),'note'),
   el('h3',T('When you finish')),
@@ -533,8 +533,8 @@ const steps={inbox:['Looking at your files','A ver os teus ficheiros'],listen:['
 function drawLive({listening,pending,activity}){
  const say=(en,pt)=>ptUI?pt:en;
  $('send').classList.toggle('linked',listening);
- $('agentState').textContent=pending?listening?say('Sending…','A enviar…'):say('Sent. Your agent gets it the next time it checks the app. Write “check Lume” in the chat to speed it up.','Enviado. O agente recebe quando voltar a ver a aplicação. Escreve “vê o Lume” no chat para acelerar.')
-  :sentAt?say('Your agent received it.','O agente recebeu.'):listening?say('Your agent is connected and waiting.','O agente está ligado e à espera.'):say('No agent is listening yet. Ask yours to “open Lume”.','Ainda nenhum agente está a ouvir. Pede ao teu para “abrir o Lume”.');
+ $('agentState').textContent=pending?listening?say('Sending…','A enviar…'):say('Sent. Your agent gets it the next time it checks the app. Write “check Nooncut” in the chat to speed it up.','Enviado. O agente recebe quando voltar a ver a aplicação. Escreve “vê o Nooncut” no chat para acelerar.')
+  :sentAt?say('Your agent received it.','O agente recebeu.'):listening?say('Your agent is connected and waiting.','O agente está ligado e à espera.'):say('No agent is listening yet. Ask yours to “open Nooncut”.','Ainda nenhum agente está a ouvir. Pede ao teu para “abrir o Nooncut”.');
  const text=activity&&(activity.text||steps[activity.cmd]&&steps[activity.cmd][ptUI?1:0]+(activity.state==='done'?' · '+say('done','feito'):activity.state==='failed'?' · '+say('failed','falhou'):'…'));
  $('live').hidden=!text;$('live').dataset.state=activity?.state||'working';
  if(text&&$('liveText').textContent!==text)$('liveText').textContent=text;
@@ -574,7 +574,7 @@ $('map').onclick=async()=>{
   for(let i=0;i<items.length;i+=8){
    const num=urls.length+1,url=URL.createObjectURL(await sheet(items.slice(i,i+8),i));
    urls.push(url);const a=el('a',T('Save sheet ')+num+' · JPEG','btn');
-   a.href=url;a.download='Lume-'+project.id+'-'+num+'.jpg';links.push(a);
+   a.href=url;a.download='Nooncut-'+project.id+'-'+num+'.jpg';links.push(a);
   }
   lock();modal(T('Previews for the chat'),el('p',T('Each picture carries the identifier used in the prompt. Check the content before sharing. The sheet shows up to three moments of each video and the waveform of each audio file.'),'note'),...links);
   popup.addEventListener('close',()=>urls.forEach(u=>URL.revokeObjectURL(u)),{once:true});
@@ -591,7 +591,7 @@ function pastePlan(initial=''){
    if(t.isConnected)reviewPlan(text,spec);
   }catch(e){msg.textContent=e.message;submit.disabled=t.readOnly=false}
  },'primary');
- modal(T('Paste AI plan'),el('p',T('Lume will check the files and the times. You can look at the sequence first.'),'note'),t,msg,submit);t.focus();
+ modal(T('Paste AI plan'),el('p',T('Nooncut will check the files and the times. You can look at the sequence first.'),'note'),t,msg,submit);t.focus();
 }
 $('paste').onclick=()=>pastePlan();
 function reviewPlan(text,spec){
@@ -635,7 +635,7 @@ async function refresh(){
    if(changed){$('status').textContent=T('There is a new version under Edits.');$('out').scrollIntoView({block:'nearest'})}
   }
   if(stamp){error();stamp=''}
- }catch(e){stamp='offline';error(T('I lost the connection to Lume. Check that it is still open on this computer.'))}
+ }catch(e){stamp='offline';error(T('I lost the connection to Nooncut. Check that it is still open on this computer.'))}
 }
 // Every film on this computer, wherever its folder is.
 let films=[],showArchived=false;
@@ -706,7 +706,7 @@ $('filmsArchived').onclick=()=>{showArchived=!showArchived;drawFilms()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('films').hidden&&!popup.open)loadFilms().catch(()=>{})});
 async function boot(){
  try{
-  lock(T('Opening Lume…'));await getLibrary();
+  lock(T('Opening Nooncut…'));await getLibrary();
   const id=location.hash.slice(1);
   await reload(library.collections.some(c=>c.id===id)?id:null);explain();lock();
   pollLive();setInterval(pollLive,1500);setInterval(refresh,3000);document.addEventListener('visibilitychange',refresh);

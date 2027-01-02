@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {app,asset,audioAsset,check,ff,hash,input,media,nameOK,outputBoard,read,sec,video} from './core.mjs';
 import {scoped} from './privacy.mjs';
 
-// Short excerpts of CC0 recordings that ship with Lume. Sources are in examples/sounds/SOURCES.md.
+// Short excerpts of CC0 recordings that ship with Nooncut. Sources are in examples/sounds/SOURCES.md.
 // `what` is what the source says was recorded. `show` is what has to be in the picture for it to make sense.
 const shelf=path.join(app,'examples','sounds'),library=()=>read(path.join(shelf,'index.json'));
 const idle=new Set('the and with from into onto over under for that this are was has its his her their an on in at of to is it as by de do da dos das no na nos nas em um uma uns umas com por para pelo pela que se ao aos os as sobre ser esta estao'.split(' '));
@@ -22,10 +22,10 @@ export function sounds(query){
  const list=rank(query).list.map(x=>x.s);
  return {licence:'CC0 1.0, no credit required',count:list.length,sounds:list,
   rule:'Use one only when the picture shows what its `show` field says.',
-  next:list.length?'lume sounds add PROJECT '+list[0].id+' --json':'Nothing fits. Use the sound of the footage, or lume sounds match PROJECT FILE for a request your sound model can follow.'};
+  next:list.length?'nooncut sounds add PROJECT '+list[0].id+' --json':'Nothing fits. Use the sound of the footage, or nooncut sounds match PROJECT FILE for a request your sound model can follow.'};
 }
 const fma=q=>'https://freemusicarchive.org/search?adv=1&quicksearch='+encodeURIComponent(q).replace(/%20/g,'+')+'&music-filter-public-domain=1';
-/** Where to find recorded music that is free to use. Lume opens nothing and downloads nothing. */
+/** Where to find recorded music that is free to use. Nooncut opens nothing and downloads nothing. */
 export function tracks(words=''){
  check(typeof words==='string'&&words.length<=80,'Describe the music in a few words.');
  // The archive finds nothing for two loose words, so each word gets its own search.
@@ -44,19 +44,19 @@ export function tracks(words=''){
    'Write the title, artist, link and licence next to the project.',
    'Do not write a song in code. Synthesised notes sound like an old ringtone. Keep code for short effects.'
   ],
-  next:'lume music PROJECT track.mp3 --revision N --gain=-18 puts it under the film and finds the beats. lume align PROJECT --revision N moves the cuts to them.'
+  next:'nooncut music PROJECT track.mp3 --revision N --gain=-18 puts it under the film and finds the beats. nooncut align PROJECT --revision N moves the cuts to them.'
  };
 }
 /** Copy one recording into references/ of a project. Repeating it is harmless. */
 export function addSound(p,id){
  const all=library();
- check(nameOK(id||'')&&Object.hasOwn(all,id),'Unknown sound. Run lume sounds.');
+ check(nameOK(id||'')&&Object.hasOwn(all,id),'Unknown sound. Run nooncut sounds.');
  const {seconds,hit,what,show}=all[id],name=id+'.ogg',file=scoped(p.root,'references',name),from=fs.readFileSync(path.join(shelf,name));
  if(fs.existsSync(file))check(fs.readFileSync(file).equals(from),'references/ already has another '+name+'.');
  else fs.writeFileSync(file,from,{flag:'wx'});
  return {id,asset:name,what,show,seconds,peakAt:hit,licence:'CC0 1.0',next:place(id,name,hit)};
 }
-const place=(id,name,hit)=>'{"op":"audio","id":"'+id+'","asset":"'+name+'","at":MOMENT-'+hit+',"gainDb":-6,"cue":"WHAT ON SCREEN MAKES IT"}. Then lume sounds check. Ask the person to listen.';
+const place=(id,name,hit)=>'{"op":"audio","id":"'+id+'","asset":"'+name+'","at":MOMENT-'+hit+',"gainDb":-6,"cue":"WHAT ON SCREEN MAKES IT"}. Then nooncut sounds check. Ask the person to listen.';
 
 // Six hundred seconds at most. The rate keeps high sounds such as a whistle or a switch.
 const longest=600,rate=24000;
@@ -90,7 +90,7 @@ export function bringSound(p,from,{name,start,duration}={}){
  return {asset:path.basename(file),seconds,peakAt:made.at,...(made.at>1.2&&seconds<6?{warning:'The loudest instant comes late. Trim with --start if there is a wait before the action.'}:{}),next:place(base.slice(0,48),path.basename(file),made.at)};
 }
 
-/** What to ask a sound model for. Lume makes no request: the host's own tool does, if it has one. */
+/** What to ask a sound model for. Nooncut makes no request: the host's own tool does, if it has one. */
 export function soundRequest(see,seconds=1.5){
  const bed=seconds>2.5,length=Math.max(.5,Math.min(30,Math.ceil(seconds*2)/2));
  return {prompt:(bed?'Continuous natural ambience recorded on location: ':'Close, realistic recording of one action: ')+see.trim().replace(/[.\s]+$/,'')+'. '+(bed?'Steady level, no single event stands out, no start or ending.':'The action starts at once and happens one time, with its natural tail. Dry room, no echo added.')+' Only this source. No music, no voice, no cinematic effect.',
@@ -108,10 +108,10 @@ export function matchSounds(p,list){
  return {footageHasSound:p.cfg.sound===true,moments:items,order:[
   '1. The sound of the footage itself, when it is there and clean.',
   '2. A candidate, only if its `show` field describes this picture. Words that look alike are not a match.',
-  '3. If you have a tool that makes sound effects, send it `request`. Write the prompt in English. Only the description leaves this computer. Ask first if it costs money or uses an account of the person. Then lume sounds bring PROJECT FILE.',
-  '4. Offer a CC0 recording. Ask before the download with name, site and size. Then lume sounds bring PROJECT FILE.',
+  '3. If you have a tool that makes sound effects, send it `request`. Write the prompt in English. Only the description leaves this computer. Ask first if it costs money or uses an account of the person. Then nooncut sounds bring PROJECT FILE.',
+  '4. Offer a CC0 recording. Ask before the download with name, site and size. Then nooncut sounds bring PROJECT FILE.',
   '5. Show the source in the picture, or leave silence. Never use a sound that only resembles the idea.'],
-  next:'Place each one with an audio operation and its cue, then run lume sounds check PROJECT.'};
+  next:'Place each one with an audio operation and its cue, then run nooncut sounds check PROJECT.'};
 }
 /** The picture at the loudest instant of every placed sound, on one sheet. */
 export function checkSounds(p,{offset=0}={}){
@@ -124,7 +124,7 @@ export function checkSounds(p,{offset=0}={}){
   const known=shelfed[path.parse(a.asset).name],same=known&&a.asset.endsWith('.ogg');
   return {tile:i+1,id:a.id,asset:a.asset,starts:a.at,loudestAt:at,...(at>=end?{warning:'The loudest instant falls after the end of the film.'}:{}),shot:b.id,cue:a.cue||null,...(same?{recorded:known.what,show:known.show}:{})};
  });
- if(!list.length)return {count:tracks.length,sounds:[],next:tracks.length?'No more sounds.':'No sound is placed yet. Use lume sounds match.'};
+ if(!list.length)return {count:tracks.length,sounds:[],next:tracks.length?'No more sounds.':'No sound is placed yet. Use nooncut sounds match.'};
  const stills=list.map(x=>{
   const b=all.find(y=>y.id===x.shot),inside=Math.max(0,Math.min(x.loudestAt-b.at,b.frames/fps-1/fps))*(b.speed||1);
   const file=b.asset&&!b.missing?asset(p.root,'B-roll',b.asset):p.raw,picture=/\.(png|webp|jpe?g)$/i.test(file);

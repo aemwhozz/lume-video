@@ -222,19 +222,19 @@ function live({people,faces,targets,initial,variation,target,treatment,locale,fa
 
 const html=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function studio(root,opt={}){
- check(root,'Usa lume studio PASTA [--profile art].');
+ check(root,'Usa nooncut studio PASTA [--profile art].');
  const initial=audience(opt.profile||'art').id,variation=Number(opt.variation??1),target=opt.target||'youtube',targets=profiles();
  look(initial,variation);
- check(targets.some(p=>p.id===target),'Consulta lume formats para escolher o destino.');
+ check(targets.some(p=>p.id===target),'Consulta nooncut formats para escolher o destino.');
  const treatment=opt.treatment||'auto';
  check(['auto','iris','fold','blinds','calm','poster'].includes(treatment),'Escolhe auto, iris, fold, blinds, calm ou poster.');
  const file=path.resolve(root,'index.html');
- if(fs.existsSync(file))check(fs.readFileSync(file,'utf8').startsWith('<!doctype html><!-- Lume Atelier -->'),'Esta pasta já tem outra página index.html. Indica uma pasta nova.');
+ if(fs.existsSync(file))check(fs.readFileSync(file,'utf8').match(/^<!doctype html><!-- (Nooncut|Lume) Atelier -->/),'Esta pasta já tem outra página index.html. Indica uma pasta nova.');
  const info=studioType(opt.lang,opt.title),families=info.families;
  const data=JSON.stringify({people:audiences,faces:[...library.map(f=>f.family),...families],targets,initial,variation,target,treatment,locale:info.locale,families,support:stack(info),seed:opt.title}).replaceAll('<','\\u003c');
  const notices=[...catalog(),...supportCatalog().filter(f=>families.includes(f.family))].map(f=>'<details><summary>'+html(f.family)+' · OFL 1.1</summary><pre>'+html(fs.readFileSync(f.notice,'utf8'))+'</pre></details>').join('');
- write(file,`<!doctype html><!-- Lume Atelier --><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lume · Atelier</title>
+ write(file,`<!doctype html><!-- Nooncut Atelier --><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nooncut · Atelier</title>
 <style>
 `+typeCSS({},[...library,...fallbacks(info)])+`
 *{box-sizing:border-box}body{margin:0;background:#17181a;color:#f4f1e8;font:16px/1.38 "Hanken Grotesk",sans-serif}
@@ -261,7 +261,7 @@ input[type=color]{height:34px;padding:2px 3px}input[type=color]::-webkit-color-s
 article{font-size:15px;color:#c6c5c0;line-height:1.45}article b{display:block;color:#fff;margin-bottom:6px}
 #report{font-size:14px;color:#cbc8bf;margin:0;min-height:40px}#report.flag{color:#ffba96}footer{padding-block:32px 48px}footer details{padding:10px 0;border-top:1px solid #464749}pre{white-space:pre-wrap;word-break:break-word;font:14px/1.5 "Azeret Mono"}summary{color:#e2dfd7}
 @media(max-width:930px){main{grid-template-columns:1fr;gap:20px}.notes{grid-template-columns:1fr;gap:12px}aside{grid-row:2}.bar{margin-bottom:10px}.screen{min-height:0}header small{max-width:39%;text-align:right}h1{font-size:32px}nav{gap:6px}nav button{font-size:13px;padding:6px 9px}aside input,aside textarea,aside select{font-size:16px}.duo{gap:7px}}
-</style><header><h1>Lume <i> / Atelier</i></h1><small>Estudos de abertura · 01–08</small></header>
+</style><header><h1>Nooncut <i> / Atelier</i></h1><small>Estudos de abertura · 01–08</small></header>
 <nav id="people" aria-label="Escolher um perfil"></nav>
 <main><section class="view"><div class="screen"><canvas id="canvas" aria-label="Prévia da abertura"></canvas></div>
 <input type="range" id="seek" min="0" step="1" aria-label="Fotograma" style="width:100%;margin:9px 0 0;padding:0;accent-color:#dbba90"><div class="bar"><select id="target" aria-label="Destino"></select><div class="tools"><small id="size"></small><label><input type="checkbox" id="guides">Margens</label><button id="pause">Pausa</button></div></div>
@@ -277,7 +277,7 @@ article{font-size:15px;color:#c6c5c0;line-height:1.45}article b{display:block;co
 <p role="status" id="report"></p>
 <div class="duo"><button id="png">Guardar PNG</button><button id="save">Guardar plano</button></div>
 </aside></main>
-<footer>Estudos ilustrativos, sem som. As alterações ficam neste separador até o fechares. Guarda o plano em JSON para continuar a montagem no Lume.<p>Usa o comando <code>lume showcase Filme plano.json --dry-run</code> com o nome do ficheiro que guardaste. A prévia respeita o destino escolhido.</p>
+<footer>Estudos ilustrativos, sem som. As alterações ficam neste separador até o fechares. Guarda o plano em JSON para continuar a montagem no Nooncut.<p>Usa o comando <code>nooncut showcase Filme plano.json --dry-run</code> com o nome do ficheiro que guardaste. A prévia respeita o destino escolhido.</p>
 <details><summary>Créditos e licenças das famílias tipográficas</summary>`+notices+`</details></footer>
 <script>window.lumeText=(`+languageKit.toString()+`)();window.lumeMotion=(`+kinetics.toString()+`)();(`+registerPrint.toString()+`)();(`+live.toString()+`)(`+data+','+stage.toString()+','+checkCopy.toString()+','+opening.toString()+','+animateOpening.toString()+`)</script></html>`);
  return {file,profile:initial,target,fonts:library.length,typography:info};

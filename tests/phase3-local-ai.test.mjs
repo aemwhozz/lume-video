@@ -78,7 +78,7 @@ test('neural RNNoise voice profile resolves verified model and renders cleanly w
   assert.match(vf, /arnndn=m=/);
   assert.match(vf, /rnnoise-sh\.rnnn/);
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p3-rnn-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p3-rnn-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'voice.mp4');
   await videoAsync([
@@ -96,7 +96,7 @@ test('neural RNNoise voice profile resolves verified model and renders cleanly w
 });
 
 test('local auto-reframe runs YuNet ONNX + saliency fallback and produces valid apply operations', {skip: !(hasFF && hasPy)}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p3-reframe-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p3-reframe-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'wide.mp4');
   await videoAsync([
@@ -150,7 +150,7 @@ test('local speaker diarization separates two distinct voices offline and ASS ti
 });
 
 test('local visual B-roll index caches incrementally, supports EN/PT search, and respects MCP privacy', {skip: !(hasFF && hasPy)}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p3-broll-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p3-broll-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const darkVid = path.join(tmp, 'night_sky.mp4');
   const brightVid = path.join(tmp, 'sunny_vertical.mp4');
@@ -184,7 +184,7 @@ test('local visual B-roll index caches incrementally, supports EN/PT search, and
   await dispatch({jsonrpc: '2.0', method: 'notifications/initialized'});
   const mcpRes = await dispatch({
     jsonrpc: '2.0', id: 2, method: 'tools/call',
-    params: {name: 'lume_find_broll', arguments: {query: 'dark horizontal', limit: 3}},
+    params: {name: 'nooncut_find_broll', arguments: {query: 'dark horizontal', limit: 3}},
   });
   assert.equal(mcpRes.result.isError, undefined, mcpRes.result.content[0].text);
   const body = JSON.parse(mcpRes.result.content[0].text);
@@ -192,15 +192,15 @@ test('local visual B-roll index caches incrementally, supports EN/PT search, and
   assert.equal(body.matches[0].name, undefined);
   assert.ok(!mcpRes.result.content[0].text.includes('night_sky.mp4'));
 
-  // MCP project scope privacy: lume_find_broll must be gated behind shareText=true
+  // MCP project scope privacy: nooncut_find_broll must be gated behind shareText=true
   const proj = init(path.join(tmp, 'proj'), darkVid, {silent: true, fps: 30});
   fs.copyFileSync(brightVid, proj.f('B-roll', 'client_secret_clip.mp4'));
   const projPrivate = bridge(proj.root, false, {shareText: false});
   await projPrivate({jsonrpc: '2.0', id: 1, method: 'initialize', params: {}});
   await projPrivate({jsonrpc: '2.0', method: 'notifications/initialized'});
   const privTools = (await projPrivate({jsonrpc: '2.0', id: 2, method: 'tools/list'})).result.tools.map(x => x.name);
-  assert.equal(privTools.includes('lume_find_broll'), false);
-  assert.equal(privTools.includes('lume_reframe'), true);
+  assert.equal(privTools.includes('nooncut_find_broll'), false);
+  assert.equal(privTools.includes('nooncut_reframe'), true);
 
   // Invalid --speakers fails upfront
   assert.throws(() => init(path.join(tmp, 'bad-sp'), darkVid, {silent: true, speakers: 0}), /speakers/i);

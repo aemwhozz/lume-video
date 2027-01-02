@@ -11,7 +11,7 @@ import {desk} from '../desk.mjs';
 import {bridge} from '../bridge.mjs';
 import {post,take,listenForApp,activity,say,lineState,openLine} from '../live.mjs';
 
-function folder(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-live-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir}
+function folder(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-live-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir}
 test('a choice sent in the app wakes the waiting agent exactly once',async t=>{
  const parent=folder(t),root=createCollection(parent,'Private name'),server=desk(parent);
  t.after(()=>{server.close();server.closeAllConnections()});
@@ -19,7 +19,7 @@ test('a choice sent in the app wakes the waiting agent exactly once',async t=>{
  const origin=new URL(server.localURL).origin;
  const call=async(route,data)=>{const r=await fetch(server.localURL+route,data?{method:'POST',headers:{Origin:origin,'X-Lume':'studio','Content-Type':'application/json'},body:JSON.stringify(data)}:{});return [r.status,await r.json()]};
  assert.deepEqual((await call('live'))[1],{listening:false,pending:0,activity:null});
- const child=spawn(process.execPath,[path.join(app,'lume.mjs'),'wait',parent,'--timeout','30','--json'],{stdio:['ignore','pipe','inherit']});
+ const child=spawn(process.execPath,[path.join(app,'nooncut.mjs'),'wait',parent,'--timeout','30','--json'],{stdio:['ignore','pipe','inherit']});
  t.after(()=>child.kill());
  let out='';child.stdout.on('data',d=>out+=d);
  for(let i=0;i<100&&!lineState(parent).listening;i++)await new Promise(r=>setTimeout(r,100));
@@ -46,9 +46,9 @@ test('versions share the library line, scoped sessions only see their own and pa
  assert.equal(m.collection,path.basename(a));assert.equal(m.project,'v123456789abc');
  const dispatch=bridge(b,false),reply=await dispatch({jsonrpc:'2.0',id:1,method:'initialize',params:{}});
  assert.ok(reply.result);await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
- const got=await dispatch({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'lume_messages',arguments:{}}});
+ const got=await dispatch({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'nooncut_messages',arguments:{}}});
  const text=JSON.stringify(got);
- assert.match(text,/request/);assert.ok(!/secret|lume-live-/.test(text));
+ assert.match(text,/request/);assert.ok(!/secret|nooncut-live-/.test(text));
 });
 test('activity is visible while a step runs, disappears when it dies and never creates folders',async t=>{
  const parent=folder(t);

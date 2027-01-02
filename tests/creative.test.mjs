@@ -12,7 +12,7 @@ import {scene,cues} from '../scene.mjs';
 
 const d={subject:'object',source:'geometry',light:'strip',camera:'macro',rhythm:'beat',sound:'original',grade:'cool',captions:'off',titleFont:'Yrsa',ink:'#FFF0F3'};
 function fixture(t){
- const parent=fs.mkdtempSync(path.join(os.tmpdir(),'lume-creative-'));
+ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-creative-'));
  t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
  const root=createCollection(parent,'Private client'),other=createCollection(parent,'Another');
  return {parent,root,other,store:path.join(parent,'store')};
@@ -88,7 +88,7 @@ test('offline planning, signed-in text quote only after consent, no submission',
 test('CLI can read and set a direction and apply a project template with the current revision',t=>{
  const {root}=fixture(t);
  const cli=(...args)=>{
-  const r=spawnSync(process.execPath,[path.join(app,'lume.mjs'),...args,'--json'],{input:JSON.stringify(d),encoding:'utf8'});
+  const r=spawnSync(process.execPath,[path.join(app,'nooncut.mjs'),...args,'--json'],{input:JSON.stringify(d),encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);return JSON.parse(r.stdout).data;
  };
  const init=cli('direct',root);

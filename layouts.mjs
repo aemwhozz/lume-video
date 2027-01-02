@@ -33,7 +33,7 @@ export function profiles(){
 export function resolveTargets(value='all'){
  check(typeof value==='string','Indica os destinos separados por vírgulas.');
  const names=value==='all'?Object.keys(presets):[...new Set(value.split(',').map(x=>x.trim()))];
- for(const id of names)check(Object.hasOwn(presets,id),'Destino desconhecido '+id+'. Consulta lume formats.');
+ for(const id of names)check(Object.hasOwn(presets,id),'Destino desconhecido '+id+'. Consulta nooncut formats.');
  return names;
 }
 export function framing(focus='0.5,0.5'){

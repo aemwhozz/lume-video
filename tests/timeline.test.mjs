@@ -51,23 +51,23 @@ test('handles are limited to available media and captions use the output clock',
  assert.equal(text,'1\n00:00:01,200 --> 00:00:02,000\nOlá.\n');
 });
 test('relink writes new names, verifies the copied media and preserves existing files',t=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'lume-transfer-'));
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-transfer-'));
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const meta=fixture();
  for(const tr of meta.tracks)for(const c of tr.clips){
   const file=path.join(root,'media',c.file);write(file,c.id);c.sha256=digest(file);
  }
- write(path.join(root,'timeline.json'),meta);write(path.join(root,'Lume.xml'),'previous');
+ write(path.join(root,'timeline.json'),meta);write(path.join(root,'Nooncut.xml'),'previous');
  const r=relink(root);
  assert.equal(r.files.length,3);
- assert.equal(fs.readFileSync(path.join(root,'Lume.xml'),'utf8'),'previous');
+ assert.equal(fs.readFileSync(path.join(root,'Nooncut.xml'),'utf8'),'previous');
  assert.ok(r.files.every(name=>fs.existsSync(path.join(root,name))));
  write(path.join(root,'media','intro.mov'),'changed');
  assert.throws(()=>relink(root),/alterado/);
 });
 test('MCP permits timeline only in the write-enabled session',()=>{
- assert.equal(toolsFor(false).some(t=>t.name==='lume_timeline'),false);
- const tool=toolsFor(true).find(t=>t.name==='lume_timeline');
+ assert.equal(toolsFor(false).some(t=>t.name==='nooncut_timeline'),false);
+ const tool=toolsFor(true).find(t=>t.name==='nooncut_timeline');
  assert.deepEqual(tool.inputSchema.required,['revision','format']);
  assert.equal(tool.annotations.readOnlyHint,false);
 });

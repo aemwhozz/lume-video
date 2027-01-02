@@ -21,7 +21,7 @@ test('mapPool preserves order and bounds concurrency',async()=>{
 });
 
 test('fastDigest matches digest and invalidates when file changes',()=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-digest-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-digest-'));
  const file=path.join(dir,'sample.bin');
  try{
   fs.writeFileSync(file,'hello-v1');
@@ -41,7 +41,7 @@ test('runAsync executes commands without blocking',async()=>{
 });
 
 test('detectEncoder probes and returns a verified H.264 encoder with codec args',{skip:!fs.existsSync(ff)||!fs.existsSync(probe)},()=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-hw-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-hw-'));
  try{
   const info=detectEncoder(ff,probe,dir);
   assert.ok(['h264_nvenc','h264_amf','h264_mf','h264_videotoolbox','libx264'].includes(info.encoder),'unexpected encoder: '+info.encoder);
@@ -52,7 +52,7 @@ test('detectEncoder probes and returns a verified H.264 encoder with codec args'
 });
 
 test('excerpt --fast performs rapid stream-copy cut',{skip:!fs.existsSync(ff)||!fs.existsSync(probe)},()=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-fastclip-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-fastclip-'));
  const src=path.join(dir,'in.mp4'),out=path.join(dir,'out.mp4');
  try{
   video(['-f','lavfi','-i','testsrc2=s=320x180:d=3:r=30','-f','lavfi','-i','sine=f=440:r=48000:d=3','-c:v','libx264','-g','15','-pix_fmt','yuv420p','-c:a','aac',src]);

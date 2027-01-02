@@ -38,7 +38,7 @@ test('agentError classifies English and legacy error strings consistently',()=>{
 });
 
 test('SKILL.md is lean and uses goal-based routing',()=>{
- const skill=fs.readFileSync(path.join(app,'lume-video','SKILL.md'),'utf8');
+ const skill=fs.readFileSync(path.join(app,'nooncut','SKILL.md'),'utf8');
  assert.ok(skill.length<5500,'SKILL.md should stay lean (<5.5 KB), got '+skill.length);
  assert.match(skill,/Route by Objective/i);
  assert.match(skill,/--fast/);

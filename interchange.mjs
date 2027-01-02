@@ -57,7 +57,7 @@ export function otio(t,root){
   return node('Track.1',track.name,{kind:track.kind,children});
  });
  const markers=t.markers.map(m=>({OTIO_SCHEMA:'Marker.2',metadata:{},color:'YELLOW',name:m.text,marked_range:range(m.frame,1)}));
- return {OTIO_SCHEMA:'Timeline.1',name:t.name,global_start_time:time(0),metadata:{Lume:{width:t.width,height:t.height,fps:t.fps}},tracks:node('Stack.1','tracks',{children:tracks,markers})};
+ return {OTIO_SCHEMA:'Timeline.1',name:t.name,global_start_time:time(0),metadata:{Nooncut:{width:t.width,height:t.height,fps:t.fps}},tracks:node('Stack.1','tracks',{children:tracks,markers})};
 }
 
 export function fcpxml(t,root){
@@ -81,7 +81,7 @@ export function fcpxml(t,root){
   return (x?'<transition name="Cross Dissolve" offset="'+time(x.frame)+'" duration="'+time(x.frames)+'"/>\n':'')+'<asset-clip '+attrs(c,c.at)+'>\n'+connected+markers+'\n</asset-clip>';
  });
  return head+'<!DOCTYPE fcpxml>\n<fcpxml version="1.9">\n<resources>\n<format id="r1" frameDuration="'+time(1)+'" width="'+t.width+'" height="'+t.height+'" fieldOrder="progressive"/>\n'+resources+
-  '\n</resources>\n<library><event name="Lume"><project name="'+xml(t.name)+'"><sequence format="r1" duration="'+time(t.frames)+'" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k"><spine>\n'+spine+'\n</spine></sequence></project></event></library>\n</fcpxml>\n';
+  '\n</resources>\n<library><event name="Nooncut"><project name="'+xml(t.name)+'"><sequence format="r1" duration="'+time(t.frames)+'" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k"><spine>\n'+spine+'\n</spine></sequence></project></event></library>\n</fcpxml>\n';
 }
 
 export function premiere(t,root){

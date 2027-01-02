@@ -10,9 +10,9 @@ import {boardCopy} from './copy.mjs';
 import {audiences} from './audiences.mjs';
 export const topics=['craft','live','brief','concept','look','transitions','effects','soundscape','moments','creative','assistants','timeline','inbox','languages','movement','audiences','editing','hooks','styles','picture','sound','trends','delivery','operations','showcase','watch','direction','direction-film'];
 export function guide(topic){
- if(!topic)return {topics,usage:'lume guide hooks'};
- check(topics.includes(topic),'Unknown topic. Run lume guide.');
- const dir=fs.existsSync(path.join(app,'lume-video','SKILL.md'))?path.join(app,'lume-video'):path.resolve(app,'../..');
+ if(!topic)return {topics,usage:'nooncut guide hooks'};
+ check(topics.includes(topic),'Unknown topic. Run nooncut guide.');
+ const dir=fs.existsSync(path.join(app,'nooncut','SKILL.md'))?path.join(app,'nooncut'):path.resolve(app,'../..');
  return fs.readFileSync(path.join(dir,'references',topic+'.md'),'utf8');
 }
 const actions={
@@ -24,7 +24,7 @@ const actions={
  style:['fields'],mix:['fields']
 };
 export const contract={
- version:1,transport:'UTF-8 JSON · lume apply PROJECT FILE or stdin (-)',clock:'seconds in source, end exclusive. inspect.at is output time.',
+ version:1,transport:'UTF-8 JSON · nooncut apply PROJECT FILE or stdin (-)',clock:'seconds in source, end exclusive. inspect.at is output time.',
  revision:'Use the current revision from inspect. Dry-run first. Reload after any edit or approval.',
  actions,selectors:'Use exactly one of id (stable) or anchor (unique text or word ID). Operations run in order.',
  shotFields:{title:'0..68',label:'0..40',visual:'intent, 0..350',asset:'basename from B-roll, empty for raw',offset:'seconds in B-roll',motion:motions,effect:effects,placement:['top','left','center','right'],tint:'#RRGGBB',captions:'boolean',captionStyle:captionStyles,focus:'[x,y] in 0..1',grade:Object.keys(grades),lut:'basename .cube in references/',speed:'0.25..4',transition:transitions,transitionDuration:'0.1..1.5',audioLead:'0..2 (J-cut seconds)',audioTrail:'0..2 (L-cut seconds)',...numeric},
@@ -32,7 +32,7 @@ export const contract={
  style:{...defaults,captionStyles,fonts},mix:{voice:Object.keys(voices),lufs:'-24..-12 or null to disable normalisation'},
  example:{revision:1,operations:[{op:'set',id:'b00001',fields:{title:'Eclipse',grade:'natural',placement:'top'}},{op:'mix',fields:{voice:'dialogue',lufs:-16}}]},
  commands:{
-  brief:'[ANSWERS.json|-] [--brief SUBJECT --target TARGET --duration SECONDS --lang TAG] --json · guided start for people without a direction',sfx:'[whoosh|riser|reverse|impact|sub|pop|click|tick|shimmer|swell] [--duration SECONDS --seed N --output FILE.wav] --json',sounds:'[WORDS] --json · real CC0 recordings that ship with Lume, in English or Portuguese, add PROJECT ID puts one in references/ · match PROJECT FILE|- [{at,see,seconds}] finds or describes the right sound · bring PROJECT FILE [--title NAME --start S --duration S] prepares a generated or recorded one · check PROJECT [--offset N] shows the picture at each sound',
+  brief:'[ANSWERS.json|-] [--brief SUBJECT --target TARGET --duration SECONDS --lang TAG] --json · guided start for people without a direction',sfx:'[whoosh|riser|reverse|impact|sub|pop|click|tick|shimmer|swell] [--duration SECONDS --seed N --output FILE.wav] --json',sounds:'[WORDS] --json · real CC0 recordings that ship with Nooncut, in English or Portuguese, add PROJECT ID puts one in references/ · match PROJECT FILE|- [{at,see,seconds}] finds or describes the right sound · bring PROJECT FILE [--title NAME --start S --duration S] prepares a generated or recorded one · check PROJECT [--offset N] shows the picture at each sound',
   moments:'VIDEO_OR_COLLECTION [--asset ID] [--duration 4 --limit 3 | --query PHRASE] --json',clip:'VIDEO [--start SECONDS --end SECONDS | --from-frame FIRST --to-frame EXCLUSIVE] [--output FILE.mp4] --json',gif:'VIDEO [--start SECONDS --duration SECONDS] [--width 540 --fps 20 --output FILE.gif] --json',
   direct:'[COLLECTION|PROJECT [FILE.json|-] --revision HASH] [--brief TEXT --target TARGET --duration SECONDS --subject-known] --json',template:'COLLECTION|PROJECT list|save|load [NAME] --scope project|brand --revision HASH --json',privacy:'--json',assistants:'[dot|duet|muse|other] --json',discovery:'--json',
   timeline:'PROJECT_OR_SHOWCASE_REVIEW [--format resolve|premiere|finalcut|otio|all] [--handles 0..2] [--graphics] [--notes] [--dry-run] --json',relink:'TIMELINE_FOLDER --json',
@@ -242,9 +242,9 @@ export function craft(p,all=outputBoard(p)){
  if(same)add('SAME_LAYOUT','Every title enters the same way in the same place. Change the scale, the place or the movement at the turn of the film.','movement',titled);
  if(joins.length>2&&joins.every(b=>b.transition===joins[0].transition))add('SAME_JOIN','Every visible join is the same transition. Keep it for the turn and try cuts elsewhere.','transitions',joins);
  else if(all.length>4&&joins.length===all.length-1)add('NO_CUTS','Every join is a visible transition. Most joins should be cuts.','transitions',joins);
- if(seconds>=6&&!p.words.length&&!(e.audioTracks||[]).length)add('NO_DESIGNED_SOUND','Nobody speaks and no sound was placed. Keep the real sound of the footage, use lume sounds match, or confirm that silence is the choice.','soundscape');
+ if(seconds>=6&&!p.words.length&&!(e.audioTracks||[]).length)add('NO_DESIGNED_SOUND','Nobody speaks and no sound was placed. Keep the real sound of the footage, use nooncut sounds match, or confirm that silence is the choice.','soundscape');
  const loose=(e.audioTracks||[]).filter(a=>!a.cue&&!a.duck);
- if(loose.length)add('SOUND_WITHOUT_CAUSE','Sounds that do not say what on screen makes them: '+loose.slice(0,12).map(a=>a.id).join(', ')+'. Look at each moment with lume sounds check. Write the cue, change the sound or remove it.','soundscape');
+ if(loose.length)add('SOUND_WITHOUT_CAUSE','Sounds that do not say what on screen makes them: '+loose.slice(0,12).map(a=>a.id).join(', ')+'. Look at each moment with nooncut sounds check. Write the cue, change the sound or remove it.','soundscape');
  if(p.words.length&&!e.mix)add('VOICE_NOT_MIXED','There is speech and no voice treatment or loudness target.','sound');
  if(p.words.length&&!e.style.captions&&p.cfg.height>p.cfg.width)add('NO_CAPTIONS','A vertical film with speech has captions off. Many people watch without sound.','styles');
  return out;

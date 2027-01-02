@@ -39,7 +39,7 @@ test('line breaks use language boundaries and never split a grapheme',()=>{
  assert.ok(rows.length>1);assert.equal(rows.join(''),t);
  assert.ok(!rows.some(row=>row.startsWith('。')));
  assert.equal(lang.direction('2026 · صباح الخير'),'rtl');assert.equal(lang.direction('שלום 12:00'),'rtl');
- assert.equal(lang.direction('Lume بالعربية'),'ltr');
+ assert.equal(lang.direction('Nooncut بالعربية'),'ltr');
 });
 test('supplemental files are pinned and each face has its own source and notice',()=>{
  const list=supportCatalog();
@@ -67,7 +67,7 @@ test('portable studios include the target script and active title without inflat
  assert.ok(studioType('bn').families.includes('Noto Sans Bengali'));
 });
 test('HTML overlays keep logical word order and local fonts with RTL and Latin on one line',()=>{
- const title='الساعة 10:25 في Lume',label='שלום';
+ const title='الساعة 10:25 في Nooncut',label='שלום';
  const x=props({cfg:{width:1280,height:720,fps:30,lang:'ar-EG'},edit:{style:defaults}},
   {frames:60,title,label,captions:true,motion:'fixo',start:0,words:[{text:'ضوء',start:0,end:1.8}]});
  const html=composition(x);

@@ -85,11 +85,11 @@ function prepare(p,opt){
   warnings.push('A pista principal inclui a imagem por baixo do B-roll. A cor criativa e o zoom ficam descritos em timeline.json.');
  }
  if(transitions.some(x=>x.rendered))warnings.push('Some transitions are rendered on their own track because they use a wipe, a slide, another visible effect, B-roll or graphics. Disable a clip there to reach the cut underneath and apply your own.');
- if(transitions.some(x=>x.kind==='dissolve'&&!x.rendered))warnings.push('The grainy Lume dissolve becomes a standard cross dissolve.');
- if(p.edit.overlays?.length)warnings.push('Overlays keep their position, size and opacity as transparent clips. Areas outside the Lume box are cropped.');
+ if(transitions.some(x=>x.kind==='dissolve'&&!x.rendered))warnings.push('The grainy Nooncut dissolve becomes a standard cross dissolve.');
+ if(p.edit.overlays?.length)warnings.push('Overlays keep their position, size and opacity as transparent clips. Areas outside the Nooncut box are cropped.');
  if(beats.some(b=>(b.audioLead||0)>0||(b.audioTrail||0)>0)||transitions.length)warnings.push('Overlapping dialogue alternates between two tracks, with its fades included in the WAV files.');
  if(padding)warnings.push('As margens podem conter imagem e som fora do corte.');
- const name='Lume '+(p.showcase?'showcase ':'v')+p.edit.revision;
+ const name='Nooncut '+(p.showcase?'showcase ':'v')+p.edit.revision;
  const markers=beats.filter(b=>b.title||b.label).map(b=>({frame:b.frame,text:[b.label,b.title].filter(Boolean).join(' · ')}));
  if(opt.notes)for(const n of p.edit.notes){
   const b=beats.find(x=>x.id===n.beat&&n.source>=x.start&&n.source<x.end)||beats.find(x=>n.source>=x.start&&n.source<x.end);
@@ -351,18 +351,18 @@ export function relink(folder){
  for(const track of t.tracks)for(const c of track.clips){
   check(digest(safe(root,'media',c.file))===c.sha256,'Ficheiro alterado · '+c.file);
  }
- return {folder:root,files:links(t,root,root,'Lume-'+token())};
+ return {folder:root,files:links(t,root,root,'Nooncut-'+token())};
 }
 function guide(t,files){
- const lines=['Lume · Projeto editável','',t.width+' × '+t.height+' · '+t.fps+' fps · '+t.frames+' fotogramas',''];
- if(files.includes('Lume.otioz'))lines.push('DaVinci Resolve · File > Import > Timeline. Seleciona Lume.otioz. O arquivo inclui os ficheiros usados. Confirma a resolução e os fps na importação.');
- if(files.includes('Lume.xml'))lines.push('Premiere Pro · File > Import. Escolhe Lume.xml (Final Cut Pro 7 XML).');
- if(files.includes('Lume.fcpxml'))lines.push('Final Cut Pro · File > Import > XML. Escolhe Lume.fcpxml.');
- if(files.includes('Lume.otio'))lines.push('OpenTimelineIO · Abre Lume.otio numa aplicação compatível.');
- if(t.format!=='resolve')lines.push('Transporta a pasta completa. Se a moveres, volta a ligar os ficheiros em media ou executa lume relink "PASTA" para obter novas sequências com caminhos locais.');
+ const lines=['Nooncut · Projeto editável','',t.width+' × '+t.height+' · '+t.fps+' fps · '+t.frames+' fotogramas',''];
+ if(files.includes('Nooncut.otioz'))lines.push('DaVinci Resolve · File > Import > Timeline. Seleciona Nooncut.otioz. O arquivo inclui os ficheiros usados. Confirma a resolução e os fps na importação.');
+ if(files.includes('Nooncut.xml'))lines.push('Premiere Pro · File > Import. Escolhe Nooncut.xml (Final Cut Pro 7 XML).');
+ if(files.includes('Nooncut.fcpxml'))lines.push('Final Cut Pro · File > Import > XML. Escolhe Nooncut.fcpxml.');
+ if(files.includes('Nooncut.otio'))lines.push('OpenTimelineIO · Abre Nooncut.otio numa aplicação compatível.');
+ if(t.format!=='resolve')lines.push('Transporta a pasta completa. Se a moveres, volta a ligar os ficheiros em media ou executa nooncut relink "PASTA" para obter novas sequências com caminhos locais.');
  lines.push('',...t.tracks.map(tr=>tr.name+' · '+tr.clips.length), '');
  if(files.includes('Captions.srt'))lines.push('Import Captions.srt starting at 00:00:00. If using the baked graphics overlay with captions, avoid duplicating subtitles.');
- if(t.graphics)lines.push('A pista de grafismo é uma camada transparente por plano. Para alterar o texto, volta ao Lume ou recria o título no editor.');
+ if(t.graphics)lines.push('A pista de grafismo é uma camada transparente por plano. Para alterar o texto, volta ao Nooncut ou recria o título no editor.');
  lines.push(...t.warnings,'','Confirma a primeira e a última imagem, os cortes, a cadência, o som e a leitura das legendas. A transferência não aprova nem publica o filme.');
  return lines.join('\n')+'\n';
 }
@@ -377,13 +377,13 @@ export function timeline(folder,opt={}){
  try{
   fs.mkdirSync(path.join(tmp,'media'));
   const srt=build(p,prepared,tmp);
-  const files=links(t,dest,tmp,'Lume');
+  const files=links(t,dest,tmp,'Nooncut');
   if(t.format==='resolve'||t.format==='all'){
    write(path.join(tmp,'content.otio'),otio(t,null));
    run(py,[path.join(app,'otio_bundle.py'),tmp]);
    fs.unlinkSync(path.join(tmp,'content.otio'));
    if(t.format==='resolve')fs.rmSync(path.join(tmp,'media'),{recursive:true,force:true});
-   files.unshift('Lume.otioz');
+   files.unshift('Nooncut.otioz');
   }
   if(srt?.trim()){write(path.join(tmp,'Captions.srt'),srt);files.push('Captions.srt')}
   if(!p.showcase)check(hash(open(p.root).edit)===hash(p.edit),'Project changed during timeline export.');

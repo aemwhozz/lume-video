@@ -3,7 +3,7 @@ export function reviewPage(versions){
  const serialized=JSON.stringify(versions.map(({name,profile,src,poster,timeline,revision,board})=>({name,profile,src,poster,timeline,revision,board}))).replaceAll('<','\\u003c');
  return `<!doctype html>
 <html lang="pt-PT"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Lume · Projeção</title>
+<title>Nooncut · Projeção</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;background:#101113;color:#f5f4f2;font:16px/1.45 system-ui;max-width:1780px;padding:25px 3vw}
 header,nav,footer,.tools,.stamp{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -18,7 +18,7 @@ footer{margin-top:16px;justify-content:flex-start}form{display:flex;gap:8px;marg
 ol{padding-left:0;list-style:none}li button{width:100%;text-align:left;overflow-wrap:anywhere}label{color:#c6c7cb}
 @media(max-width:860px){main{grid-template-columns:1fr}.screen{min-height:0}nav{gap:6px}button,a{font-size:14px;padding:8px}body{padding:16px 4vw}}
 </style>
-<header><h1>Lume &nbsp; <small>REVISÃO</small></h1><nav aria-label="Formato"></nav></header>
+<header><h1>Nooncut &nbsp; <small>REVISÃO</small></h1><nav aria-label="Formato"></nav></header>
 <main><section><div class="screen"><figure><video controls playsinline preload="metadata"></video><div id="safe" hidden></div></figure></div>
 <div class="tools"><label><input type="checkbox" id="guides"> Mostrar margens</label><small id="stamp"></small></div><p id="line"></p>
 <footer><a id="download" download>Guardar MP4</a><a id="board">Ver storyboard</a></footer></section>
@@ -61,7 +61,7 @@ get('form').onsubmit=e=>{
  get('#note').value='';get('#export').disabled=false;
 };
 get('#export').onclick=()=>{
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));a.download='notas-lume.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));a.download='notas-nooncut.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 select(0)
 </script></html>`;

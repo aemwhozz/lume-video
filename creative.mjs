@@ -62,7 +62,7 @@ export function creativePlan(request={}){
   execution:{camera:d.camera&&choices.camera[1][d.camera],light:d.light&&choices.light[1][d.light],rhythm:d.rhythm&&choices.rhythm[1][d.rhythm],
    action:{object:'Match the moment of contact to a real change in the mechanism and sound.',screen:'Follow the pointer to one action. Hold the resulting state long enough to verify.',human:'Protect the full spoken thought. Cut to what the person refers to on the key word.',stage:'Build a light or movement cue around a documented change in energy.',concept:'Keep one element in view while its material, scale or state changes.'}[d.subject||'concept'],
    check:d.source==='geometry'?'Inspect shadows, grazing reflections, scale and occlusion at both camera extremes.':'Compare against the source at the moment of the cut. Verify fidelity and rights.',
-   tools:['lume guide creative',...(geometry?['lume scene NEW_DIRECTORY (fictional study only)']:[]),...(d.sound!=='silent'?['lume cues AUDIO --duration 8 --json']:[])]},
+   tools:['nooncut guide creative',...(geometry?['nooncut scene NEW_DIRECTORY (fictional study only)']:[]),...(d.sound!=='silent'?['nooncut cues AUDIO --duration 8 --json']:[])]},
   proof:{seconds:Math.min(seconds??8,8),stage:'style_review',check:['subject and brand fidelity','light, scale, edge and motion continuity','sound against the gesture','full frame and destination safe areas'],next:'Ask what to keep and what to change. Never call the proof a finished film or approve it on the user’s behalf.'},
   route:'host-first',external:false};
 }
@@ -78,18 +78,18 @@ export function directionPrompt(direction={},provider='native'){
   ...(d.subject?['If still unclear, adapt this question to my case: '+subjects[d.subject][0]]:[]),
   ...(d.rhythm==='beat'&&d.sound!=='silent'?['Measure audio transients and confirm by ear which beats justify a cut or motion accent.']:[]),
   ...(['mixed','geometry'].includes(d.source)?['Build a 3D scene with real geometry, materials, and contact shadows. Keep object scale consistent across camera moves.']:[]),
-  ...(d.sound==='silent'?['Deliver silent. Omit voice, music, and transcription from the edit plan.']:d.sound==='original'?['For music, use a recorded track that is free to use. Run lume tracks (or lume_tracks) for the libraries and licence rules, offer me two or three links to listen to, and ask before downloading. Do not compose a song in code. Listen before locking cuts.']:[]),
+  ...(d.sound==='silent'?['Deliver silent. Omit voice, music, and transcription from the edit plan.']:d.sound==='original'?['For music, use a recorded track that is free to use. Run nooncut tracks (or nooncut_tracks) for the libraries and licence rules, offer me two or three links to listen to, and ask before downloading. Do not compose a song in code. Listen before locking cuts.']:[]),
   'Prove the hardest moment in a short test before expanding when helpful. Keep cut, storyboard, and final review clear. Offer to save approved direction as a project or brand template.',
   provider==='native'?'No external paid services, purchases, or uploads.':'I want to evaluate '+(provider==='higgsfield'?'Higgsfield':'another external provider')+'. Show the exact model and data to be shared. Ask permission before sending data for estimates and confirm account and total cost before any generation. This preference does not authorize any upload or spend.'
  ].join('\n\n');
 }
 export function startPrompt({direction,provider,brief='',target=''}={}){
  check(typeof brief==='string'&&brief.length<=5000&&typeof target==='string'&&target.length<=100,'Invalid request.');
- return ['I want to create a video in Lume from an idea.',brief.trim(),target?'Target · '+target:'',directionPrompt(direction,provider),'No media files have been attached yet. Do not invent media IDs. Once real assets are added, I will share the Lume collection selection.'].filter(Boolean).join('\n\n');
+ return ['I want to create a video in Nooncut from an idea.',brief.trim(),target?'Target · '+target:'',directionPrompt(direction,provider),'No media files have been attached yet. Do not invent media IDs. Once real assets are added, I will share the Nooncut collection selection.'].filter(Boolean).join('\n\n');
 }
 function area(root){
  const collection=fs.existsSync(scoped(root,'lume-inbox.json'));
- check(collection||fs.existsSync(scoped(root,'project.json')),'Abre uma coleção ou montagem do Lume.');
+ check(collection||fs.existsSync(scoped(root,'project.json')),'Abre uma coleção ou montagem do Nooncut.');
  return collection?path.resolve(root):scoped(root,'edit');
 }
 export function directionState(root){

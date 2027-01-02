@@ -1,10 +1,22 @@
 # Changelog
 
-All notable changes to **Lume Video** are documented in this file.
+All notable changes to **Nooncut** are documented in this file. Versions up to 2.4.0 were published as **Lume Video**.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+- **Name and logo** (`TRADEMARK.md`): what anyone can do with the name Nooncut and its logo, and when to ask. The license of the code is still AGPL-3.0.
+- **Contributor agreement** (`CLA.md`): contributors keep their copyright, their work stays under AGPL-3.0, and the maintainer can also offer it under other licenses.
+
+### Changed
+- **Lume Video is now Nooncut.** The logo is the same. The command is `nooncut`, the skill is `nooncut` and the MCP tools start with `nooncut_`.
+
+### Kept
+- Projects and collections open as before, and `Videos/Lume` stays your folder if you already have it.
+- An installed `lume` command, agent connections to `lume.mjs`, `lume_` tool names, `lume://` addresses and `LUME_` settings still work.
+- The installer moves the old skill to `retired` inside the install folder. If you changed that skill, it stays where it is.
 
 ---
 

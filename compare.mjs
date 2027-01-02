@@ -6,7 +6,7 @@ import {check,media,write,mkdir,hash,digest,input,run,ff} from './core.mjs';
 export function comparisonPage({names,brief,width,height,fps,seconds}){
  const payload=JSON.stringify({names,brief,width,height,fps,seconds}).replaceAll('<','\\u003c');
  return `<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lume · Prova A/B</title>
+<title>Nooncut · Prova A/B</title>
 <style>
 *{box-sizing:border-box}body{background:#101113;color:#f5f4ef;font:16px/1.4 "Segoe UI",sans-serif;margin:auto;padding:22px 4vw 42px;max-width:1760px}
 header,nav,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -23,7 +23,7 @@ textarea{width:100%;padding:10px 12px;background:#191a1c;border:1px solid #43444
 output{display:block;font:22px Georgia,serif;overflow-wrap:anywhere;margin-top:14px}footer{margin:12px 0}#result{color:#ead2ae}
 @media(max-width:900px){body{padding:14px 4vw}main{grid-template-columns:1fr;gap:20px}button{font-size:14px;padding:8px 12px}h1{font-size:27px}header{gap:10px;margin-bottom:16px}h2{font-size:26px}nav{gap:6px}nav button{padding:7px 14px}small{font-size:12px}.bar{gap:6px}}
 </style>
-<header><h1>Lume &nbsp; <small>PROVA A/B</small></h1><nav aria-label="Escolher filme"><button aria-pressed="true">Filme A</button><button aria-pressed="false">Filme B</button></nav><small id="spec"></small></header>
+<header><h1>Nooncut &nbsp; <small>PROVA A/B</small></h1><nav aria-label="Escolher filme"><button aria-pressed="true">Filme A</button><button aria-pressed="false">Filme B</button></nav><small id="spec"></small></header>
 <main><section>
 <figure><video class="on" preload="auto" playsinline src="A.mp4" aria-label="Filme A"></video><video preload="auto" playsinline muted src="B.mp4" aria-label="Filme B"></video></figure>
 <input id="seek" type="range" min="0" value="0" step=".001" aria-label="Instante">
@@ -86,7 +86,7 @@ for(const prompt of ['Primeiros dois segundos','Clareza da demonstração','Leit
 q('#reveal').onclick=()=>{revealed=true;q('#result').textContent='A  ·  '+meta.names[0]+'     /     B  ·  '+meta.names[1];q('#reveal').disabled=true};
 q('#save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({films:meta.names,votes,revealed,notes:q('textarea').value},null,2)],{type:'application/json'}));
- a.download='lume-ab.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ a.download='nooncut-ab.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 audio();sync();
 </script></html>`;

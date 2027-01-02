@@ -27,13 +27,13 @@ test('craft prompts name what was measured and stay quiet on a considered film',
  assert.deepEqual(codes(spoken,shots(1)),['VOICE_NOT_MIXED','NO_CAPTIONS']);
 });
 
-test('every way into Lume points to the craft guide, and the guide names real things',()=>{
- const text=guide('craft'),skill=fs.readFileSync(path.join(app,'lume-video','SKILL.md'),'utf8');
- assert.match(skill,/lume guide craft/);
+test('every way into Nooncut points to the craft guide, and the guide names real things',()=>{
+ const text=guide('craft'),skill=fs.readFileSync(path.join(app,'nooncut','SKILL.md'),'utf8');
+ assert.match(skill,/nooncut guide craft/);
  assert.ok(interview({subject:'a bakery',goal:'sell',material:'footage',place:'vertical',type:'auto',look:'auto',sound:'auto',concept:'auto'},'en').guides.includes('craft'));
  assert.match(text,new RegExp((transitions.length-1)+' transitions'));
  assert.match(text,new RegExp(sounds().count+' CC0 recordings'));
- for(const [,name] of text.matchAll(/`lume ([a-z]+)/g))assert.ok(name==='guide'||contract.commands[name],'unknown command '+name);
+ for(const [,name] of text.matchAll(/`nooncut ([a-z]+)/g))assert.ok(name==='guide'||contract.commands[name],'unknown command '+name);
  for(const line of text.split('\n').filter(l=>/^\| .* \|$/.test(l)).slice(1))for(const [,topic] of line.split('|').at(-2).matchAll(/`([^`]+)`/g))assert.ok(guide(topic).length>500,topic);
 });
 
@@ -48,30 +48,30 @@ test('the recordings can be found in two languages and every file exists',()=>{
 });
 
 test('music points to recorded tracks with a free licence, never to a song made in code',()=>{
- const run=spawnSync(process.execPath,[path.join(app,'lume.mjs'),'tracks','happy','funk & soul','--json'],{encoding:'utf8',windowsHide:true});
+ const run=spawnSync(process.execPath,[path.join(app,'nooncut.mjs'),'tracks','happy','funk & soul','--json'],{encoding:'utf8',windowsHide:true});
  assert.equal(run.status,0,run.stderr);const r=JSON.parse(run.stdout).data;
  const asked=r.search.slice(0,-1).map(x=>new URL(x.url).searchParams);assert.deepEqual(asked.map(x=>x.get('quicksearch')),['happy','funk','soul']);assert.ok(asked.every(x=>x.get('music-filter-public-domain')==='1'));
  for(const x of [...r.search,...r.artists])assert.equal(new URL(x.url).protocol,'https:');
  assert.throws(()=>tracks('x'.repeat(81)));assert.equal(tracks().search.length,2);
- assert.ok(toolsFor(false).some(x=>x.name==='lume_tracks'));
- assert.match(directionPrompt({sound:'original'}),/lume tracks/);
- for(const topic of ['direction','sound','soundscape','creative','craft'])assert.match(guide(topic),/lume tracks/,topic);
+ assert.ok(toolsFor(false).some(x=>x.name==='nooncut_tracks'));
+ assert.match(directionPrompt({sound:'original'}),/nooncut tracks/);
+ for(const topic of ['direction','sound','soundscape','creative','craft'])assert.match(guide(topic),/nooncut tracks/,topic);
 });
 
 test('a recording goes from search to timeline, and private sessions keep the prompts',{skip:!fs.existsSync(ff)},t=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-craft-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-craft-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const src=path.join(dir,'in.mp4'),root=path.join(dir,'film');
  video(['-f','lavfi','-i','color=red:s=640x360:r=30:d=7','-pix_fmt','yuv420p',src]);init(root,src,{fps:30,size:'640x360'});
  assert.deepEqual(inspect(open(root)).craft.map(x=>x.code),['NO_DESIGNED_SOUND']);
- const run=spawnSync(process.execPath,[path.join(app,'lume.mjs'),'sounds','add',root,'bell','--json'],{encoding:'utf8',windowsHide:true});
+ const run=spawnSync(process.execPath,[path.join(app,'nooncut.mjs'),'sounds','add',root,'bell','--json'],{encoding:'utf8',windowsHide:true});
  assert.equal(run.status,0,run.stderr);
  const made=addSound(open(root),'bell');assert.equal(made.asset,'bell.ogg');
  assert.throws(()=>addSound(open(root),'../bell'));assert.throws(()=>addSound(open(root),'constructor'));
  apply(open(root),{revision:open(root).edit.revision,operations:[{op:'audio',id:'bell',asset:made.asset,at:2-made.peakAt,cue:'The bell swings'}]},false);
  const now=inspect(open(root));assert.deepEqual(now.craft,[]);
- assert.deepEqual(projectReply('lume_inspect',now,false).craft,[]);
+ assert.deepEqual(projectReply('nooncut_inspect',now,false).craft,[]);
  const names=w=>toolsFor(w).map(x=>x.name);
- assert.ok(names(false).includes('lume_sounds')&&!names(false).includes('lume_sound_add')&&names(true).includes('lume_sound_add'));
+ assert.ok(names(false).includes('nooncut_sounds')&&!names(false).includes('nooncut_sound_add')&&names(true).includes('nooncut_sound_add'));
 });
 
 test('a sound is matched to what is seen, and a request never borrows a near word',()=>{
@@ -84,7 +84,7 @@ test('a sound is matched to what is seen, and a request never borrows a near wor
 });
 
 test('a generated sound is trimmed, levelled and shown beside its picture',{skip:!fs.existsSync(ff)},t=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-sound-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-sound-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const src=path.join(dir,'in.mp4'),root=path.join(dir,'film'),made=path.join(dir,'Made by a Model.wav'),quiet=path.join(dir,'quiet.wav');
  video(['-f','lavfi','-i','testsrc2=s=640x360:r=30:d=4','-pix_fmt','yuv420p',src]);init(root,src,{fps:30,size:'640x360'});
  // Half a second of silence, then a quiet hit that decays.
@@ -98,13 +98,13 @@ test('a generated sound is trimmed, levelled and shown beside its picture',{skip
  put({cue:'The square lands'});assert.equal(open(root).edit.audioTracks[0].cue,'The square lands');assert.equal(board(),before,'a cue does not undo an approval');
  assert.throws(()=>put({cue:'x'.repeat(201)}));
  const seen=checkSounds(open(root));assert.equal(seen.count,1);assert.ok(Math.abs(seen.sounds[0].loudestAt-2)<.01);assert.equal(seen.sounds[0].cue,'The square lands');assert.ok(fs.statSync(seen.file).size>1000);
- const shared=projectReply('lume_sound_check',seen,false);assert.equal(shared.file,undefined);assert.equal(shared.sounds[0].cue,undefined);
+ const shared=projectReply('nooncut_sound_check',seen,false);assert.equal(shared.file,undefined);assert.equal(shared.sounds[0].cue,undefined);
  put({cue:''});assert.equal(open(root).edit.audioTracks[0].cue,undefined);
- const names=(...a)=>toolsFor(...a).map(x=>x.name);assert.ok(names(false).includes('lume_sound_match')&&names(false,{shareMedia:true}).includes('lume_sound_check')&&!names(false,{shareText:true}).includes('lume_sound_check'));
+ const names=(...a)=>toolsFor(...a).map(x=>x.name);assert.ok(names(false).includes('nooncut_sound_match')&&names(false,{shareMedia:true}).includes('nooncut_sound_check')&&!names(false,{shareText:true}).includes('nooncut_sound_check'));
 });
 
 test('a blocky editor copy from an older version is redrawn once',{skip:!fs.existsSync(ff)},t=>{
- const folder=fs.mkdtempSync(path.join(os.tmpdir(),'lume-copy-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-copy-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
  const raw=path.join(folder,'raw.mp4'),dir=path.join(folder,'film');video(['-f','lavfi','-i','testsrc2=s=640x360:r=30:d=1','-pix_fmt','yuv420p',raw]);init(dir,raw,{fps:30,silent:true});
  const copy=path.join(dir,'cache','preview.mp4'),old=path.join(folder,'old.mp4'),made=()=>media(copy).streams[0].tags?.encoder||'';
  assert.equal(sharpenPreview(open(dir)),false,'a fresh copy is left alone');

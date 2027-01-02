@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const art=process.argv[2],folder=fs.mkdtempSync(path.join(os.tmpdir(),'lume-timeline-')),dir=path.join(folder,'film');
+const art=process.argv[2],folder=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-timeline-')),dir=path.join(folder,'film');
 const footage=(name,color)=>{const f=path.join(folder,name);video(['-f','lavfi','-i','color='+color+':s=640x360:r=30:d=4','-f','lavfi','-i','color=blue:s=640x360:r=30:d=4','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-filter_complex','[0][1]concat=n=2:v=1[v]','-map','[v]','-map','2:a','-t','8','-pix_fmt','yuv420p','-c:v','libx264','-c:a','aac',f]);return f};
 const words=path.join(folder,'words.json');fs.writeFileSync(words,JSON.stringify({language:'en',words:[{text:'Press',start:.5,end:.8},{text:'play',start:.85,end:1.3},{text:'again',start:5,end:5.5}]}));
 init(dir,footage('one.mp4','red'),{fps:30,size:'640x360',words});

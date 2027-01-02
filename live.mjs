@@ -8,7 +8,11 @@ import {check,read,write} from './core.mjs';
 import {scoped} from './privacy.mjs';
 
 const has=(dir,name)=>fs.existsSync(path.join(dir,name));
-export const libraryFolder=dir=>path.resolve(dir||path.join(os.homedir(),'Videos','Lume'));
+// People who already have collections in the folder from before the change of name keep it.
+export const libraryFolder=dir=>{
+ const videos=path.join(os.homedir(),'Videos'),before=path.join(videos,'Lume');
+ return path.resolve(dir||(fs.existsSync(before)?before:path.join(videos,'Nooncut')));
+};
 /** A library, its collections and their versions share one line. A project on its own has its own. */
 function place(dir){
  const root=libraryFolder(dir);
@@ -36,7 +40,7 @@ export function post(dir,message){
  for(const old of waiting)if(!fresh(old))fs.rmSync(file(p,old),{force:true});
  const unread=waiting.filter(fresh);
  // An approval lives in the project, so it is never refused for lack of room here.
- if(unread.length>=most){check(message.kind==='approval','Your agent has '+most+' unread messages. Write “check Lume” in the chat before sending more.');return {id:null}}
+ if(unread.length>=most){check(message.kind==='approval','Your agent has '+most+' unread messages. Write “check Nooncut” in the chat before sending more.');return {id:null}}
  // Two messages in the same millisecond still keep their order.
  const last=unread.length?Number(unread.at(-1).slice(1).split('-')[0]):0,id='m'+Math.max(Date.now(),last+1)+'-'+randomUUID().slice(0,8);
  write(file(p,id+'.json'),{...message,...(p.collection?{collection:p.collection}:{}),...(p.project?{project:p.project}:{}),sent:new Date().toISOString()});

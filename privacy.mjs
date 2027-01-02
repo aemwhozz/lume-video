@@ -73,7 +73,7 @@ export function publicError(err){
  if(err?.code==='ENOENT')return 'File unavailable. Reopen the project.';
  const sensitive=/(?:[a-z]:[\\/]|\\\\|\/(?:home|Users|tmp|var|private|opt)\/)|https?:\/\/|(?:authorization|bearer|password|api[_-]?key|token)\b/i;
  if(err?.code||err instanceof SyntaxError||err instanceof TypeError||msg.length>400||/[\r\n]/.test(msg)||sensitive.test(msg))
-  return 'Could not complete the operation. Check the project in local Lume.';
+  return 'Could not complete the operation. Check the project in local Nooncut.';
  return msg||'Operation unavailable.';
 }
 export const mediaFormats='mov,matroska,avi,mpegts,mpeg,mp3,aac,flac,ogg,wav,aiff,image2,jpeg_pipe,png_pipe,webp_pipe,tiff_pipe,bmp_pipe';
@@ -87,5 +87,5 @@ export function privacyInfo(){
   handoff:{default:'chat',transcripts:'opt-in',local:'includes file names and local directory'},
   external:'Installation, updates, web capture, remote reference analysis, authorized provider quotes and avatar services are separate choices.',
   retained:'Copies, previews, transcripts, notes and versions remain in the project. Excluding a clip does not erase it.',
-  limitations:'This policy describes Lume. It cannot restrict a separate agent with shell or filesystem access, browser extensions, system sync or a compromised device.'};
+  limitations:'This policy describes Nooncut. It cannot restrict a separate agent with shell or filesystem access, browser extensions, system sync or a compromised device.'};
 }

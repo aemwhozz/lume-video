@@ -7,7 +7,7 @@ import {render,publish} from '../render.mjs';
 import {music,applyBrand,brand,plan,avatar} from '../extras.mjs';
 const [raw,kit,audio,speech]=process.argv.slice(2);
 assert(raw&&kit&&audio&&speech,'Provide a synthetic clip, test-kit folder, calibration pulses and speech sample');
-const dir=fs.mkdtempSync(path.join(process.cwd(),'lume-test-'));
+const dir=fs.mkdtempSync(path.join(process.cwd(),'nooncut-test-'));
 const initial=digest(raw);
 let p=init(path.join(dir,'Demo'),raw,{lang:'en',fps:24,model:'base'});
 assert.throws(()=>init(p.root,raw,{}));

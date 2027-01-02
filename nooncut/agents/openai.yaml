@@ -1,0 +1,6 @@
+interface:
+  display_name: "Nooncut"
+  short_description: "Dirigir imagem, movimento e som de um vídeo"
+  default_prompt: "Usa $nooncut para concretizar o pedido de vídeo. Se eu não tiver uma direção, guia-me com opções e botões e recomenda uma ideia. Podes também demonstrar o produto ou estudar uma referência. Mostra uma prova curta da direção, revê o storyboard e oferece guardar o estilo aprovado."
+policy:
+  allow_implicit_invocation: true

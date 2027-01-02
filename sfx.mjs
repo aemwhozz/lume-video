@@ -95,7 +95,7 @@ export function wav({channels:[l,r],frames}){
 }
 /** Write one effect. Existing files are never replaced. */
 export function sfx(kind,{output,seconds,seed}={}){
- if(!kind)return {kinds,usage:'lume sfx whoosh --duration 0.7 --output PROJECT/references/whoosh.wav',sync:'Set audio.at to the moment on screen minus peakAt.'};
+ if(!kind)return {kinds,usage:'nooncut sfx whoosh --duration 0.7 --output PROJECT/references/whoosh.wav',sync:'Set audio.at to the moment on screen minus peakAt.'};
  const sound=synth(kind,{seconds,seed});
  const file=path.resolve(output||kind+'.wav');
  check(/\.wav$/i.test(file)&&nameOK(path.basename(file)),'Choose a .wav file name.');

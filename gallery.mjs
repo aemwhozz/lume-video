@@ -5,7 +5,7 @@ export function gallery(results){
  const json=JSON.stringify(formats).replaceAll('<','\\u003c');
  return `<!doctype html>
 <html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lume · Comparar versões</title>
+<title>Nooncut · Comparar versões</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101112;color:#eeede8;font:15px system-ui,sans-serif}main{width:min(1380px,96%);margin:auto;padding:16px 0}
 header,footer,section,article>div{display:flex;align-items:center;gap:14px}header{justify-content:space-between;border-bottom:1px solid #383836;padding-bottom:14px}
@@ -18,7 +18,7 @@ footer{max-width:960px;margin:16px auto}input[type=range]{min-width:32px;flex:1}
 #play{background:#eeede8;color:#161616}label{cursor:pointer}output{font:12px monospace}
 @media(max-width:700px){body{font-size:13px}header{flex-wrap:wrap}h1{font-size:21px}article>div{gap:6px}footer{gap:4px}button{padding:8px}small{font-size:10px}}
 </style>
-<main><header><h1>Lume &nbsp; / &nbsp; Comparar versões</h1><label><input type="checkbox" id="safe"> Mostrar margens</label></header>
+<main><header><h1>Nooncut &nbsp; / &nbsp; Comparar versões</h1><label><input type="checkbox" id="safe"> Mostrar margens</label></header>
 <section></section>
 <footer><button id="play">Reproduzir</button><input aria-label="Posição" type="range" min="0" max="1" step="0.001" value="0" id="seek"><output></output><button id="mute">Silenciar</button></footer>
 </main>

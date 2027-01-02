@@ -103,7 +103,7 @@ export function composition(x){
    for(const [j,wd] of c.words.entries())tween+='tl.to("#sub'+i+'w'+j+'",{color:"'+(s.accent||'#f5c542')+'",opacity:1,duration:'+Math.max(.02,(wd.endMs-wd.startMs)/1000)+'},'+wd.startMs/1000+');';
   }
  }
- return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><title>Lume</title><style>'+css+'</style><script src="gsap.min.js"></script></head><body><div id="scene" data-composition-id="shot" data-start="0" data-width="'+w+'" data-height="'+h+'" data-duration="'+duration+'" data-fps="'+fps+'">'+body+'</div><script>'+tween+'</script></body></html>';
+ return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><title>Nooncut</title><style>'+css+'</style><script src="gsap.min.js"></script></head><body><div id="scene" data-composition-id="shot" data-start="0" data-width="'+w+'" data-height="'+h+'" data-duration="'+duration+'" data-fps="'+fps+'">'+body+'</div><script>'+tween+'</script></body></html>';
 }
 export function needsBrowserOverlay(x){
  return Boolean(x&&(x.title||x.label||x.logo));

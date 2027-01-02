@@ -86,11 +86,11 @@ export function serve(project,opt={}){
     }else if(route==='approve'){
      p=approve(p,body.stage,body.revision,{strictCopy:body.strictCopy===true});
      // An agent that is waiting can carry on. The approval itself lives in the project, not in this message.
-     post(p.root,{kind:'approval',stage:body.stage,revision:p.edit.revision,text:'I approved '+({cut:'the cut',board:'the storyboard',final:'the final video',all:'the cut and the storyboard'})[body.stage]+' in the Lume editor at revision '+p.edit.revision+'. Confirm with lume status, then do the next step.'});
+     post(p.root,{kind:'approval',stage:body.stage,revision:p.edit.revision,text:'I approved '+({cut:'the cut',board:'the storyboard',final:'the final video',all:'the cut and the storyboard'})[body.stage]+' in the Nooncut editor at revision '+p.edit.revision+'. Confirm with nooncut status, then do the next step.'});
     }else if(route==='send'){
      check(typeof body.note==='string'&&body.note.length<=2000&&(body.beat===undefined||p.edit.clips.some(c=>c.id===body.beat))&&(body.track===undefined||(p.edit.audioTracks||[]).some(a=>a.id===body.track))&&(body.at===undefined||Number.isFinite(body.at)&&body.at>=0&&body.at<=86400),'Mensagem inválida.');
      const shot=(body.beat===undefined?'':' The selected shot is '+body.beat+'.')+(body.track===undefined?'':' The selected sound is '+body.track+'.')+(body.at===undefined?'':' The playhead is at '+body.at.toFixed(2)+' s of the film.');
-     post(p.root,{kind:'edit',revision:p.edit.revision,note:body.note,...(body.beat===undefined?{}:{beat:body.beat}),...(body.track===undefined?{}:{track:body.track}),...(body.at===undefined?{}:{at:body.at}),text:'I am in the Lume editor, at revision '+p.edit.revision+'.'+shot+' '+(body.note.trim()?'My note: “'+body.note.trim()+'”.':'I finished my changes.')+' Inspect this revision before editing, keep my changes and edit this same project. I am watching it in the timeline, so do not render or export to show me.'});
+     post(p.root,{kind:'edit',revision:p.edit.revision,note:body.note,...(body.beat===undefined?{}:{beat:body.beat}),...(body.track===undefined?{}:{track:body.track}),...(body.at===undefined?{}:{at:body.at}),text:'I am in the Nooncut editor, at revision '+p.edit.revision+'.'+shot+' '+(body.note.trim()?'My note: “'+body.note.trim()+'”.':'I finished my changes.')+' Inspect this revision before editing, keep my changes and edit this same project. I am watching it in the timeline, so do not render or export to show me.'});
      return json(lineState(p.root));
     }
     else if(route==='restore')p=restore(p,body.to,body.revision);
@@ -100,7 +100,7 @@ export function serve(project,opt={}){
      busy=true;
      try{
       const result=await new Promise((resolve,reject)=>{
-       const args=[path.join(app,'lume.mjs'),'timeline',p.root,'--format',body.format,'--handles',String(body.handles),'--revision',String(p.edit.revision),'--json'];
+       const args=[path.join(app,'nooncut.mjs'),'timeline',p.root,'--format',body.format,'--handles',String(body.handles),'--revision',String(p.edit.revision),'--json'];
        if(body.graphics===true)args.push('--graphics');
        if(body.notes===true)args.push('--notes');
        const sub=spawn(process.execPath,args,{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','pipe','pipe']});
@@ -138,7 +138,7 @@ export function serve(project,opt={}){
      busy=true;
      try{
       const result=await new Promise((resolve,reject)=>{
-       const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'social',p.root,'--targets',ids.join(','),...(body.focus?['--focus',body.focus]:[])],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','pipe','pipe']});
+       const sub=spawn(process.execPath,[path.join(app,'nooncut.mjs'),'social',p.root,'--targets',ids.join(','),...(body.focus?['--focus',body.focus]:[])],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','pipe','pipe']});
        let out='',err='';
        sub.stdout.on('data',d=>out+=d);sub.stderr.on('data',d=>err=(err+d).slice(-1300));
        sub.on('error',reject);sub.on('close',n=>{try{if(n)throw Error(err||'Exportação incompleta');resolve(JSON.parse(out))}catch(e){reject(e)}});
@@ -151,7 +151,7 @@ export function serve(project,opt={}){
      busy=true;
      try{
       await new Promise((resolve,reject)=>{
-       let log='';const sub=spawn(process.execPath,[path.join(app,'lume.mjs'),'render',p.root,'--engine',body.engine,...(body.master===true?['--master']:[])],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','ignore','pipe']});
+       let log='';const sub=spawn(process.execPath,[path.join(app,'nooncut.mjs'),'render',p.root,'--engine',body.engine,...(body.master===true?['--master']:[])],{env:childEnv(process.env,{engine:true}),windowsHide:true,stdio:['ignore','ignore','pipe']});
        sub.stderr.on('data',d=>log=(log+d).slice(-1400));sub.on('error',reject);sub.on('close',n=>n?reject(Error(log||'Falha na renderização')):resolve());
       });p=current();
      }finally{busy=false}

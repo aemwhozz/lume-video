@@ -9,7 +9,7 @@ import {desk} from '../desk.mjs';
 import {inventory,createCollection,include,saveRequest,handoff,original,parsePlan,prepareAssembly,assemble,listen,sampleTimes,locate} from '../inbox.mjs';
 
 function fixture(t){
- const parent=fs.mkdtempSync(path.join(os.tmpdir(),'lume-inbox-'));
+ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-inbox-'));
  t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
  const root=createCollection(parent,'Ensaio 明日');
  const add=(n,kind,ext,duration)=>{
@@ -29,11 +29,11 @@ test('chat handoff omits local paths, names and unchecked speech, accepts timed 
  const reply=listen(root,vox);
  assert.equal(reply.timings[1].end,3);
  const local=handoff(root,{mode:'local'}),web=handoff(root,{mode:'chat',brief:'東京',speech:true});
- assert.ok(local.includes(JSON.stringify(root))&&local.includes('material-pessoal-')&&local.includes('lume assemble'));
+ assert.ok(local.includes(JSON.stringify(root))&&local.includes('material-pessoal-')&&local.includes('nooncut assemble'));
  assert.ok(web.includes('東京')&&web.includes(plan.revision)&&web.includes('"start":1,"end":3,"text":"月です。"'));
- assert.doesNotMatch(web,/material-pessoal|lume-inbox-|lume assemble|Ensaio/);
+ assert.doesNotMatch(web,/material-pessoal|nooncut-inbox-|nooncut assemble|Ensaio/);
  assert.doesNotMatch(handoff(root,{mode:'chat',speech:false}),/月です/);
- assert.doesNotMatch(handoff(root),/月です|material-pessoal|lume-inbox-|lume assemble/);
+ assert.doesNotMatch(handoff(root),/月です|material-pessoal|nooncut-inbox-|nooncut assemble/);
 });
 test('only the creative request and destination survive reopening, scoped to the current collection',t=>{
  const {parent,root,plan}=fixture(t);

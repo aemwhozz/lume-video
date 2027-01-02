@@ -78,6 +78,6 @@ export function space(p){
 }
 export function clean(p,{dryRun=false}={}){
  const result=tidy(p,{all:true,dryRun});
- check(!result.busy,'Lume is working on this project. Try again when it finishes.');
+ check(!result.busy,'Nooncut is working on this project. Try again when it finishes.');
  return {...result,space:space(p)};
 }

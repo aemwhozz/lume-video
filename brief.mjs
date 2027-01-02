@@ -19,7 +19,7 @@ export const materials={
  footage:t(['Filmed video','Recordings from a phone or camera'],['Vídeo filmado','Gravações de telemóvel ou câmara']),
  screen:t(['An app or website','We capture the real screen'],['App ou site','Gravamos o ecrã verdadeiro']),
  stills:t(['Photos, logo or voice','Still images or an audio recording'],['Fotos, logo ou voz','Imagens paradas ou uma gravação de áudio']),
- none:t(['Nothing yet','Lume builds it from type, shapes and sound'],['Ainda nada','O Lume cria com letras, formas e som'])
+ none:t(['Nothing yet','Nooncut builds it from type, shapes and sound'],['Ainda nada','O Nooncut cria com letras, formas e som'])
 };
 export const places={
  vertical:t(['Reels, TikTok, Shorts','Full-screen vertical, 9:16'],['Reels, TikTok, Shorts','Vertical em ecrã inteiro, 9:16']),
@@ -256,11 +256,11 @@ function film(a,kept,l,assumed,idea){
   ?`${type.name.pt}, ${total} segundos. Tema: ${a.subject}. Ideia: ${idea.name}. ${idea.idea} Ambiente: ${look.name.pt.toLowerCase()}.`
   :`${type.name.en}, ${total} seconds. Subject: ${a.subject}. Idea: ${idea.name}. ${idea.idea} Feeling: ${look.name.en.toLowerCase()}.`;
  const need={footage:pt?'As gravações originais, com som.':'The original recordings, with sound.',screen:pt?'Endereço ou gravação do ecrã com dados de demonstração.':'An address or screen recording with safe demo data.',stills:pt?'As imagens no maior tamanho possível, o logo ou o áudio.':'The images at full size, the logo or the audio.',none:pt?'Nada obrigatório. Cores e logo da marca, se existirem.':'Nothing required. Brand colours and logo if they exist.'}[a.material];
- const route={footage:['lume start --open','lume guide inbox'],screen:['lume guide showcase','lume guide direction-film'],stills:['lume start --open','lume guide movement'],none:['lume guide direction-film','lume guide movement']}[a.material];
+ const route={footage:['nooncut start --open','nooncut guide inbox'],screen:['nooncut guide showcase','nooncut guide direction-film'],stills:['nooncut start --open','nooncut guide movement'],none:['nooncut guide direction-film','nooncut guide movement']}[a.material];
  const choice=(id,en,pte,den,dpt)=>({id,label:pt?pte:en,description:pt?dpt:den});
  return {stage:'ready',answers:kept,decisions:a,assumed,summary,target,seconds:total,
   idea,type:{id:a.type,name:type.name[l],avoid:type.avoid[l]},look:{id:a.look,name:look.name[l],picture:look.picture[l],colors:look.colors,fonts:[look.font,look.body]},
-  beats,sfx,sfxRule:'First the real sound: write what is seen in each beat and run lume sounds match PROJECT FILE. Every sound needs its source on screen. The effects here are only for movement without a real sound. Create each with lume sfx KIND --duration SECONDS and place it at "at". If the picture changes, use the new moment minus the peakAt it returned. Delete any effect the picture does not need.',
+  beats,sfx,sfxRule:'First the real sound: write what is seen in each beat and run nooncut sounds match PROJECT FILE. Every sound needs its source on screen. The effects here are only for movement without a real sound. Create each with nooncut sfx KIND --duration SECONDS and place it at "at". If the picture changes, use the new moment minus the peakAt it returned. Delete any effect the picture does not need.',
   direction,needs:[need],brand:'An approved brand kit, font or colour always replaces the suggested look.',
   proof:{seconds:proof,from:Math.max(0,seconds(Math.min(total-proof,beats[type.turn].start-proof/2))),rule:'Build only this passage first, at the final size and with sound. It contains the turn, which is the hardest moment.'},
   questions:[{id:'next',header:words.header.next[l],question:words.ask.next[l],multiSelect:false,options:[
@@ -280,7 +280,7 @@ export function briefText(plan,lang='en'){
   ...(plan.sfx.length?[(pt?'Efeitos sonoros: ':'Sound effects: ')+plan.sfx.map(s=>s.kind+' @ '+s.hit+' s').join(', ')+'.']:[]),
   pt?'Enquadramento: usar o quadro inteiro. Nada de texto de um lado e imagem do outro. A palavra faz parte da imagem, a escala muda e uma coisa transforma-se na seguinte.':'Framing: use the whole frame. No text on one side and image on the other. The word is part of the picture, the scale changes and one thing turns into the next.',
   (pt?'Evitar: ':'Avoid: ')+plan.type.avoid+'.',
-  pt?`Começa por um teste de ${plan.proof.seconds} segundos a partir dos ${plan.proof.from} s no projeto do Lume, para eu o ver na timeline, e pergunta-me o que manter e o que mudar. Continua sempre no mesmo projeto e exporta só quando eu pedir.`:`Start with a ${plan.proof.seconds}-second test from ${plan.proof.from} s in the Lume project, so I can play it in the timeline, and ask me what to keep and what to change. Keep working in that same project and export only when I ask.`
+  pt?`Começa por um teste de ${plan.proof.seconds} segundos a partir dos ${plan.proof.from} s no projeto do Nooncut, para eu o ver na timeline, e pergunta-me o que manter e o que mudar. Continua sempre no mesmo projeto e exporta só quando eu pedir.`:`Start with a ${plan.proof.seconds}-second test from ${plan.proof.from} s in the Nooncut project, so I can play it in the timeline, and ask me what to keep and what to change. Keep working in that same project and export only when I ask.`
  ].join('\n\n');
 }
 /** The same interview for a person at a terminal. Numbers, free text for the subject, Enter for the suggestion. */
@@ -297,7 +297,7 @@ export async function terminal(given={},lang='en'){
     console.log('\n'+q.question);
     q.options.forEach((o,i)=>console.log('  '+(i+1)+'  '+o.label+' · '+o.description+(o.recommended?(pt?' (sugestão)':' (suggested)'):'')));
     for(;;){
-     const reply=(await io.question(pt?'Número, ou Enter para eu decidir: ':'Number, or Enter to let Lume decide: ')).trim(),n=Number(reply);
+     const reply=(await io.question(pt?'Número, ou Enter para eu decidir: ':'Number, or Enter to let Nooncut decide: ')).trim(),n=Number(reply);
      if(!reply){answers[q.id]='auto';break}
      if(Number.isInteger(n)&&q.options[n-1]){answers[q.id]=q.options[n-1].id;break}
     }
@@ -305,5 +305,5 @@ export async function terminal(given={},lang='en'){
    result=interview(answers,l);answers={...result.answers};
   }
  }finally{io.close()}
- return '\n'+briefText(result,l)+'\n\n'+(pt?'Cola este texto na tua IA ou no campo do pedido em: lume start --open':'Paste this into your AI or the request field in: lume start --open');
+ return '\n'+briefText(result,l)+'\n\n'+(pt?'Cola este texto na tua IA ou no campo do pedido em: nooncut start --open':'Paste this into your AI or the request field in: nooncut start --open');
 }

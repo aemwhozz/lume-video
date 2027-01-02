@@ -1,0 +1,19 @@
+# Continue in another editor
+
+When the user wants to take an edit to Resolve, Premiere Pro, Final Cut Pro or an OpenTimelineIO application, open the chosen editable project or the folder containing a rendered showcase's report.json and review.mp4. For an inbox collection, use the project directory of the requested version from `nooncut inbox COLLECTION --json`. Preserve originals. Read the latest revision. A local transfer is a working copy and leaves all approvals unchanged.
+
+Run `nooncut timeline PROJECT --format resolve --dry-run --json` and inspect the duration, rate, canvas, track warnings and revision. To write files use the same command without --dry-run and include --revision N. For MCP with write access use nooncut_timeline with revision, format, and dryRun true first. The editor has a **Projeto editável** button on every stage. No final approval is needed to continue editing a draft. Do not use a transfer as final delivery or publish it.
+
+- resolve writes Nooncut.otioz including media. In DaVinci Resolve use File > Import > Timeline. Check resolution and frame rate in the import settings.
+- premiere writes Nooncut.xml (Final Cut Pro 7 XML, xmeml 5) and a media directory. In Premiere Pro use File > Import. This is an interchange copy. Save a native project in Premiere.
+- finalcut writes Nooncut.fcpxml 1.9 for Final Cut Pro. Use File > Import > XML on the Mac, then relink to media if necessary.
+- otio writes Nooncut.otio with media in a sibling directory. Choose all to receive all four formats. The archive adds a second copy of media.
+- Move the whole directory for linked formats. Run `nooncut relink FOLDER --json` at the new location to verify every media checksum and write new path references without replacing the old files. For an OTIOZ move only the archive plus any caption or instruction files needed.
+
+Each sequence uses the current cuts and frame rate. Its length matches the Nooncut render, including the overlap of each transition. Main picture and B-roll are separate ProRes 422 HQ clips. V1 includes images covered by B-roll. Audio is 48 kHz stereo 24-bit WAV. Voice and music use different tracks when provided separately. The music file includes the chosen static gain. Dynamic ducking, voice cleanup, mastering, grading and zoom need checking or recreation. Use the approved reference movie for comparison. Titles are markers. Import Captions.srt at zero if present. For an already rendered standalone showcase each scene includes the completed graphics and its audio is from the review mix.
+
+- Transitions: fade and dissolve between two plain shots are native cross dissolves. Wipes, slides and any join with B-roll or graphics are rendered clips on V3 · Transitions, above a hard cut. Disable the rendered clip to apply another transition there. The grainy Nooncut dissolve becomes a standard cross dissolve.
+- Overlays: position, size, opacity and transparency are part of each ProRes 4444 clip. Anything outside the Nooncut box is cropped. To reframe the media, change the overlay in Nooncut and export again.
+- J-cuts, L-cuts and crossfades: overlapping dialogue alternates between dialogue tracks. Their fades are part of the WAV files, so those clips have no extra handles.
+
+Respect privacy. The default includes zero extra frames and omits internal notes. Only add --handles 1 or --handles 2 when the user wants extra material on each side to add or lengthen transitions. Keep review notes private unless requested with --notes. Use --graphics after storyboard approval for a separate alpha layer per relevant shot, including any visible captions. The typography is rendered in that layer. Offer the SRT separately to keep text editable and avoid duplicate subtitles. No cloud transfer occurs. Tell the recipient which file to import, which files must travel with it and which features remain to check. Distinguish independent format validation from a native application import.

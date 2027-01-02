@@ -13,7 +13,7 @@ import {bridge,serveHttp} from '../bridge.mjs';
 const hasFF = fs.existsSync(ff);
 
 test('multi-track PiP overlays and ducked SFX audio tracks render and export to NLE V4/A3 lanes', {skip: !hasFF}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p4-mt-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p4-mt-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'main.mp4');
   const pip = path.join(tmp, 'pip.mp4');
@@ -81,7 +81,7 @@ test('multi-track PiP overlays and ducked SFX audio tracks render and export to 
 });
 
 test('MCP exposes resources, prompts, progress notifications, and respects shareText privacy', {skip: !hasFF}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p4-mcp-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p4-mcp-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'clip.mp4');
   await videoAsync(['-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=2', '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', src]);
@@ -96,11 +96,11 @@ test('MCP exposes resources, prompts, progress notifications, and respects share
 
   // Resources: project/state works, project/transcript blocked when shareText=false
   const resList = (await dispatch({jsonrpc: '2.0', id: 2, method: 'resources/list'})).result.resources;
-  assert.ok(resList.some(r => r.uri === 'lume://project/state'));
-  assert.ok(!resList.some(r => r.uri === 'lume://project/transcript'));
-  const stateRead = await dispatch({jsonrpc: '2.0', id: 3, method: 'resources/read', params: {uri: 'lume://project/state'}});
+  assert.ok(resList.some(r => r.uri === 'nooncut://project/state'));
+  assert.ok(!resList.some(r => r.uri === 'nooncut://project/transcript'));
+  const stateRead = await dispatch({jsonrpc: '2.0', id: 3, method: 'resources/read', params: {uri: 'nooncut://project/state'}});
   assert.equal(JSON.parse(stateRead.result.contents[0].text).textShared, false);
-  const deniedTr = await dispatch({jsonrpc: '2.0', id: 4, method: 'resources/read', params: {uri: 'lume://project/transcript'}});
+  const deniedTr = await dispatch({jsonrpc: '2.0', id: 4, method: 'resources/read', params: {uri: 'nooncut://project/transcript'}});
   assert.ok(deniedTr.error);
 
   // Prompts list & get
@@ -109,10 +109,10 @@ test('MCP exposes resources, prompts, progress notifications, and respects share
   const gotPrompt = (await dispatch({jsonrpc: '2.0', id: 6, method: 'prompts/get', params: {name: 'social-reel', arguments: {target: 'tiktok'}}})).result;
   assert.match(gotPrompt.messages[0].content.text, /tiktok/);
 
-  // Progress notifications emitted on lume_rough
+  // Progress notifications emitted on nooncut_rough
   const roughRes = await dispatch({
     jsonrpc: '2.0', id: 7, method: 'tools/call',
-    params: {name: 'lume_rough', arguments: {revision: proj.edit.revision}, _meta: {progressToken: 'tok-99'}},
+    params: {name: 'nooncut_rough', arguments: {revision: proj.edit.revision}, _meta: {progressToken: 'tok-99'}},
   });
   assert.equal(roughRes.result.isError, undefined, roughRes.result.content[0].text);
   assert.ok(progressEvents.some(e => e.method === 'notifications/progress' && e.params.progressToken === 'tok-99' && e.params.progress === 0));
@@ -169,8 +169,8 @@ test('MCP Streamable HTTP transport enforces bearer auth on 127.0.0.1 and manage
   assert.equal(delRes.status, 204);
 });
 
-test('Windows path redaction works on lume://project/state with shareText=true', {skip: !hasFF}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p4-redact-'));
+test('Windows path redaction works on nooncut://project/state with shareText=true', {skip: !hasFF}, async t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p4-redact-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'clip.mp4');
   await videoAsync(['-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=1', '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', src]);
@@ -178,9 +178,9 @@ test('Windows path redaction works on lume://project/state with shareText=true',
   const dispatch = bridge(proj.root, false, {shareText: true});
   await dispatch({jsonrpc: '2.0', id: 1, method: 'initialize', params: {}});
   await dispatch({jsonrpc: '2.0', method: 'notifications/initialized'});
-  const stateRead = await dispatch({jsonrpc: '2.0', id: 2, method: 'resources/read', params: {uri: 'lume://project/state'}});
+  const stateRead = await dispatch({jsonrpc: '2.0', id: 2, method: 'resources/read', params: {uri: 'nooncut://project/state'}});
   const rawText = stateRead.result.contents[0].text;
-  assert.ok(!rawText.includes('lume-p4-redact-'), 'raw filesystem path leaked in resource: ' + rawText);
+  assert.ok(!rawText.includes('nooncut-p4-redact-'), 'raw filesystem path leaked in resource: ' + rawText);
   assert.ok(rawText.includes('[projeto]'));
 });
 
@@ -201,7 +201,7 @@ test('WYSIWYG UI elements, NLE shortcuts, jsconfig.json, and TypeScript definiti
 
   const jsconfig = JSON.parse(fs.readFileSync(path.join(app, 'jsconfig.json'), 'utf8'));
   assert.equal(jsconfig.compilerOptions.allowJs, true);
-  const dts = fs.readFileSync(path.join(app, 'types', 'lume.d.ts'), 'utf8');
-  assert.match(dts, /interface LumeOverlay/);
-  assert.match(dts, /interface LumeAudioTrack/);
+  const dts = fs.readFileSync(path.join(app, 'types', 'nooncut.d.ts'), 'utf8');
+  assert.match(dts, /interface NooncutOverlay/);
+  assert.match(dts, /interface NooncutAudioTrack/);
 });

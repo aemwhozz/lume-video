@@ -8,7 +8,7 @@ if(!item){cli(['start','--open']);process.exit(0)}
 item=path.resolve(item);
 let folder=item;
 function cli(args){
- const r=spawnSync(process.execPath,[path.join(app,'lume.mjs'),...args],{stdio:'inherit',env:childEnv(process.env,{engine:true})});
+ const r=spawnSync(process.execPath,[path.join(app,'nooncut.mjs'),...args],{stdio:'inherit',env:childEnv(process.env,{engine:true})});
  if(r.status!==0)process.exit(1);
 }
 if(!fs.statSync(item).isDirectory()){

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# One-line installer for Lume Video on macOS (Apple Silicon) and Linux x64.
+# One-line installer for Nooncut on macOS (Apple Silicon) and Linux x64.
 # Downloads directly from GitHub Releases with SHA-256 verification (no npm account required).
 #
 # Usage:
@@ -26,7 +26,7 @@ for cmd in curl tar; do
   fi
 done
 
-TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/lume-install.XXXXXX")
+TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/nooncut-install.XXXXXX")
 cleanup() {
   rm -rf "$TMP_DIR"
 }
@@ -36,19 +36,19 @@ trap 'cleanup; exit 143' TERM
 
 META_JSON="$TMP_DIR/release.json"
 curl --disable --fail --location --retry 2 --proto '=https' --proto-redir '=https' \
-  -H "User-Agent: Lume-Video-Installer" -sS \
+  -H "User-Agent: Nooncut-Installer" -sS \
   "https://api.github.com/repos/aemwhozz/lume-video/releases/latest" -o "$META_JSON"
 
 ASSET_INFO=$(node -e "
 const fs = require('node:fs');
 const rel = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
-const asset = (rel.assets || []).find(a => a.name === 'lume-video.tgz');
+const asset = (rel.assets || []).find(a => a.name === 'nooncut.tgz') || (rel.assets || []).find(a => a.name === 'lume-video.tgz');
 if (!asset || !asset.browser_download_url || !/^sha256:[a-f0-9]{64}$/.test(asset.digest || '')) {
   process.exit(1);
 }
 process.stdout.write(asset.browser_download_url + '\n' + asset.digest.slice(7) + '\n' + (rel.tag_name || ''));
 " "$META_JSON") || {
-  echo "Error: Could not resolve lume-video.tgz with verified SHA-256 digest from GitHub Releases." >&2
+  echo "Error: Could not resolve nooncut.tgz with verified SHA-256 digest from GitHub Releases." >&2
   exit 1
 }
 
@@ -56,9 +56,9 @@ TGZ_URL=$(printf '%s\n' "$ASSET_INFO" | sed -n '1p')
 EXPECTED_SHA=$(printf '%s\n' "$ASSET_INFO" | sed -n '2p')
 RELEASE_TAG=$(printf '%s\n' "$ASSET_INFO" | sed -n '3p')
 
-echo "Downloading Lume Video ${RELEASE_TAG} from GitHub Releases..."
+echo "Downloading Nooncut ${RELEASE_TAG} from GitHub Releases..."
 curl --disable --fail --location --retry 2 --proto '=https' --proto-redir '=https' \
-  -H "User-Agent: Lume-Video-Installer" -sS "$TGZ_URL" -o "$TMP_DIR/lume-video.tgz"
+  -H "User-Agent: Nooncut-Installer" -sS "$TGZ_URL" -o "$TMP_DIR/nooncut.tgz"
 
 node -e "
 const fs = require('node:fs');
@@ -68,18 +68,20 @@ if (actual !== process.argv[2]) {
   console.error('SHA-256 mismatch: expected ' + process.argv[2] + ', got ' + actual);
   process.exit(1);
 }
-" "$TMP_DIR/lume-video.tgz" "$EXPECTED_SHA"
+" "$TMP_DIR/nooncut.tgz" "$EXPECTED_SHA"
 echo "SHA-256 verified."
 
 echo "Extracting package..."
 if tar --help 2>/dev/null | grep -q -- '--no-same-owner'; then
-  tar --no-same-owner -xzf "$TMP_DIR/lume-video.tgz" -C "$TMP_DIR"
+  tar --no-same-owner -xzf "$TMP_DIR/nooncut.tgz" -C "$TMP_DIR"
 else
-  tar -xzf "$TMP_DIR/lume-video.tgz" -C "$TMP_DIR"
+  tar -xzf "$TMP_DIR/nooncut.tgz" -C "$TMP_DIR"
 fi
 
 if [ -f "$TMP_DIR/package/scripts/engine/install.mjs" ]; then
   INSTALL_JS="$TMP_DIR/package/scripts/engine/install.mjs"
+elif [ -f "$TMP_DIR/nooncut/scripts/engine/install.mjs" ]; then
+  INSTALL_JS="$TMP_DIR/nooncut/scripts/engine/install.mjs"
 elif [ -f "$TMP_DIR/lume-video/scripts/engine/install.mjs" ]; then
   INSTALL_JS="$TMP_DIR/lume-video/scripts/engine/install.mjs"
 else
@@ -87,8 +89,8 @@ else
   exit 1
 fi
 
-echo "Running Lume Video setup..."
+echo "Running Nooncut setup..."
 node "$INSTALL_JS" "$@"
 
 echo ""
-echo "Lume Video installed successfully. Reopen your terminal and run: lume start --open"
+echo "Nooncut installed successfully. Reopen your terminal and run: nooncut start --open"

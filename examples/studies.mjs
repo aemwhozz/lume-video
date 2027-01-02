@@ -1,9 +1,9 @@
-// Five short studies. Each one draws its own footage, then Lume edits it: cuts, joins, captions and sound.
+// Five short studies. Each one draws its own footage, then Nooncut edits it: cuts, joins, captions and sound.
 // The sounds are real recordings, cut and levelled in examples/sounds. See examples/sounds/SOURCES.md.
-// Run from a Lume source checkout with the shared runtime installed.
+// Run from a Nooncut source checkout with the shared runtime installed.
 //   node examples/studies.mjs metamorfose          make the project, or change the one you have
 //   node examples/studies.mjs metamorfose proof    draw sample frames only, or the seconds you list: proof 1.2,3.4
-//   node examples/studies.mjs metamorfose export   make the video file, after you played the project in the Lume timeline
+//   node examples/studies.mjs metamorfose export   make the video file, after you played the project in the Nooncut timeline
 // Studies: metamorfose, passagens, sons, luz, legendas
 import fs from 'node:fs';
 import path from 'node:path';
@@ -136,7 +136,7 @@ async function setup({fonts,data,names,shot,join}){
   if(t>7.75&&t<9.3){const k=back((t-7.8)/.3)*(1-smooth((t-9.02)/.2)),hoot=Math.sin(clamp((t-8.2)/.75)*Math.PI),ox=x+150,oy=y+236;if(k>.01){g.save();g.translate(ox,oy);g.scale(k*(1+.05*hoot),k*(1-.05*hoot));g.fillStyle='#f4572e';g.beginPath();g.ellipse(0,-104,82,112,0,0,tau);g.fill();g.beginPath();g.moveTo(-78,-232);g.lineTo(-30,-202);g.lineTo(30,-202);g.lineTo(78,-232);g.lineTo(80,-120);g.lineTo(-80,-120);g.fill();g.fillStyle='#ffb07a';g.beginPath();g.ellipse(0,-66,48,62,0,0,tau);g.fill();for(const d of [-1,1]){disc(d*36,-158,35,'#fff7e0');disc(d*36,-158,(t%1.3<.07?2:16)+8*hoot,'#14142e')}g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(-12,-136);g.lineTo(12,-136);g.lineTo(0,-108+12*hoot);g.fill();g.restore()}}
  }
 
- // 08 One plate per join. The word is the picture: it fills the frame and moves the way its join moves. Lume makes the joins.
+ // 08 One plate per join. The word is the picture: it fills the frame and moves the way its join moves. Nooncut makes the joins.
  const schemes=[['#f2ead8','#1b1b1b','#e8442a'],['#1746d1','#f4efe2','#ffb400'],['#ffb400','#161616','#e8442a'],['#0d5c4a','#f2ead8','#ff8f6b'],['#e8442a','#fbf1dd','#1b1b1b'],['#1a1a22','#f2ead8','#8fb8ff'],['#f3b8c4','#26203b','#e8442a']];
  const W=1920,H=1080;
  // Stretches a word, or one letter, to exactly fill a box.
@@ -292,7 +292,7 @@ async function setup({fonts,data,names,shot,join}){
    g.globalAlpha=come;g.save();g.translate(cx,cy);g.scale(.8+.2*come,.8+.2*come);fit(Math.floor(gap/60)+'H'+String(gap%60).padStart(2,'0'),-205,-150,410,210,'#ffe9b8');text('do dia mais curto',0,112,'sans',40,'#ffcf57',{align:'center'});text('ao mais longo',0,160,'sans',40,'#ffcf57',{align:'center'});g.restore();g.globalAlpha=1}
  }
 
- // 11 One day at the sea in one shot. The horizon, the sun and the camera never stop. The captions are not drawn here: Lume burns them in.
+ // 11 One day at the sea in one shot. The horizon, the sun and the camera never stop. The captions are not drawn here: Nooncut burns them in.
  const tide=[
   {t:0,top:'#3c4a86',low:'#f7b48f',sea:'#33587a',deep:'#142c49',glow:'#ffd9a8',x:330,y:980,r:150,h:800,star:.25},
   {t:3.2,top:'#8fb6d8',low:'#ffe3bd',sea:'#3f86a0',deep:'#14506c',glow:'#fff3d6',x:560,y:470,r:130,h:690,star:0},
@@ -329,7 +329,7 @@ async function setup({fonts,data,names,shot,join}){
  window.frame=(study,t)=>{draw[study](t);return c.toDataURL('image/jpeg',.96).split(',')[1]};
 }
 
-// ---------- Editing. Everything from here on is a normal Lume project. ----------
+// ---------- Editing. Everything from here on is a normal Nooncut project. ----------
 // The first run creates it. Later runs change that same project, so its history and direction stay together.
 function project(dir,source,{width,height},opt={}){
  if(fs.existsSync(path.join(dir,'project.json')))replaceSource(open(dir),source);
@@ -420,7 +420,7 @@ async function draw(){
 if(mode==='proof')await draw();
 else if(mode==='export'){
  // Exporting is a separate step, for the version you have already played in the timeline.
- if(process.argv[4]!=='approved'){console.error('Play it first: lume serve '+home+' --open\nThen run: node examples/studies.mjs '+name+' export approved');process.exit(1)}
+ if(process.argv[4]!=='approved'){console.error('Play it first: nooncut serve '+home+' --open\nThen run: node examples/studies.mjs '+name+' export approved');process.exit(1)}
  approve(open(home),'all',open(home).edit.revision);
  const result=await render(open(home)),film=path.join(dir,name+'.mp4'),[width,crf]=spec.web;
  video(['-i',result.file,'-vf','setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709,scale='+width+':-2:flags=lanczos','-c:v','libx264','-crf',crf,'-preset','slow','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',film]);
@@ -428,5 +428,5 @@ else if(mode==='export'){
 }else{
  if(!fs.existsSync(footage)||!fs.existsSync(stamp)||fs.readFileSync(stamp,'utf8')!==drawn)await draw();
  await edits[name](home,footage,spec);
- console.log('lume serve "'+home+'" --open');
+ console.log('nooncut serve "'+home+'" --open');
 }

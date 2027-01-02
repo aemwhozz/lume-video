@@ -1,4 +1,4 @@
-"""Extract one bounded Lume distribution into a fresh private staging directory."""
+"""Extract one bounded Nooncut distribution into a fresh private staging directory."""
 from pathlib import Path
 import re
 import shutil
@@ -19,7 +19,7 @@ def unpack(archive, dest):
         for f in files:
             name = f.orig_filename
             parts = name.removesuffix("/").split("/")
-            if name != f.filename or parts[0] != "lume-video" or len(name) > 220:
+            if name != f.filename or parts[0] not in ("nooncut", "lume-video") or len(name) > 220:
                 raise ValueError("Package location")
             for part in parts:
                 if (not re.fullmatch(r"[a-zA-Z0-9_. -]+", part) or part.endswith((".", " "))

@@ -79,7 +79,7 @@ function audio(plan,dir,cache,duration){
  return {file,args:[...input(file),'-map','0:v','-map','1:a','-af',filter,'-ar',48000,'-b:a','224k','-c:a','aac']};
 }
 export async function showcase(root,filename,opt={}){
- check(root&&filename,'Usa lume showcase PASTA plano.json --dry-run');
+ check(root&&filename,'Usa nooncut showcase PASTA plano.json --dry-run');
  check(['capture','render','preview','dry-run'].filter(k=>opt[k]).length<=1,'Escolhe uma etapa de cada vez.');
  const plan=read(filename),dir=path.dirname(path.resolve(filename));
  const {timeline,profile,duration,frames,style,cues,tracks,issues}=storyboard(plan,opt.target||plan.target),copy=checkCopy(plan),info={target:profile.id,frames,duration,timeline,issues,copy};

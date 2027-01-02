@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const art=process.argv[2],folder=fs.mkdtempSync(path.join(os.tmpdir(),'lume-together-')),dir=path.join(folder,'film');
+const art=process.argv[2],folder=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-together-')),dir=path.join(folder,'film');
 // A low tone for the first four seconds and a high one for the last four, so the ear of the test knows which shot it hears.
 const raw=path.join(folder,'raw.mp4');
 video(['-f','lavfi','-i','testsrc=s=640x360:r=30:d=8','-f','lavfi','-i','aevalsrc=0.1*sin(2*PI*if(lt(t\\,4)\\,400\\,1600)*t):s=48000:d=8','-t',8,'-pix_fmt','yuv420p','-c:v','libx264','-c:a','aac','-b:a','192k',raw]);

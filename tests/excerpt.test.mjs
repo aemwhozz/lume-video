@@ -11,7 +11,7 @@ import {bridge} from '../bridge.mjs';
 
 const skip=[ff,probe].some(bin=>spawnSync(bin,['-version'],{windowsHide:true}).status!==0);
 function fixture(t,vfr=false){
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-short-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-short-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const file=path.join(dir,'take.mp4');
  video(['-f','lavfi','-i','testsrc2=s=256x144:r=30:d=3','-f','lavfi','-i','sine=frequency=350:duration=3:sample_rate=48000',
@@ -62,9 +62,9 @@ test('highlights respect active assets, transcript permissions and current selec
  const send=bridge(root,false);
  const call=(method,params)=>send({jsonrpc:'2.0',id:1,method,params});
  await call('initialize');await send({jsonrpc:'2.0',method:'notifications/initialized'});
- const request=args=>call('tools/call',{name:'lume_moments',arguments:{id,revision,...args}});
+ const request=args=>call('tools/call',{name:'nooncut_moments',arguments:{id,revision,...args}});
  const ok=await request({});
- assert(!ok.result.isError);assert.doesNotMatch(JSON.stringify(ok),/Private|\.mp4|lume-short-/);
+ assert(!ok.result.isError);assert.doesNotMatch(JSON.stringify(ok),/Private|\.mp4|nooncut-short-/);
  assert((await request({query:'Private'})).result.isError);
  include(root,id,false);
  assert((await request({})).result.isError);

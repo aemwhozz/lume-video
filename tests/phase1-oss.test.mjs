@@ -39,7 +39,7 @@ test('free distribution assets (installers, Dockerfile, Homebrew, Scoop) exist a
   const ps1 = fs.readFileSync(path.join(app, 'install.ps1'), 'utf8');
   assert.match(ps1, /Tls12/);
   assert.match(ps1, /Get-FileHash/);
-  assert.match(ps1, /lume-video\\scripts\\engine\\install\.mjs/);
+  assert.match(ps1, /\$folder\\scripts\\engine\\install\.mjs/);
 
   const sh = fs.readFileSync(path.join(app, 'install.sh'), 'utf8');
   assert.match(sh, /umask 077/);
@@ -50,7 +50,7 @@ test('free distribution assets (installers, Dockerfile, Homebrew, Scoop) exist a
   assert.match(dockerfile, /FROM node:22/);
   assert.match(dockerfile, /LUME_RUNTIME=/);
   assert.match(dockerfile, /uv venv --python 3\.12/);
-  assert.match(dockerfile, /USER lume/);
+  assert.match(dockerfile, /USER nooncut/);
 
   const brew = fs.readFileSync(path.join(app, 'packaging', 'homebrew', 'lume-video.rb'), 'utf8');
   assert.match(brew, /license "AGPL-3\.0-only"/);
@@ -66,7 +66,7 @@ test('free distribution assets (installers, Dockerfile, Homebrew, Scoop) exist a
 });
 
 test('silent multi-beat video render stays frame-accurate with zero A/V drift', {skip: !fs.existsSync(ff)}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-silent-sync-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-silent-sync-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'silent.mp4');
   await videoAsync(['-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=6', '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', src]);

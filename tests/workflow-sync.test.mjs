@@ -9,7 +9,7 @@ import {render} from '../render.mjs';
 import {serve} from '../server.mjs';
 
 function makeProject(t){
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-wf-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-wf-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const raw=path.join(dir,'clip.mp4'),wordsFile=path.join(dir,'words.json');
  video(['-f','lavfi','-i','testsrc2=s=640x360:d=3:r=30','-f','lavfi','-i','sine=f=440:r=48000:d=3','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',raw]);

@@ -8,7 +8,7 @@ import {opening,animateOpening} from '../studio.mjs';
 import {audiences,look} from '../audiences.mjs';
 import {checkCopy} from '../copy.mjs';
 const fx=kinetics();
-const sample=()=>orbit('original.mp4',{brand:'Lume',title:'ÓRBITA'});
+const sample=()=>orbit('original.mp4',{brand:'Nooncut',title:'ÓRBITA'});
 test('channel interpolation has independent clocks, deterministic seeks and explicit holds',()=>{
  const layer={keys:[{at:0,x:-1,rotate:0},{at:.3,alpha:1},{at:.75,rotate:90,ease:'hold'},{at:1,x:1,alpha:0,ease:'linear'}]};
  assert.equal(fx.sample(layer,.5).x,0);

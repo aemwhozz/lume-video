@@ -1,0 +1,6 @@
+interface:
+  display_name: "Nooncut"
+  short_description: "Direct a video from an idea, footage and sound"
+  default_prompt: "Use $nooncut-planner to direct a short visual and sound proof before planning my edit in Nooncut."
+policy:
+  allow_implicit_invocation: true

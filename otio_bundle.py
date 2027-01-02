@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 folder = Path(sys.argv[1])
-output = folder / "Lume.otioz"
+output = folder / "Nooncut.otioz"
 with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_STORED, allowZip64=True) as package:
     package.writestr("version.txt", "1.0.0")
     package.write(folder / "content.otio", "content.otio")

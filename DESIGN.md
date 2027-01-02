@@ -1,4 +1,4 @@
-# Lume · Eclipse
+# Nooncut · Eclipse
 
 ## Direction
 An orbiting camera tracking light across the surface of the Moon. The silence before the reveal is part of the composition. Fluid, asymmetric entry with room for the shot to breathe. The image anchors the right side while the title occupies the shadow space on the left.

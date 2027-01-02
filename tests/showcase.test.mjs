@@ -39,8 +39,8 @@ test('External sources are optional and YouTube links are canonicalised without 
  assert.throws(()=>interval(5,1,5));assert.throws(()=>interval(0,900,950));
 });
 test('Project MCP returns only a local study, review player keeps user text inert',()=>{
- assert.ok(!toolsFor().some(x=>x.name==='lume_watch'));
- const tool=toolsFor(false,{shareMedia:true}).find(x=>x.name==='lume_watch');
+ assert.ok(!toolsFor().some(x=>x.name==='nooncut_watch'));
+ const tool=toolsFor(false,{shareMedia:true}).find(x=>x.name==='nooncut_watch');
  assert.ok(tool);assert.deepEqual(Object.keys(tool.inputSchema.properties),['asset','start','duration']);
  assert.ok(!reviewPage([{timeline:[{line:'</script><script>test'}]}]).includes('</script><script>test'));
 });

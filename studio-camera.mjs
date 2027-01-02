@@ -1,4 +1,4 @@
-// Editable 10 s product study. Run from an exported Lume scene with WebGL 2.
+// Editable 10 s product study. Run from an exported Nooncut scene with WebGL 2.
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';

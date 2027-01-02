@@ -78,7 +78,7 @@ async function visiblePlayer(url,folder,start,duration,limit){
  }finally{await browser.close()}
 }
 export async function watch(root,value,opt={}){
- check(root&&value,'Usa lume watch PASTA VIDEO.');
+ check(root&&value,'Usa nooncut watch PASTA VIDEO.');
  const remote=/^https?:\/\//i.test(value),start=Number(opt.start??0),duration=Number(opt.duration??60),limit=Number(opt.limit??16);
  check(!remote||opt['allow-web'],'Autoriza a consulta com --allow-web ou usa um ficheiro local.');
  check(Number.isInteger(limit)&&limit>=2&&limit<=24,'Usa de 2 a 24 amostras web.');
@@ -90,7 +90,7 @@ export async function watch(root,value,opt={}){
  if(!remote)check(/\.(mp4|webm|mov|mkv|avi|m4v)$/i.test(value)&&fs.statSync(value).isFile(),'Indica um ficheiro de vídeo.');
  const src=remote?url.href:path.resolve(value);
  const stamp=hash([remote?src:digest(src),start,duration,opt.speech,opt.lang,opt.gemini,opt.model,limit]).slice(0,16);
- const folder=path.resolve(root,'references','lume-watch',stamp),file=path.join(folder,'contact.jpg');
+ const folder=path.resolve(root,'references','nooncut-watch',stamp),file=path.join(folder,'contact.jpg');
  mkdir(folder);
  if(opt.gemini)return gemini(src,folder,opt,start,duration);
  const studyPath=path.join(folder,'study.json'),stylePath=path.join(folder,'style.json');
@@ -131,6 +131,6 @@ export async function watch(root,value,opt={}){
   closing:samples.at(-1),trialHoldSeconds:analysis.cutCandidates.length?analysis.medianShotSeconds:null,
   palette:analysis.palette.map(p=>p.color),tonal:analysis.tonal,prompts:['Anota o que muda na abertura e a prova que o produto oferece.','Descreve o movimento, o contraste do texto e a posição da informação.','Recria a intenção com ações, materiais, som e identidade próprios. Valida legibilidade e ritmo no novo destino.']};
  write(path.join(folder,'style.json'),recipe);
- write(path.join(folder,'index.html'),'<!doctype html><html lang=pt-PT><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lume · Referência</title><style>body{margin:5vw;background:#141517;color:#eee;font:17px/1.4 system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px}img{width:100%;max-height:65vh;object-fit:contain}a{color:#eddab7;text-decoration:none}span{display:inline-block;padding:12px 16px;margin:6px 4px 24px 0}</style><h1>Estudo visual</h1><p>'+evidence.limits+'</p>'+analysis.palette.map(x=>'<span style="border-top:8px solid '+x.color+'">'+x.color+'</span>').join('')+'<p>'+(remote?'':analysis.cutCandidates.length+' mudanças visuais a verificar · '+analysis.cutCandidates.map(c=>c.at+' s').join(' / '))+'</p><main>'+samples.map(s=>'<a href="'+s.file+'"><img src="'+s.file+'" alt="Fotograma"><br>'+s.at+' s</a>').join('')+'</main></html>');
+ write(path.join(folder,'index.html'),'<!doctype html><html lang=pt-PT><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nooncut · Referência</title><style>body{margin:5vw;background:#141517;color:#eee;font:17px/1.4 system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px}img{width:100%;max-height:65vh;object-fit:contain}a{color:#eddab7;text-decoration:none}span{display:inline-block;padding:12px 16px;margin:6px 4px 24px 0}</style><h1>Estudo visual</h1><p>'+evidence.limits+'</p>'+analysis.palette.map(x=>'<span style="border-top:8px solid '+x.color+'">'+x.color+'</span>').join('')+'<p>'+(remote?'':analysis.cutCandidates.length+' mudanças visuais a verificar · '+analysis.cutCandidates.map(c=>c.at+' s').join(' / '))+'</p><main>'+samples.map(s=>'<a href="'+s.file+'"><img src="'+s.file+'" alt="Fotograma"><br>'+s.at+' s</a>').join('')+'</main></html>');
  return {folder,file,method:evidence.method,window,candidateCount:analysis.cutCandidates.length,speech,recipe,limits:evidence.limits};
 }

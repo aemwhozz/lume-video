@@ -11,7 +11,7 @@ import {desk} from '../desk.mjs';
 import {tidy,clean,space,working,inUse} from '../tidy.mjs';
 import {projects,findProject,rename,archive,duplicate,remove,remember} from '../projects.mjs';
 
-const folder=t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-projects-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:5}));return dir};
+const folder=t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-projects-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:5}));return dir};
 function film(root,name='film',seconds=4){
  const raw=path.join(root,name+'.mp4');
  video(['-f','lavfi','-i','testsrc2=s=320x240:r=30:d='+seconds,'-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-t',seconds,'-shortest','-pix_fmt','yuv420p','-c:v','libx264','-c:a','aac',raw]);

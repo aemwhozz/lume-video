@@ -12,7 +12,7 @@ import {write,read,video,media} from '../core.mjs';
 import {bridge} from '../bridge.mjs';
 
 // Offline integration test for an installed runtime with Chromium, FFmpeg and Pillow.
-const root=fs.mkdtempSync(path.join(os.tmpdir(),'lume-product-'));
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-product-'));
 const clip=path.join(root,'sample.mp4');
 video(['-f','lavfi','-i','testsrc2=size=640x360:rate=30:duration=3','-c:v','libx264','-movflags','+faststart',clip]);
 const bytes=fs.readFileSync(clip);
@@ -77,7 +77,7 @@ try{
   const dispatch=bridge(project,false,{shareMedia:true});
   await dispatch({jsonrpc:'2.0',id:1,method:'initialize'});
   await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
-  const result=await dispatch({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'lume_watch',arguments:{asset:'sample.mp4'}}});
+  const result=await dispatch({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'nooncut_watch',arguments:{asset:'sample.mp4'}}});
   assert.equal(result.result.content[1]?.type,'image');
   console.log('OK · MCP contact sheet');
  }

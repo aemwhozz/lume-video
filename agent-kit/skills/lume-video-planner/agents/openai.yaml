@@ -1,6 +1,0 @@
-interface:
-  display_name: "Lume Video"
-  short_description: "Direct a video from an idea, footage and sound"
-  default_prompt: "Use $lume-video-planner to direct a short visual and sound proof before planning my edit in Lume."
-policy:
-  allow_implicit_invocation: true

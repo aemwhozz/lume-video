@@ -12,7 +12,7 @@ import {profiles} from '../layouts.mjs';
 import {guide} from '../agent.mjs';
 import {toolsFor,projectReply} from '../bridge.mjs';
 
-const cli=(args,input)=>spawnSync(process.execPath,[path.join(app,'lume.mjs'),...args],{encoding:'utf8',input});
+const cli=(args,input)=>spawnSync(process.execPath,[path.join(app,'nooncut.mjs'),...args],{encoding:'utf8',input});
 const delegated={subject:'a bakery',goal:'sell',material:'footage',place:'vertical',type:'auto',look:'auto',sound:'auto'};
 function shape(step){
  assert.ok(step.questions.length<=3);
@@ -78,7 +78,7 @@ test('synthesised effects are deterministic, clean and land where they say',()=>
  assert.throws(()=>synth('laser'));assert.throws(()=>synth('pop',{seconds:99}));assert.throws(()=>synth('pop',{seed:-1}));
 });
 test('the CLI guides, writes an effect once and never replaces a file',t=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lume-sfx-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-sfx-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const asked=JSON.parse(cli(['brief','-','--lang','pt','--json'],JSON.stringify({subject:'uma padaria'})).stdout).data;
  assert.equal(asked.stage,'ask');assert.match(asked.questions[0].question,/vídeo/);
  const file=path.join(dir,'hit.wav'),args=['sfx','impact','--duration','0.5','--output',file,'--json'];
@@ -96,6 +96,6 @@ test('assistants without a direction are told to offer choices, and effects need
  assert.match(guide('brief'),/AskUserQuestion/);
  for(const name of transitions.filter(x=>!['none'].includes(x)))assert.ok(guide('transitions').includes('`'+name+'`'),name);
  const names=w=>toolsFor(w).map(x=>x.name);
- assert.ok(names(false).includes('lume_brief')&&!names(false).includes('lume_sfx')&&names(true).includes('lume_sfx'));
- assert.equal(projectReply('lume_brief',{stage:'ask'},false).stage,'ask');
+ assert.ok(names(false).includes('nooncut_brief')&&!names(false).includes('nooncut_sfx')&&names(true).includes('nooncut_sfx'));
+ assert.equal(projectReply('nooncut_brief',{stage:'ask'},false).stage,'ask');
 });

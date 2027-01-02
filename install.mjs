@@ -4,10 +4,11 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {retire} from './retire.mjs';
 import {home,rt,py,windows,digest,check,mkdir,chrome} from './core.mjs';
 privateDefaults();
 const src=path.dirname(fileURLToPath(import.meta.url)),user=os.homedir(),target=path.join(home,'app');
-const skillSrc=fs.existsSync(path.join(src,'lume-video','SKILL.md'))?path.join(src,'lume-video'):path.resolve(src,'../..');
+const skillSrc=fs.existsSync(path.join(src,'nooncut','SKILL.md'))?path.join(src,'nooncut'):path.resolve(src,'../..');
 const shipped=JSON.parse(fs.readFileSync(path.join(src,'release.json'),'utf8'));
 function hasBin(bin,args=['--version']){
  const r=spawnSync(bin,args,{cwd:rt,stdio:'ignore',windowsHide:true,env:childEnv()});
@@ -114,17 +115,19 @@ function install(){
   safeCopy(path.join(skillSrc,'SKILL.md'),path.join(dest,'SKILL.md'));
   for(const sub of ['agents','references'])installDir(path.join(skillSrc,sub),path.join(dest,sub));
  }
- register(path.join(target,'lume-video'));
+ register(path.join(target,'nooncut'));
  // Gemini CLI also reads .agents/skills. A second copy in .gemini/skills shadows the same name.
  const roots=['.agents/skills','.codex/skills','.claude/skills','.cursor/skills','.gemini/antigravity/skills'];
  for(const other of ['.config/opencode/skills','.config/kilo/skills'])if(fs.existsSync(path.join(user,other)))roots.push(other);
  for(const folder of roots){
-  const dest=path.join(user,folder,'lume-video');register(dest);
+  const dest=path.join(user,folder,'nooncut');register(dest);
   console.log('Skill · '+dest);
+  const old=path.join(user,folder,'lume-video');
+  if(retire(old,path.join(target,'lume-video'),path.join(home,'retired',folder.replaceAll('/','_'),'lume-video'))==='kept')console.log('The old skill stays where it is. Remove it if you do not use it · '+old);
  }
- const shim=windows?'lume.cmd':'lume';
+ const shim=windows?'nooncut.cmd':'nooncut';
  const launcher=path.join(user,'.local','bin',shim);
- safeCopy(path.join(src,shim),launcher);
+ safeCopy(path.join(src,'bin',shim),launcher);
  if(!windows)fs.chmodSync(launcher,0o755);
  const inPath=dir=>process.env.PATH.split(path.delimiter).some(d=>path.relative(d,dir)==='');
  let preferred=launcher;
@@ -139,6 +142,6 @@ function install(){
  const prev=fs.existsSync(marker)?JSON.parse(fs.readFileSync(marker,'utf8')):{};
  const source=fs.existsSync(path.join(src,'.git'))?src:prev.source||'https://github.com/aemwhozz/lume-video';
  fs.writeFileSync(marker,JSON.stringify({date:new Date(),roots,version:shipped.version,source}));
- command(process.execPath,[path.join(target,'lume.mjs'),'doctor'],target);
+ command(process.execPath,[path.join(target,'nooncut.mjs'),'doctor'],target);
 }
 try{install()}catch(e){console.error(e.message);process.exitCode=1}

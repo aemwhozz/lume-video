@@ -285,7 +285,7 @@ function inside(p){
 }
 export function open(root){
  const p=paths(root);inside(p);const cfg=read(p.cfg);
- check(cfg.lume===1&&/^source\.(mp4|mov|webm|mkv|m4v)$/i.test(cfg.source),'Invalid Lume project.');
+ check(cfg.lume===1&&/^source\.(mp4|mov|webm|mkv|m4v)$/i.test(cfg.source),'Invalid Nooncut project.');
  const raw=asset(p.root,'raw',cfg.source),transcript=read(p.trans),words=transcript.words,edit=read(p.editPath);
  const result={...p,cfg,raw,words,edit,language:cfg.lang&&cfg.lang!=='auto'?cfg.lang:transcript.language||'und'};validate(edit,result);return result;
 }
@@ -605,7 +605,7 @@ export function difference(a,b){
 export function versions(p,{before=p.edit.revision+1,limit=40}={}){
  check(Number.isSafeInteger(before)&&before>0&&Number.isSafeInteger(limit)&&limit>0&&limit<=200,'Invalid page of the history.');
  const load=n=>{if(n===p.edit.revision)return p.edit;try{return read(pastFile(p,n))}catch{return null}},items=[];
- // Versions from before Lume noted the time: one was finished when the version before it went into the history.
+ // Versions from before Nooncut noted the time: one was finished when the version before it went into the history.
  const time=(n,x)=>{try{return x.saved?.at||new Date(n>1?fs.statSync(pastFile(p,n-1)).mtimeMs:fs.statSync(p.f('project.json')).mtimeMs).toISOString()}catch{return null}};
  let n=Math.min(before-1,p.edit.revision),x=load(n);
  for(;n>0&&items.length<limit;n--){

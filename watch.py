@@ -104,7 +104,7 @@ def font(px):
         except OSError:
             pass
     return ImageFont.load_default()
-draw.text((27,23),'LUME     /     ESTUDO VISUAL',font=font(24),fill='#f7f4ee')
+draw.text((27,23),'NOONCUT     /     ESTUDO VISUAL',font=font(24),fill='#f7f4ee')
 for i,c in enumerate(palette):
     x=page.width-26-34*(len(palette)-i)
     if x<380:

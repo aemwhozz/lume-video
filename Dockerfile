@@ -1,10 +1,10 @@
-# Headless Linux runtime for Lume Video (CLI, MCP, batch rendering & local Linux CI)
+# Headless Linux runtime for Nooncut (CLI, MCP, batch rendering & local Linux CI)
 FROM node:22.19-bookworm-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.6.12 /uv /usr/local/bin/uv
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    LUME_RUNTIME=/opt/lume-video/runtime \
+    LUME_RUNTIME=/opt/nooncut/runtime \
     HF_HUB_OFFLINE=1 \
     DO_NOT_TRACK=1 \
     HYPERFRAMES_NO_TELEMETRY=1 \
@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /opt/lume-video
+WORKDIR /opt/nooncut
 
 COPY package.json package-lock.json posix.txt ./
 RUN mkdir -p "${LUME_RUNTIME}/bin" "${LUME_RUNTIME}/model" "${LUME_RUNTIME}/world" \
@@ -32,10 +32,10 @@ RUN mkdir -p "${LUME_RUNTIME}/bin" "${LUME_RUNTIME}/model" "${LUME_RUNTIME}/worl
 
 COPY . .
 RUN cp lume-scene.jsx "${LUME_RUNTIME}/lume-scene.jsx" \
-    && useradd -m -u 10001 lume \
-    && chown -R lume:lume /opt/lume-video
+    && useradd -m -u 10001 nooncut \
+    && chown -R nooncut:nooncut /opt/nooncut
 
-USER lume
+USER nooncut
 
-ENTRYPOINT ["node", "/opt/lume-video/lume.mjs"]
+ENTRYPOINT ["node", "/opt/nooncut/nooncut.mjs"]
 CMD ["help"]

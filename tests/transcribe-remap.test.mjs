@@ -8,7 +8,7 @@ import {app,py,write} from '../core.mjs';
 import {remapTranscript} from '../inbox.mjs';
 
 test('remapTranscript slices and shifts cached word timings across multi-clip assembly',()=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'lume-remap-'));
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-remap-'));
  try{
   fs.mkdirSync(path.join(root,'cache'),{recursive:true});
   write(path.join(root,'cache','m111111111111.words.json'),{
@@ -44,7 +44,7 @@ test('remapTranscript slices and shifts cached word timings across multi-clip as
 });
 
 test('remapTranscript returns null when any spoken shot lacks a cached transcript',()=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'lume-remap-miss-'));
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'nooncut-remap-miss-'));
  try{
   fs.mkdirSync(path.join(root,'cache'),{recursive:true});
   const steps=[{id:'s0001',source:'m111111111111',start:0,frames:60,audio:'m111111111111',audioStart:0}];

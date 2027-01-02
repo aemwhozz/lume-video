@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local zero-cost CI suite for Lume Video.
+ * Local zero-cost CI suite for Nooncut.
  * Runs syntax validation (JS + Python without __pycache__ side effects),
  * release manifest & license checks, documentation link/consistency checks,
  * packaging dry-run, and the test suite.
@@ -147,7 +147,7 @@ step('License, package.json & release.json integrity', () => {
 });
 
 step('Documentation links & English consistency', () => {
-  const docs = ['README.md', 'GUIDE.md', 'CONTRIBUTING.md', 'SECURITY.md', 'app-info.md', 'lume-video/SKILL.md'];
+  const docs = ['README.md', 'GUIDE.md', 'CONTRIBUTING.md', 'CLA.md', 'TRADEMARK.md', 'SECURITY.md', 'app-info.md', 'nooncut/SKILL.md'];
   const broken = [];
   for (const rel of docs) {
     const full = path.join(root, rel);
@@ -177,8 +177,8 @@ step('Documentation links & English consistency', () => {
 });
 
 step('Packaging dry-run (tools/package-skill.mjs)', () => {
-  const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-ci-pkg-'));
-  const dest = path.join(tmpBase, 'lume-video');
+  const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-ci-pkg-'));
+  const dest = path.join(tmpBase, 'nooncut');
   try {
     const r = spawnSync(process.execPath, [path.join(root, 'tools', 'package-skill.mjs'), dest], {
       encoding: 'utf8',
@@ -192,7 +192,7 @@ step('Packaging dry-run (tools/package-skill.mjs)', () => {
       'package.json',
       'LICENSE',
       'scripts/cli.mjs',
-      'scripts/engine/lume.mjs',
+      'scripts/engine/nooncut.mjs',
       'scripts/engine/release.json',
     ];
     for (const rel of required) {

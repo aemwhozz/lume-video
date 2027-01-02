@@ -1,6 +1,6 @@
 import {choices,colors,startPrompt,setDirection,templates,template} from './creative.mjs';
 import {interview,briefText} from './brief.mjs';
-import {openLine,post,lineState} from './live.mjs';
+import {libraryFolder,openLine,post,lineState} from './live.mjs';
 import {localHeaders,childEnv,requestAllowed,scoped,publicError} from './privacy.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ async function body(req){
 }
 function execute(args,plan){
  return new Promise((resolve,reject)=>{
-  const child=spawn(process.execPath,[path.join(app,'lume.mjs'),...args,'--json'],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:childEnv(process.env,{engine:true})});
+  const child=spawn(process.execPath,[path.join(app,'nooncut.mjs'),...args,'--json'],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:childEnv(process.env,{engine:true})});
   let result='',log='';
   child.stdout.setEncoding('utf8');child.stderr.setEncoding('utf8');
   child.stdout.on('data',s=>result+=s);
@@ -41,7 +41,7 @@ function execute(args,plan){
  });
 }
 export function desk(directory,opt={}){
- const parent=path.resolve(directory||path.join(os.homedir(),'Videos','Lume'));
+ const parent=libraryFolder(directory);
  const base='/'+randomBytes(24).toString('hex')+'/';
  const busy=new Set(),opened=new Map();
  let origin;
@@ -67,12 +67,12 @@ export function desk(directory,opt={}){
     if(route==='heading.ttf'||route==='body.ttf')return stream(req,res,typeFile(route==='body.ttf'?'hankengrotesk':'bacasimeantique'));
     if(route==='planner.txt'){
      const file=Buffer.from(plannerText());
-     res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Content-Disposition':'attachment; filename="Lume-for-AI.txt"','Content-Length':file.length});
+     res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Content-Disposition':'attachment; filename="Nooncut-for-AI.txt"','Content-Length':file.length});
      return res.end(req.method==='HEAD'?undefined:file);
     }
     if(route==='skill.zip'){
      const file=plannerZip();
-     res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="lume-video-planner.zip"','Content-Length':file.length});
+     res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="nooncut-planner.zip"','Content-Length':file.length});
      return res.end(req.method==='HEAD'?undefined:file);
     }
     if(route==='library')return json({parent,creative:{choices,colors},collections:collections(parent),assistants:assistants(),accept,targets:profiles().map(f=>[f.id,f.name])});
@@ -90,7 +90,7 @@ export function desk(directory,opt={}){
     if(route==='media')return stream(req,res,original(root,key));
     if(route==='thumbnail'){itemInfo(root,key);return stream(req,res,scoped(root,'cache',key+'.jpg'))}
     if(route==='excerpt'){
-     check(/^lume-[a-f0-9-]{36}\.(gif|mp4)$/.test(key),'Excerto inválido.');
+     check(/^nooncut-[a-f0-9-]{36}\.(gif|mp4)$/.test(key),'Excerto inválido.');
      return stream(req,res,scoped(root,'exports',key));
     }
     if(route==='rough')return stream(req,res,scoped(versionFolder(root,key),'exports','rough.mp4'));

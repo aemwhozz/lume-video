@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://aemwhozz.github.io/lume-video/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/promo.jpg"><img src="docs/films/promo.gif" width="100%" alt="A typed request becomes a sun. Clips cross a playhead, two filler words are cut out, a sunset changes colour and the film ends on the Lume logo."></picture></a><br>
-  <a href="https://aemwhozz.github.io/lume-video/"><strong>Watch the film with sound</strong></a> &nbsp; · &nbsp; 68 s, edited in Lume &nbsp; · &nbsp; <a href="examples/promo.mjs">See how it was made</a>
+  <a href="https://aemwhozz.github.io/lume-video/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/promo.jpg"><img src="docs/films/promo.gif" width="100%" alt="A typed request becomes a sun. Clips cross a playhead, two filler words are cut out, a sunset changes colour and the film ends on the Nooncut logo."></picture></a><br>
+  <a href="https://aemwhozz.github.io/lume-video/"><strong>Watch the film with sound</strong></a> &nbsp; · &nbsp; 68 s, edited in Nooncut &nbsp; · &nbsp; <a href="examples/promo.mjs">See how it was made</a>
 </p>
 
-<h1 align="center">Lume Video</h1>
+<h1 align="center">Nooncut</h1>
 
 <p align="center">
   <strong>Local, private video editing built for you and your AI coding agent.</strong><br>
@@ -15,7 +15,7 @@
   <a href="#quickstart"><strong>Quickstart</strong></a> &nbsp; · &nbsp;
   <a href="#work-with-an-ai-agent"><strong>AI Agents &amp; MCP</strong></a> &nbsp; · &nbsp;
   <a href="https://aemwhozz.github.io/lume-video/"><strong>Watch the Films</strong></a> &nbsp; · &nbsp;
-  <a href="lume-video/SKILL.md"><strong>Agent Skill</strong></a> &nbsp; · &nbsp;
+  <a href="nooncut/SKILL.md"><strong>Agent Skill</strong></a> &nbsp; · &nbsp;
   <a href="GUIDE.md"><strong>CLI Guide</strong></a> &nbsp; · &nbsp;
   <a href="CHANGELOG.md"><strong>Changelog</strong></a> &nbsp; · &nbsp;
   <a href="LICENSE"><strong>AGPL-3.0</strong></a> &nbsp; · &nbsp;
@@ -40,14 +40,14 @@
 ## One film, one live Timeline
 
 <p align="center">
-  <img src="docs/timeline.jpg" width="100%" alt="The Lume Timeline with a film of 23 shots. An owl is on screen, its sound is selected, and the panel names what makes it.">
+  <img src="docs/timeline.jpg" width="100%" alt="The Nooncut Timeline with a film of 23 shots. An owl is on screen, its sound is selected, and the panel names what makes it.">
 </p>
 
-- **Press play without exporting.** Lume opens on the Timeline with the shots, transitions, captions, music and sounds in place. Titles and captions show their text, place and time here. Their animation appears in the exported video.
-- **Keep changing the same film.** Ask for a change at the moment you are watching and it lands in the same project. `lume replace PROJECT NEW_TAKE.mp4` swaps the footage and keeps the cuts, transitions and sounds. A video file is made when you export.
+- **Press play without exporting.** Nooncut opens on the Timeline with the shots, transitions, captions, music and sounds in place. Titles and captions show their text, place and time here. Their animation appears in the exported video.
+- **Keep changing the same film.** Ask for a change at the moment you are watching and it lands in the same project. `nooncut replace PROJECT NEW_TAKE.mp4` swaps the footage and keeps the cuts, transitions and sounds. A video file is made when you export.
 - **Go back to any version.** **History** shows what changed, when, and whether it was you or the agent. Bring back any version, and Undo returns to what you had.
-- **Find every film in one place.** **All films** shows each one with its picture, length, state and size. After an export, Lume clears cached files it no longer needs. Your originals, exports and history stay.
-- **Give every sound a cause on screen.** `lume sounds match` goes from what is seen to recordings that fit, or writes a request for an assistant that can generate audio. `lume sounds check` shows the picture at the loudest moment of each sound. If one is wrong, select it and press **Doesn't fit the picture**.
+- **Find every film in one place.** **All films** shows each one with its picture, length, state and size. After an export, Nooncut clears cached files it no longer needs. Your originals, exports and history stay.
+- **Give every sound a cause on screen.** `nooncut sounds match` goes from what is seen to recordings that fit, or writes a request for an assistant that can generate audio. `nooncut sounds check` shows the picture at the loudest moment of each sound. If one is wrong, select it and press **Doesn't fit the picture**.
 
 ---
 
@@ -67,15 +67,15 @@
 </tr>
 </table>
 
-All five were drawn with code and edited in Lume on a local computer. The sounds are [real recordings](examples/sounds/SOURCES.md) in the public domain. [Watch them with sound](https://aemwhozz.github.io/lume-video/#metamorfose) or [run the script that makes them](examples/studies.mjs).
+All five were drawn with code and edited in Nooncut on a local computer. The sounds are [real recordings](examples/sounds/SOURCES.md) in the public domain. [Watch them with sound](https://aemwhozz.github.io/lume-video/#metamorfose) or [run the script that makes them](examples/studies.mjs).
 
 ---
 
-## Why Lume Video?
+## Why Nooncut?
 
-- **Built for AI coding agents & humans together:** One clean JSON operation contract (`lume apply`), a lean goal-routed [SKILL.md](lume-video/SKILL.md), a scoped local MCP server (`stdio` and Bearer-authenticated localhost Streamable HTTP with `resources`, `prompts`, and `notifications/progress`), TypeScript definitions (`types/lume.d.ts`), and a live WYSIWYG browser editor with SSE real-time sync and NLE keyboard shortcuts (`J`/`K`/`L`, `I`/`O`, `S`, `←`/`→`).
+- **Built for AI coding agents & humans together:** One clean JSON operation contract (`nooncut apply`), a lean goal-routed [SKILL.md](nooncut/SKILL.md), a scoped local MCP server (`stdio` and Bearer-authenticated localhost Streamable HTTP with `resources`, `prompts`, and `notifications/progress`), TypeScript definitions (`types/nooncut.d.ts`), and a live WYSIWYG browser editor with SSE real-time sync and NLE keyboard shortcuts (`J`/`K`/`L`, `I`/`O`, `S`, `←`/`→`).
 - **Editorial Engine v2.0 & Multi-Track:** Non-chronological clip reordering & `repeat: true` hooks, word-by-word native FFmpeg `libass` karaoke captions (`classic`, `karaoke`, `pill`, `pop`), per-shot speed ramps (`0.25x–4.0x` with `atempo` audio sync), automatic HDR → SDR tone-mapping & 3D `.cube` LUTs, `xfade`/`acrossfade` transitions, J/L-cuts, multi-track video overlays (`pip`, `split-left`, `split-right`, `overlay`), and ducked SFX/voiceover `audioTracks`.
-- **100% Offline Local AI (Free, Zero Cloud APIs):** Local `faster-whisper` transcription with CUDA/VAD + speaker diarization (`--diarize`), multilingual filler-word cutting (`--cut-fillers` / `lume fillers`), neural RNNoise voice denoising (`mix.voice: "neural"`), YuNet ONNX face-tracking auto-reframe (`lume reframe`), and offline visual/bilingual (EN/PT) B-roll search (`lume index` / `lume find-broll`).
+- **100% Offline Local AI (Free, Zero Cloud APIs):** Local `faster-whisper` transcription with CUDA/VAD + speaker diarization (`--diarize`), multilingual filler-word cutting (`--cut-fillers` / `nooncut fillers`), neural RNNoise voice denoising (`mix.voice: "neural"`), YuNet ONNX face-tracking auto-reframe (`nooncut reframe`), and offline visual/bilingual (EN/PT) B-roll search (`nooncut index` / `nooncut find-broll`).
 - **Fast local rendering pipeline:** Auto-probed hardware encoding (`H.264`, `HEVC`, `AV1` via `nvenc`, `amf`, `qsv`, `vaapi`, `videotoolbox`, with software fallback), parallel multi-beat rendering, and instant `--fast` stream-copy clips.
 - **Non-destructive & private by default:** Original files stay untouched. Runs strictly on `127.0.0.1` with scoped filesystem containment, no telemetry, no subscriptions, and explicit opt-in before sharing text, previews, or write access with an assistant.
 - **Pro handoff when you need an NLE:** Export editable multi-track timelines (`V4 · Overlays`, `A3 · SFX & Voiceover`) that match the render's timing, with native cross dissolves, positioned overlays, J/L-cuts, ProRes 422 HQ media, 24-bit WAV audio, markers, and SRT captions for **DaVinci Resolve (`.otioz`)**, **Premiere Pro (`.xml`)**, **Final Cut Pro (`.fcpxml`)**, or **OpenTimelineIO (`.otio`)**.
@@ -85,7 +85,7 @@ All five were drawn with code and edited in Lume on a local computer. The sounds
 ## Install
 
 **Windows x64** is the primary tested platform (experimental support on **Linux x64** and **Apple Silicon**).  
-Prerequisites: [Node.js 22.19+ with npm](https://nodejs.org/en/download), Chrome or Edge, and either [Python 3.12 x64](https://www.python.org/downloads/windows/) or [`uv`](https://docs.astral.sh/uv/) (if `uv` is on `PATH`, Lume provisions Python 3.12 automatically).
+Prerequisites: [Node.js 22.19+ with npm](https://nodejs.org/en/download), Chrome or Edge, and either [Python 3.12 x64](https://www.python.org/downloads/windows/) or [`uv`](https://docs.astral.sh/uv/) (if `uv` is on `PATH`, Nooncut provisions Python 3.12 automatically).
 
 **Windows (PowerShell one-liner):**
 
@@ -102,23 +102,25 @@ curl -fsSL https://raw.githubusercontent.com/aemwhozz/lume-video/main/install.sh
 **Or via `npx` (works everywhere, no npm account needed):**
 
 ```sh
-npx --yes --package=https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.tgz lume setup
+npx --yes --package=https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.tgz nooncut setup
 ```
+
+Coming from **Lume Video**? It is the same editor with a new name. Your projects and the `lume` command keep working.
 
 Reopen your terminal and launch the editor:
 
 ```sh
-lume start --open
+nooncut start --open
 ```
 
-**Prefer a ZIP download or Docker?** [Download `lume-video.zip`](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video.zip), extract the entire folder, run **`Install.cmd`** once, then **`Open.cmd`**. For headless Linux pipelines, build the included [Dockerfile](Dockerfile). Release manifest templates for Homebrew (`packaging/homebrew/lume-video.rb`) and Scoop (`packaging/scoop/lume-video.json`) are also included (populate release SHA-256 checksums before publishing to a tap/bucket).
+**Prefer a ZIP download or Docker?** [Download `nooncut.zip`](https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut.zip), extract the entire folder, run **`Install.cmd`** once, then **`Open.cmd`**. For headless Linux pipelines, build the included [Dockerfile](Dockerfile). Release manifest templates for Homebrew (`packaging/homebrew/lume-video.rb`) and Scoop (`packaging/scoop/lume-video.json`) are also included (populate release SHA-256 checksums before publishing to a tap/bucket).
 
 <details>
 <summary>Lite install, updates, troubleshooting, macOS &amp; Linux</summary>
 
-- **Smaller download (`--lite`):** Append `--lite` to `lume setup` (or `Install.cmd --lite`) to skip the 1.62 GB Whisper Turbo model and use the compact `base` model.
-- **PowerShell note:** Use `npx.cmd` if PowerShell blocks the `npx` shim. Run `lume doctor` to verify FFmpeg, Python, Chrome/Edge, and models.
-- **Updates:** Run `lume check-update` to check for a new release, then `lume update` to apply it with SHA-256 verification.
+- **Smaller download (`--lite`):** Append `--lite` to `nooncut setup` (or `Install.cmd --lite`) to skip the 1.62 GB Whisper Turbo model and use the compact `base` model.
+- **PowerShell note:** Use `npx.cmd` if PowerShell blocks the `npx` shim. Run `nooncut doctor` to verify FFmpeg, Python, Chrome/Edge, and models.
+- **Updates:** Run `nooncut check-update` to check for a new release, then `nooncut update` to apply it with SHA-256 verification.
 - **Linux x64 &amp; Apple Silicon (experimental):** Install Node 22.19+, Python 3.12 with `venv`, FFmpeg (`libx264` + `libass`), `ffprobe`, `curl`, and Chrome/Chromium, then run the same setup command above. Add `~/.local/bin` to `PATH` if needed.
 - **Licensing:** Remotion is optional; review the [Remotion license](https://www.remotion.dev/license) before rendering with `--engine remotion`.
 
@@ -129,7 +131,7 @@ lume start --open
 ## Quickstart
 
 ### In the Local Editor
-1. Run `lume start --open` (or double-click **`Open.cmd`**) and drop footage, photos, or audio into **Media**.
+1. Run `nooncut start --open` (or double-click **`Open.cmd`**) and drop footage, photos, or audio into **Media**.
 2. Click **Transcribe** for word-level timestamps, or **Cut · MP4 or GIF** to mark boundaries, search dialogue, or run **Suggest moments**.
 3. Preview the cut, then save a clean MP4 or looping GIF into `exports/`. Your original recording is never modified.
 
@@ -139,28 +141,28 @@ lume start --open
 
 ```sh
 # Find visual changes & sound cues
-lume moments model-01.mp4 --limit 3 --duration 2 --json
+nooncut moments model-01.mp4 --limit 3 --duration 2 --json
 
 # Fast stream-copy cut (instant, no re-encode)
-lume clip model-01.mp4 --start 2.4 --end 4.1 --fast --output dial-fast.mp4
+nooncut clip model-01.mp4 --start 2.4 --end 4.1 --fast --output dial-fast.mp4
 
 # Frame-exact cut (frames 74..121 at 30 fps) + looping GIF
-lume clip model-01.mp4 --from-frame 74 --to-frame 122 --output dial.mp4
-lume gif dial.mp4 --width 480 --fps 20 --output dial.gif
+nooncut clip model-01.mp4 --from-frame 74 --to-frame 122 --output dial.mp4
+nooncut gif dial.mp4 --width 480 --fps 20 --output dial.gif
 ```
 
 **Full speech edit with captions & fast render:**
 
 ```sh
-lume init ./edits/demo ./recording.mp4 --target instagram-reels --lang en
-lume inspect ./edits/demo --include-words --json
-lume serve ./edits/demo --open            # Opens the live timeline. Press play, no render needed
-lume apply ./edits/demo ops.json --dry-run --json
-lume apply ./edits/demo ops.json --json   # Repeat on the same project. The timeline updates by itself
-lume approve ./edits/demo all --revision 2
-lume render ./edits/demo --fast           # Parallel HW-accelerated render + native ASS captions
-lume approve ./edits/demo final --revision 3
-lume export ./edits/demo
+nooncut init ./edits/demo ./recording.mp4 --target instagram-reels --lang en
+nooncut inspect ./edits/demo --include-words --json
+nooncut serve ./edits/demo --open            # Opens the live timeline. Press play, no render needed
+nooncut apply ./edits/demo ops.json --dry-run --json
+nooncut apply ./edits/demo ops.json --json   # Repeat on the same project. The timeline updates by itself
+nooncut approve ./edits/demo all --revision 2
+nooncut render ./edits/demo --fast           # Parallel HW-accelerated render + native ASS captions
+nooncut approve ./edits/demo final --revision 3
+nooncut export ./edits/demo
 ```
 
 ---
@@ -171,18 +173,18 @@ lume export ./edits/demo
 
 | Your Setup | How to Connect |
 | --- | --- |
-| **Local coding agent** (Claude Code, Codex, Antigravity, Cursor, OpenCode) | Start a session after setup and ask it to use [lume-video/SKILL.md](lume-video/SKILL.md). The skill routes directly to the minimal guide for each goal instead of bloating context. Discover commands via `lume capabilities --json`. |
-| **MCP client** | Run `lume connect` for read-only discovery, `lume connect PATH --share-text --share-media --write` for stdio MCP, or `lume mcp PATH --http` for localhost Bearer-authenticated Streamable HTTP. Supports `resources`, `prompts`, `notifications/progress`, `lume_fillers`, `lume_reframe`, `lume_find_broll`, `lume_formats`, `lume_listen`, `lume_moments`, and `lume_clip`. See [SECURITY.md](SECURITY.md). |
-| **Web chat without local files** | In the app, click **View prompt** → **Copy prompt for AI**, attach only the preview contact sheets you choose, then paste the returned JSON into **Paste AI plan**. [Portable planner skill](https://github.com/aemwhozz/lume-video/releases/latest/download/lume-video-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/latest/download/Lume-for-AI.txt) |
+| **Local coding agent** (Claude Code, Codex, Antigravity, Cursor, OpenCode) | Start a session after setup and ask it to use [nooncut/SKILL.md](nooncut/SKILL.md). The skill routes directly to the minimal guide for each goal instead of bloating context. Discover commands via `nooncut capabilities --json`. |
+| **MCP client** | Run `nooncut connect` for read-only discovery, `nooncut connect PATH --share-text --share-media --write` for stdio MCP, or `nooncut mcp PATH --http` for localhost Bearer-authenticated Streamable HTTP. Supports `resources`, `prompts`, `notifications/progress`, `nooncut_fillers`, `nooncut_reframe`, `nooncut_find_broll`, `nooncut_formats`, `nooncut_listen`, `nooncut_moments`, and `nooncut_clip`. See [SECURITY.md](SECURITY.md). |
+| **Web chat without local files** | In the app, click **View prompt** → **Copy prompt for AI**, attach only the preview contact sheets you choose, then paste the returned JSON into **Paste AI plan**. [Portable planner skill](https://github.com/aemwhozz/lume-video/releases/latest/download/nooncut-planner.zip) · [Plain text guide](https://github.com/aemwhozz/lume-video/releases/latest/download/Nooncut-for-AI.txt) |
 
 ### The result depends on the models you use
 
-Lume is the editor. It cuts, joins, captions, mixes and renders, and it does that the same way with any assistant. The rest comes from the models around it:
+Nooncut is the editor. It cuts, joins, captions, mixes and renders, and it does that the same way with any assistant. The rest comes from the models around it:
 
 - **The model directing the edit** chooses the idea, the shots, the rhythm and the sound. A stronger model, with a clear brief and good references, usually makes a better film.
-- **The model generating footage, images, voice or music** sets the quality of that material. Lume can cut around a weak shot. It cannot add detail or believable movement that the model did not produce.
+- **The model generating footage, images, voice or music** sets the quality of that material. Nooncut can cut around a weak shot. It cannot add detail or believable movement that the model did not produce.
 
-Lume does not include a video generation model. Use your own footage, or the generation service you prefer with your own account, and test one short shot before you pay for a whole film. The five films above used no video generation model: an assistant wrote code that draws them and Lume edited the result.
+Nooncut does not include a video generation model. Use your own footage, or the generation service you prefer with your own account, and test one short shot before you pay for a whole film. The five films above used no video generation model: an assistant wrote code that draws them and Nooncut edited the result.
 
 ---
 
@@ -190,25 +192,25 @@ Lume does not include a video generation model. Use your own footage, or the gen
 
 | Workflow | Command / Guide |
 | --- | --- |
-| **Editing operations (`apply`)** | `lume guide operations` · [operations.md](lume-video/references/operations.md) |
-| **Multi-clip collections & AI handoff** | `lume guide inbox` · [inbox.md](lume-video/references/inbox.md) |
-| **Clips, GIFs & highlight detection** | `lume guide moments` · [moments.md](lume-video/references/moments.md) |
-| **Native social framing & safe areas** | `lume formats --json` · `lume social PROJECT --targets ...` · [delivery.md](lume-video/references/delivery.md) |
-| **No idea where to start** | `lume brief` · **Not sure what to make?** in the app · `lume guide brief` · [brief.md](lume-video/references/brief.md) |
-| **Work with your agent in the app** | **Send to agent** in the app and editor · `lume wait` · `lume say` · [live.md](lume-video/references/live.md) |
-| **Concept, look, transitions, morphs & effects** | `lume guide concept` · `look` · `transitions` · `effects` |
-| **Real recordings, ready to place** | `lume sounds "waves"` · `lume sounds add` · [sources](examples/sounds/SOURCES.md) |
-| **Recorded music, free to use** | `lume tracks "happy funk"` · `lume music` · `lume align` · [direction.md](lume-video/references/direction.md) |
-| **Sounds that match the picture** | `lume sounds match` · `bring` · `check` · [soundscape.md](lume-video/references/soundscape.md) |
-| **New footage in the same film** | `lume replace PROJECT NEW_TAKE.mp4` · [operations.md](lume-video/references/operations.md) |
-| **Every film, its versions, and its disk space** | `lume projects` · `lume history` · `lume clean` · [GUIDE.md](GUIDE.md) |
-| **Everything Lume can do, and the check before showing a film** | `lume guide craft` · [craft.md](lume-video/references/craft.md) |
-| **Original sound effects** | `lume sfx` · [soundscape.md](lume-video/references/soundscape.md) |
-| **Creative direction, brand kits, 3D & sound** | `lume direct` · `lume cues` · `lume guide creative` · [creative.md](lume-video/references/creative.md) |
-| **Product demos & walkthroughs** | `lume showcase` · [showcase.md](lume-video/references/showcase.md) |
-| **Reference video analysis** | `lume watch` · [watch.md](lume-video/references/watch.md) |
-| **Editable NLE timelines** | `lume timeline PROJECT --format resolve\|premiere\|finalcut\|otio\|all` · [timeline.md](lume-video/references/timeline.md) |
-| **Multilingual scripts, RTL & typography** | `lume fonts --title TEXT --lang TAG --json` · [languages.md](lume-video/references/languages.md) |
+| **Editing operations (`apply`)** | `nooncut guide operations` · [operations.md](nooncut/references/operations.md) |
+| **Multi-clip collections & AI handoff** | `nooncut guide inbox` · [inbox.md](nooncut/references/inbox.md) |
+| **Clips, GIFs & highlight detection** | `nooncut guide moments` · [moments.md](nooncut/references/moments.md) |
+| **Native social framing & safe areas** | `nooncut formats --json` · `nooncut social PROJECT --targets ...` · [delivery.md](nooncut/references/delivery.md) |
+| **No idea where to start** | `nooncut brief` · **Not sure what to make?** in the app · `nooncut guide brief` · [brief.md](nooncut/references/brief.md) |
+| **Work with your agent in the app** | **Send to agent** in the app and editor · `nooncut wait` · `nooncut say` · [live.md](nooncut/references/live.md) |
+| **Concept, look, transitions, morphs & effects** | `nooncut guide concept` · `look` · `transitions` · `effects` |
+| **Real recordings, ready to place** | `nooncut sounds "waves"` · `nooncut sounds add` · [sources](examples/sounds/SOURCES.md) |
+| **Recorded music, free to use** | `nooncut tracks "happy funk"` · `nooncut music` · `nooncut align` · [direction.md](nooncut/references/direction.md) |
+| **Sounds that match the picture** | `nooncut sounds match` · `bring` · `check` · [soundscape.md](nooncut/references/soundscape.md) |
+| **New footage in the same film** | `nooncut replace PROJECT NEW_TAKE.mp4` · [operations.md](nooncut/references/operations.md) |
+| **Every film, its versions, and its disk space** | `nooncut projects` · `nooncut history` · `nooncut clean` · [GUIDE.md](GUIDE.md) |
+| **Everything Nooncut can do, and the check before showing a film** | `nooncut guide craft` · [craft.md](nooncut/references/craft.md) |
+| **Original sound effects** | `nooncut sfx` · [soundscape.md](nooncut/references/soundscape.md) |
+| **Creative direction, brand kits, 3D & sound** | `nooncut direct` · `nooncut cues` · `nooncut guide creative` · [creative.md](nooncut/references/creative.md) |
+| **Product demos & walkthroughs** | `nooncut showcase` · [showcase.md](nooncut/references/showcase.md) |
+| **Reference video analysis** | `nooncut watch` · [watch.md](nooncut/references/watch.md) |
+| **Editable NLE timelines** | `nooncut timeline PROJECT --format resolve\|premiere\|finalcut\|otio\|all` · [timeline.md](nooncut/references/timeline.md) |
+| **Multilingual scripts, RTL & typography** | `nooncut fonts --title TEXT --lang TAG --json` · [languages.md](nooncut/references/languages.md) |
 
 Full CLI reference and environment tuning flags (`LUME_ENCODER`, `LUME_WHISPER_BEAM`, `LUME_WHISPER_THREADS`, `--fast`, `--verify`) are documented in [GUIDE.md](GUIDE.md).
 
@@ -217,5 +219,6 @@ Full CLI reference and environment tuning flags (`LUME_ENCODER`, `LUME_WHISPER_B
 ## Privacy, Security, License & Contributing
 
 - **Local by default:** Media stays on your machine. External web capture, remote reference studies, paid generation quotes, and update checks are explicit opt-in actions. Read [SECURITY.md](SECURITY.md) for the full threat model and MCP permission flags.
-- **License (GNU AGPL-3.0 + Dual Licensing):** Lume Video is free and open-source software licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0-only)](LICENSE). Modifications or hosted/networked services built on Lume Video must also be shared under AGPL-3.0. For commercial, agency, or closed-source licensing inquiries, contact the maintainer via GitHub.
-- **Contribute or share feedback:** Star the repo if Lume helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/lume-video/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Run `npm run ci` locally to verify syntax, docs, packaging, and all tests before opening a pull request. Keep private footage, transcripts, local session URLs, and credentials out of public issues.
+- **License (GNU AGPL-3.0 + Dual Licensing):** Nooncut is free and open-source software licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0-only)](LICENSE). Modifications or hosted/networked services built on Nooncut must also be shared under AGPL-3.0. For commercial, agency, or closed-source licensing inquiries, contact the maintainer via GitHub.
+- **Name and logo:** You can build on the code. Give your version its own name and logo. [TRADEMARK.md](TRADEMARK.md) says what you can do without asking.
+- **Contribute or share feedback:** Star the repo if Nooncut helped you finish a video, [open an issue or share a film](https://github.com/aemwhozz/lume-video/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests are covered by a short [contributor agreement](CLA.md). Run `npm run ci` locally to verify syntax, docs, packaging, and all tests before opening a pull request. Keep private footage, transcripts, local session URLs, and credentials out of public issues.

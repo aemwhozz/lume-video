@@ -45,7 +45,7 @@ function Shot({support='sans-serif',report,faceCSS,defaultDir,w,h,ratio:r,title,
   </Sequence>)}
  </AbsoluteFill>;
 }
-const Root=()=> <Composition id="Lume" component={Shot} width={1280} height={720} fps={24} durationInFrames={72}
- defaultProps={{w:1280,h:720,frames:72,fps:24,ratio:1,title:'Lume',label:'01',size:100,motion:'rise',tint:'#bbbbbb',s:{ink:'#eeeeee',titleFont:'Georgia'},captions:[]}}
+const Root=()=> <Composition id="Nooncut" component={Shot} width={1280} height={720} fps={24} durationInFrames={72}
+ defaultProps={{w:1280,h:720,frames:72,fps:24,ratio:1,title:'Nooncut',label:'01',size:100,motion:'rise',tint:'#bbbbbb',s:{ink:'#eeeeee',titleFont:'Georgia'},captions:[]}}
  calculateMetadata={({props})=>({width:props.w,height:props.h,durationInFrames:props.frames,fps:props.fps})}/>;
 registerRoot(Root);

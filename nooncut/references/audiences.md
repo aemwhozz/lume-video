@@ -1,0 +1,32 @@
+# Direção, voz e tipografia
+
+Escolhe pelo vídeo a fazer. Uma médica a lançar um programa de marcações pode precisar de `founder` para demonstrar o produto e dos cuidados de `health` na revisão. Um músico a ensinar captação de som pode precisar de `expert`. O perfil nunca substitui a identidade da pessoa. Se existirem manual, tipos, logótipo, exemplos ou pedidos explícitos, começa por aí. Regista as escolhas na pasta do filme.
+
+## Antes de escrever
+
+1. Identifica quem fala, quem vai ver, qual a decisão ou emoção no fim e qual o momento que a sustenta. Guarda duas frases reais com tempo de origem ou um excerto aprovado. Repara no tratamento, vocabulário, ritmo, humor e palavras que essa pessoa evita. Na ausência de amostras usa uma voz discreta. Não inventes testemunhos, episódios pessoais, nomes, urgência, preços, feitos, métricas ou garantias.
+2. Vê a prova antes de escrever a frase. Para cada alegação aponta o fotograma, gravação ou documento que a suporta. Uma ilustração pode abrir a peça. Demonstrações pedem a ação verdadeira. Se faltar prova, muda a afirmação ou identifica o material em falta.
+3. Escreve duas aberturas privadas, uma a partir de uma frase real e outra a partir de uma imagem concreta. Escolhe a que melhor paga a promessa até ao fim. Se trocar o nome da marca mantiver tudo plausível, procura um pormenor observável. Não atribuas uma frase criada pelo agente à pessoa filmada. Nas legendas respeita o que foi dito.
+4. Lê em voz alta no tempo disponível. Elimina as introduções vazias, paralelismos automáticos, trios de adjetivos e perguntas retóricas sem resposta. Não narres o que o plano já explica sozinho. As expressões regionais e as pausas podem ser a melhor parte. Revê também a miniatura, o texto da publicação e a última ação. Para arte ou diário pode bastar uma imagem final.
+5. Corre `nooncut copy guiao.json --profile ID`. Aceita um plano ou um objeto como `{"text":"A fornada sai às quatro."}`. Também aceita JSON por stdin com `nooncut copy -`. Os padrões reconhecem alguns vícios em português e inglês. Uma lista vazia não prova que o texto seja bom, verdadeiro ou seguro. Revê cada aviso `review`, resolve `revise` e repete. Se uma citação exata tiver sido sinalizada, mantém a gravação e regista a dúvida para revisão. Nunca alteres a fonte para satisfazer o filtro. Nas outras línguas faz toda a revisão editorial na língua pedida.
+
+## Oito pontos de partida
+
+| Perfil | O que procurar na gravação | Proposta de montagem | Onde parar para confirmar |
+| --- | --- | --- | --- |
+| `art` | A textura ou o erro que mudou a obra | Material, gesto sem corte, plano inteiro, escala e crédito | Cor fiel, dimensões, autoria e local de exibição |
+| `music` | A entrada que muda a frase | Respiração, gesto sincronizado, resposta de outro instrumento, resolução | Faixa entregue ou autorizada, licenças, ataques ao ouvido, cauda de som inteira |
+| `marketing` | O instante de uso que demonstra a diferença | Mostrar o uso, provar a condição, dizer como reservar ou comprar | Produto, disponibilidade, preço, prazo e condições visíveis |
+| `company` | Uma decisão tomada por quem executa o trabalho | Seguir uma peça ou pedido desde a entrada até ao controlo final | Consentimento da equipa, clientes, documentos, dados internos e números |
+| `founder` | O obstáculo e o resultado visível na aplicação | Começar pelo resultado, mostrar o fluxo real, confirmar o estado e dar o endereço | Dados de teste, zoom legível, produto atual, ação final funcional. Seguir `showcase` e `direction-film` |
+| `daily` | Uma frase espontânea ou uma pequena surpresa | Abrir no detalhe, percorrer o dia com som ambiente e voltar ao detalhe | Rostos, localização, rotina e limites pessoais |
+| `expert` | Um erro demonstrável ou uma pergunta específica | Comparar duas condições com a mesma escala, indicar a variável e mostrar a exceção | Método, unidades, limites e prova original |
+| `health` | Uma dúvida concreta de quem vai ver | Uma ideia por plano, termos explicados, dicção clara, tempo para reler e um passo seguinte | Dados fictícios, privacidade, evidência atual e revisão clínica responsável antes de publicar conteúdos clínicos |
+
+## Operar no Nooncut
+
+- Consulta `nooncut profiles ID` e `nooncut fonts`. A CLI devolve exemplos fictícios para comparar o tom. Nunca os atribuas ao cliente. No MCP usa `nooncut_profiles` e `nooncut_copy`. Para começar com gravação usa `nooncut init Filme toma.mp4 --profile art --variation 2 --target instagram-reels`. Um estilo explícito tem prioridade. Num projeto existente consulta `inspect` e simula a mudança de estilo com `apply --dry-run`. Preserva decisões já aprovadas.
+- Abre o HTML criado por `nooncut studio Estudos --profile art --target instagram-reels`. Revê o texto e as margens. Escolhe uma combinação ou troca as duas famílias de forma independente. O ficheiro funciona offline e inclui as licenças. Guarda o plano JSON antes de fechar. Os exemplos são aberturas gráficas silenciosas. Para construir uma peça completa acrescenta os planos reais, a narração e o som autorizados. Um título pode ser dispensável.
+- Num plano `showcase` usa `profile` e opcionalmente `variation` entre 1 e 3. Os campos explícitos de `style` prevalecem. A opção `--target` prevalece sobre `target` do plano. A camada `artwork` aceita `art` igual ao identificador do perfil e `secondary` em hexadecimal de seis dígitos. As formas são decorativas. Reserva as margens para informação essencial e recompõe cada formato. Faz `--dry-run`, `--capture` e `--preview` antes da aprovação humana. Confirma a revisão do storyboard e volta a ver o MP4 com som e sem som.
+- Nas séries mantém a combinação da marca. Ao experimentar outra direção, compara duas hipóteses em tamanho real e num ecrã pequeno. Considera o desenho do título, a legibilidade da legenda e o suporte da língua. Testa nomes, algarismos, acentos e símbolos do projeto. Usa tipos expressivos nos títulos curtos, uma família legível nas legendas e espaço suficiente entre linhas. Evita repetir por hábito a última dupla usada noutro cliente. Não há uma classificação de popularidade entre agentes.
+- As 20 famílias incluídas têm licença SIL Open Font License 1.1. Consulta `typefaces/manifest.json`, os avisos no mesmo diretório e a [licença](https://openfontlicense.org/open-font-license-official-text/). Ao redistribuir os ficheiros mantém os avisos correspondentes. Outras fontes do sistema ou de um cliente exigem verificação própria.

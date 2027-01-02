@@ -26,7 +26,7 @@ export const audiences=[
  'Liga os planos pelo som da oficina. Usa uma explicação curta da pessoa que fez a peça.',
  'Valida o processo com a equipa. Retira nomes de clientes e documentos do enquadramento.'),
  profile('founder','Solo founder','131b20 f4f2ed 76e1bc 5488ff',[[8,9],[16,3],[2,5]],
- 'LUME   /   EDIÇÃO','Corta o vídeo\npelo texto.','Apaga uma palavra na transcrição e ouve o corte.',
+ 'NOONCUT   /   EDIÇÃO','Corta o vídeo\npelo texto.','Apaga uma palavra na transcrição e ouve o corte.',
  'Começa no resultado. Demonstra o percurso real, desde a primeira ação até à confirmação visível. Fecha no próximo passo.',
  'Encaixa o verbo no gesto. Deixa ouvir o antes e o depois à mesma intensidade.',
  'Grava a aplicação com dados de teste. Compara a ação e a confirmação no vídeo final. O cartaz só serve de abertura.'),
@@ -48,7 +48,7 @@ export const audiences=[
 ];
 export function audience(id){
  const item=audiences.find(a=>a.id===id);
- if(!item)throw Error('Perfil desconhecido. Consulta lume profiles.');
+ if(!item)throw Error('Perfil desconhecido. Consulta nooncut profiles.');
  return item;
 }
 export function look(id,variation=1){

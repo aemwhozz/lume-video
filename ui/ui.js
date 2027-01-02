@@ -382,7 +382,7 @@ function flashChanges(was){
 async function tellAgent(note){
  await save();
  const state=await api('send',{revision:e.revision,note,...(e.clips[index]?{beat:e.clips[index].id}:{}),...(inPlay()?{at:sec(program.time),...(picked?{track:picked}:{})}:{})});
- show(state.listening?T('Sent to your agent.'):T('Sent. Your agent gets it the next time it checks. Write “check Lume” in the chat to speed it up.'));
+ show(state.listening?T('Sent to your agent.'):T('Sent. Your agent gets it the next time it checks. Write “check Nooncut” in the chat to speed it up.'));
 }
 let asking='';
 function filmPanel(side,actions){
@@ -880,7 +880,7 @@ function pastRow(x){
  const row=el('li'),info=el('div'),what=x.first?T('First version'):x.changes.map(c=>{const [one,many]=made[c.what]||[c.what];return T(c.n>1&&many?many:one).replace('{}',c.n)}).join(' · ')||T('Nothing visible changed');
  const at=x.at?new Date(x.at).toLocaleString(T.pt?'pt-PT':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
  const top=el('strong');top.textContent='v'+x.revision+(x.current?' · '+T('now'):'');
- const who=x.changes.some(c=>c.what==='rendered')?'Lume':x.by==='person'?T('You'):x.by==='agent'?T('Agent'):'';
+ const who=x.changes.some(c=>c.what==='rendered')?'Nooncut':x.by==='person'?T('You'):x.by==='agent'?T('Agent'):'';
  const line=el('span'),meta=el('small');line.textContent=what;meta.textContent=[who,at,x.shots+T(x.shots===1?' shot':' shots'),x.seconds.toFixed(1)+' s'].filter(Boolean).join(' · ');
  info.append(top,line,meta);row.append(info);
  if(!x.current){const b=el('button');b.textContent=T('Bring back');b.setAttribute('aria-label',T('Bring back')+' v'+x.revision);b.onclick=()=>{$('historyDialog').close();operate('restore',{to:x.revision})};row.append(b)}

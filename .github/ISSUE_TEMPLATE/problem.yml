@@ -8,7 +8,7 @@ body:
   - type: input
     id: build
     attributes:
-      label: Lume version and operating system
+      label: Nooncut version and operating system
     validations:
       required: true
   - type: textarea

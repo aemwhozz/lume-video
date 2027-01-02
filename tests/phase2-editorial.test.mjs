@@ -16,7 +16,7 @@ import {render} from '../render.mjs';
 const hasFF = fs.existsSync(ff);
 
 const IDENTITY_CUBE = [
-  'TITLE "Lume Identity Test"',
+  'TITLE "Nooncut Identity Test"',
   'LUT_3D_SIZE 2',
   '0.0 0.0 0.0',
   '1.0 0.0 0.0',
@@ -55,7 +55,7 @@ test('non-chronological clip reordering and repeat hook insertion work while acc
 });
 
 test('apply() supports reorder and indexed repeat insert operations', t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p2-ops-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p2-ops-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   for (const d of ['raw', 'edit', 'references', 'B-roll', 'cache', 'exports', 'history']) fs.mkdirSync(path.join(tmp, d));
   write(path.join(tmp, 'project.json'), {lume: 1, width: 1080, height: 1920, fps: 30, source: 'source.mp4', duration: 10, sound: true});
@@ -146,7 +146,7 @@ test('Windows generic H.264 encoder is never used, in drafts or finished renders
 });
 
 test('3+ shots mixed transitions (none -> fade -> none -> dissolve), rough with speed, and slow-mo J-cut render cleanly', {skip: !hasFF}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p2-mixed-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p2-mixed-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'src.mp4');
   await videoAsync([
@@ -185,7 +185,7 @@ test('3+ shots mixed transitions (none -> fade -> none -> dissolve), rough with 
 });
 
 test('LUT fingerprinting, missing LUT rejection, split repeat preservation, and MCP reorder/codec schema', async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p2-lut-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p2-lut-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   for (const d of ['raw', 'edit', 'references', 'B-roll', 'cache', 'exports', 'history']) fs.mkdirSync(path.join(tmp, d));
   write(path.join(tmp, 'project.json'), {lume: 1, width: 1080, height: 1920, fps: 30, source: 'source.mp4', duration: 10, sound: true});
@@ -234,16 +234,16 @@ test('LUT fingerprinting, missing LUT rejection, split repeat preservation, and 
   assert.equal(afterSplit.edit.clips.find(c => c.id === 'hook2').repeat, true);
   assert.equal(afterSplit.edit.designs.hook2.transition, undefined);
 
-  // MCP preview + apply works for reorder and exposes codec on lume_render
+  // MCP preview + apply works for reorder and exposes codec on nooncut_render
   const dispatch = bridge(tmp, true, {shareText: true});
   await dispatch({jsonrpc: '2.0', id: 1, method: 'initialize', params: {}});
   await dispatch({jsonrpc: '2.0', method: 'notifications/initialized'});
   const tools = (await dispatch({jsonrpc: '2.0', id: 2, method: 'tools/list'})).result.tools;
-  const renderTool = tools.find(x => x.name === 'lume_render');
+  const renderTool = tools.find(x => x.name === 'nooncut_render');
   assert.deepEqual(renderTool.inputSchema.properties.codec.enum, ['h264', 'hevc', 'av1']);
   const prevRes = await dispatch({
     jsonrpc: '2.0', id: 3, method: 'tools/call',
-    params: {name: 'lume_preview', arguments: {revision: splitRes.revision, operations: [{op: 'reorder', order: ['a', 'hook', 'hook2', 'b']}]}},
+    params: {name: 'nooncut_preview', arguments: {revision: splitRes.revision, operations: [{op: 'reorder', order: ['a', 'hook', 'hook2', 'b']}]}},
   });
   assert.equal(prevRes.result.isError, undefined, prevRes.result.content[0].text);
 
@@ -257,7 +257,7 @@ test('LUT fingerprinting, missing LUT rejection, split repeat preservation, and 
 });
 
 test('end-to-end FFmpeg render: reordered clips, speed 2x, 3D LUT, xfade transition, J/L cut, and HEVC', {skip: !hasFF}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p2-render-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p2-render-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'src.mp4');
   await videoAsync([
@@ -298,7 +298,7 @@ test('end-to-end FFmpeg render: reordered clips, speed 2x, 3D LUT, xfade transit
 });
 
 test('HDR PQ footage auto tone-maps to SDR during render without failing', {skip: !hasFF}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p2-hdr-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p2-hdr-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const hdrSrc = path.join(tmp, 'hdr.mp4');
   await videoAsync([
@@ -319,7 +319,7 @@ test('HDR PQ footage auto tone-maps to SDR during render without failing', {skip
 });
 
 test('timeline export respects shot speed (0.5x and 2x), split preserves video B-roll offset, and Remotion scene supports English enums', {skip: !hasFF}, async t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-p2-reg-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-p2-reg-'));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const src = path.join(tmp, 'src.mp4');
   const broll = path.join(tmp, 'broll.mp4');

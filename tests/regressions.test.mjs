@@ -21,7 +21,7 @@ import {otio, fcpxml, premiere} from '../interchange.mjs';
 const hasFF = fs.existsSync(ff);
 const needsBrowser = {skip: !hasFF || !chrome || !fs.existsSync(chrome)};
 const temp = (t, name) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lume-reg-' + name + '-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nooncut-reg-' + name + '-'));
   t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   return dir;
 };
@@ -226,7 +226,7 @@ const exported = r => {
   return {t, track, pick};
 };
 
-test('timeline transitions and overlays match the Lume render', {skip: !hasFF}, async t => {
+test('timeline transitions and overlays match the Nooncut render', {skip: !hasFF}, async t => {
   const dir = temp(t, 'nle'), src = path.join(dir, 'src.mp4');
   await footage(src, '640x360', 8);
   let p = init(path.join(dir, 'p'), src, {silent: true, fps: 30});
