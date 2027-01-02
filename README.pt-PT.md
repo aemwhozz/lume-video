@@ -1,4 +1,7 @@
-[![Lume Video](docs/films/lume.jpg)](docs/GALLERY.md)
+<p align="center">
+  <a href="https://aemwhozz.github.io/lume-video/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/films/promo.jpg"><img src="docs/films/promo.gif" width="100%" alt="Um pedido escrito transforma-se num sol. Os clips passam pelo cursor, duas palavras de enchimento são cortadas, um pôr do sol muda de cor e o filme acaba no logótipo do Lume."></picture></a><br>
+  <a href="https://aemwhozz.github.io/lume-video/"><strong>Ver o filme com som</strong></a> &nbsp; · &nbsp; 68 s, montado no Lume, em inglês &nbsp; · &nbsp; <a href="examples/promo.mjs">Ver como foi feito</a>
+</p>
 
 [English](README.md) · [Instalar](#instalar-a-skill-a-cli-e-o-editor) · [Galeria](docs/GALLERY.md) · [Contribuir](CONTRIBUTING.md) · [Atualizar](#atualizar)
 
